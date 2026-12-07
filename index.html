@@ -51,11 +51,32 @@
         <div class="cta">
           <a class="primary" href="#projects">See projects <span class="cta-arrow" aria-hidden="true">→</span></a>
         </div>
+        <ul class="social hero-social" id="heroSocial" aria-label="Follow Shahul"></ul>
       </div>
       <figure class="hero-mark">
         <span class="hero-mark-orbit" aria-hidden="true"></span>
-        <img src="assets/signature.png" width="1600" height="556" alt="Shahul's cyan signature">
-        <figcaption>Made by Shahul Ibrahim</figcaption>
+        <button class="signature-object" id="signatureObject" type="button" aria-label="Turn the 3D Signature of Shahul plaque." aria-describedby="turnHint">
+          <span class="object-rotator" id="signatureRotator" aria-hidden="true">
+            <span class="object-depth object-depth--1"></span>
+            <span class="object-depth object-depth--2"></span>
+            <span class="object-depth object-depth--3"></span>
+            <span class="object-depth object-depth--4"></span>
+            <span class="object-depth object-depth--5"></span>
+            <span class="object-depth object-depth--6"></span>
+            <span class="object-depth object-depth--7"></span>
+            <span class="object-face object-face--front">
+              <span class="object-label">Signature of Shahul</span>
+              <img src="assets/signature.png" width="1600" height="556" alt="">
+              <span class="object-caption">A personal collection of ideas</span>
+            </span>
+            <span class="object-face object-face--back">
+              <span class="object-initial">S</span>
+              <span class="object-label">Shahul Ibrahim</span>
+              <span class="object-caption">Apps · Content · Ideas</span>
+            </span>
+          </span>
+        </button>
+        <figcaption id="turnHint">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</figcaption>
       </figure>
     </section>
     <section class="wrap projects" id="projects" aria-labelledby="pt">

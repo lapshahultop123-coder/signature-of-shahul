@@ -5,6 +5,84 @@
   const loader = $("pageLoader");
   const siteContent = $("siteContent");
   const hero = document.querySelector(".hero");
+  const signatureObject = $("signatureObject");
+  const signatureRotator = $("signatureRotator");
+  if (signatureObject && signatureRotator) {
+    let rotateX = -8;
+    let rotateY = -14;
+    let pointerId = null;
+    let lastX = 0;
+    let lastY = 0;
+    let moved = false;
+    let suppressClick = false;
+    let suppressTimer = 0;
+
+    const paintRotation = () => {
+      signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
+      signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
+    };
+
+    signatureObject.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || pointerId !== null) return;
+      pointerId = event.pointerId;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      moved = false;
+      signatureObject.classList.add("is-dragging");
+      signatureObject.setPointerCapture(pointerId);
+    });
+
+    signatureObject.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== pointerId) return;
+      const deltaX = event.clientX - lastX;
+      const deltaY = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (Math.abs(deltaX) + Math.abs(deltaY) > 1) moved = true;
+      rotateY += deltaX * .55;
+      rotateX = Math.max(-62, Math.min(62, rotateX - deltaY * .42));
+      paintRotation();
+    });
+
+    const finishPointer = (event) => {
+      if (event.pointerId !== pointerId) return;
+      if (signatureObject.hasPointerCapture(pointerId)) signatureObject.releasePointerCapture(pointerId);
+      pointerId = null;
+      signatureObject.classList.remove("is-dragging");
+      if (moved) {
+        suppressClick = true;
+        clearTimeout(suppressTimer);
+        suppressTimer = setTimeout(() => { suppressClick = false; }, 350);
+      }
+    };
+    signatureObject.addEventListener("pointerup", finishPointer);
+    signatureObject.addEventListener("pointercancel", finishPointer);
+    signatureObject.addEventListener("lostpointercapture", finishPointer);
+
+    signatureObject.addEventListener("click", () => {
+      if (suppressClick) {
+        suppressClick = false;
+        clearTimeout(suppressTimer);
+        return;
+      }
+      rotateY += 180;
+      paintRotation();
+    });
+
+    signatureObject.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 18 : 10;
+      if (event.key === "ArrowLeft") rotateY -= step;
+      else if (event.key === "ArrowRight") rotateY += step;
+      else if (event.key === "ArrowUp") rotateX = Math.min(62, rotateX + step);
+      else if (event.key === "ArrowDown") rotateX = Math.max(-62, rotateX - step);
+      else if (event.key === "Home") {
+        rotateX = -8;
+        rotateY = -14;
+      } else return;
+      event.preventDefault();
+      paintRotation();
+    });
+  }
   if (siteContent) {
     siteContent.inert = true;
     siteContent.setAttribute("aria-hidden", "true");
@@ -96,16 +174,19 @@
     github: "GitHub"
   };
   const renderSocial = (links) => {
-    $("social2").replaceChildren();
+    const targets = [$("social2"), $("heroSocial")].filter(Boolean);
+    targets.forEach((target) => target.replaceChildren());
     Object.entries(links || {}).forEach(([key, value]) => {
       const url = safeWebUrl(value);
       if (!url || !names[key]) return;
-      const anchor = external(el("a", "", names[key]));
-      anchor.dataset.s = key;
-      anchor.href = url;
-      const item = el("li");
-      item.append(anchor);
-      $("social2").append(item);
+      targets.forEach((target) => {
+        const anchor = external(el("a", "", names[key]));
+        anchor.dataset.s = key;
+        anchor.href = url;
+        const item = el("li");
+        item.append(anchor);
+        target.append(item);
+      });
     });
   };
 
