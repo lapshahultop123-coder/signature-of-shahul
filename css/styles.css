@@ -72,27 +72,42 @@ body.is-ready .page-loader { pointer-events: none; animation: loader-away .42s e
   animation: ambient-glow 26s ease-in-out infinite alternate;
   will-change: transform;
 }
-.ufo-flight { position: absolute; z-index: 1; top: 32%; left: 0; width: 100%; height: 96px; perspective: 700px; pointer-events: none; animation: ufo-cross 48s cubic-bezier(.43, .02, .63, .97) infinite; }
-.ufo { position: absolute; top: 0; left: 0; width: 112px; height: 78px; opacity: .76; transform-style: preserve-3d; filter: drop-shadow(0 0 16px rgb(212 175 55 / .23)); animation: ufo-float 3.8s ease-in-out infinite; }
-.ufo-hull { position: absolute; z-index: 2; top: 23px; left: 4px; width: 104px; height: 40px; border: 1px solid rgb(245 230 184 / .82); border-radius: 50%; background: radial-gradient(ellipse at 50% 23%, #F5E6B8 0%, #D4AF37 22%, #9c7826 54%, #292018 76%, #111116 100%); box-shadow: inset 0 4px 5px rgb(255 255 255 / .45), inset 0 -5px 7px rgb(0 0 0 / .72), 0 6px 10px rgb(212 175 55 / .18); transform: rotateX(62deg) translateZ(5px); }
-.ufo-dome { position: absolute; z-index: 1; top: 8px; left: 38px; width: 36px; height: 29px; border: 1px solid rgb(245 230 184 / .8); border-bottom: 0; border-radius: 50% 50% 32% 32%; background: radial-gradient(ellipse at 35% 22%, #fffdf2 0%, #F5E6B8 13%, #b99742 38%, rgb(212 175 55 / .08) 82%); box-shadow: inset 2px 2px 5px rgb(255 255 255 / .5), 0 0 12px rgb(245 230 184 / .23); transform: translateZ(13px); }
-.ufo-rim { position: absolute; z-index: 3; top: 43px; left: 18px; width: 76px; height: 9px; border: 1px solid rgb(255 236 169 / .78); border-top: 0; border-radius: 0 0 50% 50%; background: linear-gradient(90deg, #9c7826, #F5E6B8 22%, #D4AF37 55%, #fff0b2 78%, #80601f); box-shadow: 0 3px 9px rgb(212 175 55 / .45); transform: translateZ(7px); }
-.ufo-window { position: absolute; z-index: 4; top: 41px; width: 4px; height: 4px; border-radius: 50%; background: #fff5cc; box-shadow: 0 0 7px 2px rgb(245 230 184 / .68); transform: translateZ(9px); }
-.ufo-window--one { left: 27px; }
-.ufo-window--two { left: 45px; top: 44px; }
-.ufo-window--three { left: 64px; top: 44px; }
-.ufo-window--four { left: 81px; }
-.ufo-beam { position: absolute; z-index: 0; top: 44px; left: 28px; width: 56px; height: 46px; clip-path: polygon(27% 0, 73% 0, 100% 100%, 0 100%); background: linear-gradient(to bottom, rgb(245 230 184 / .14), rgb(212 175 55 / .025) 76%, transparent); filter: blur(3px); transform: translateZ(-2px); }
+.ufo-flight { position: absolute; z-index: 1; top: 31%; left: 0; width: 100%; height: 112px; perspective: 620px; pointer-events: none; animation: ufo-cross 42s cubic-bezier(.42, 0, .58, 1) infinite; }
+.ufo { position: absolute; top: 0; left: 0; width: 138px; height: 88px; opacity: .84; transform-style: preserve-3d; filter: drop-shadow(0 0 18px rgb(212 175 55 / .3)); animation: ufo-attitude 6.4s ease-in-out infinite; }
+.ufo-hull { position: absolute; z-index: 2; top: 22px; left: 5px; width: 128px; height: 48px; overflow: hidden; border: 1px solid rgb(255 245 207 / .82); border-radius: 50%; background: radial-gradient(ellipse at 36% 22%, #fff8dc 0%, #F5E6B8 5%, #D4AF37 17%, #92702b 34%, #39332a 49%, #15151a 64%, #79602c 75%, #f0d273 81%, #4b3b20 88%, #0b0b0f 100%); box-shadow: inset 0 5px 9px rgb(255 255 255 / .47), inset 0 -10px 13px rgb(0 0 0 / .86), 0 6px 16px rgb(212 175 55 / .2); transform: rotateX(68deg) translateZ(7px); }
+.ufo-hull::before { content: ""; position: absolute; inset: 18% 11% auto; height: 15%; border-radius: 50%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .82) 36%, rgb(255 245 207 / .36) 57%, transparent 84%); filter: blur(1px); }
+.ufo-hull::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, transparent 0 12px, rgb(255 255 255 / .075) 13px, transparent 14px 25px); opacity: .65; }
+.ufo-underbelly { position: absolute; z-index: 1; top: 47px; left: 29px; width: 80px; height: 28px; clip-path: polygon(0 0, 100% 0, 85% 47%, 66% 73%, 50% 100%, 34% 73%, 15% 47%); border-radius: 0 0 48% 48%; background: linear-gradient(90deg, #17171c, #76602f 21%, #1b1a1d 39%, #a2843f 50%, #201e20 68%, #80672f 83%, #141419); box-shadow: inset 0 -8px 8px rgb(0 0 0 / .82); transform: translateZ(-2px); }
+.ufo-dome { position: absolute; z-index: 3; top: 3px; left: 47px; width: 46px; height: 36px; overflow: hidden; border: 1px solid rgb(255 246 218 / .88); border-bottom: 1px solid rgb(212 175 55 / .8); border-radius: 55% 55% 31% 31%; background: radial-gradient(ellipse at 32% 18%, #fff 0%, #fff8df 7%, #cdb87e 23%, #69615a 44%, #17171c 70%, #08080b 100%); box-shadow: inset 3px 2px 7px rgb(255 255 255 / .58), inset -5px -3px 9px rgb(0 0 0 / .8), 0 0 12px rgb(245 230 184 / .22); transform: translateZ(17px) rotateX(-5deg); }
+.ufo-dome::after { content: ""; position: absolute; top: 5px; left: 9px; width: 8px; height: 17px; border-radius: 50%; background: rgb(255 255 255 / .74); filter: blur(3px); transform: rotate(24deg); }
+.ufo-rim { position: absolute; z-index: 4; top: 48px; left: 18px; width: 102px; height: 11px; border: 1px solid rgb(255 239 187 / .88); border-top: 0; border-radius: 0 0 50% 50%; background: linear-gradient(90deg, #302517, #ffecaa 15%, #96732c 25%, #fff4c9 40%, #725822 55%, #ffefad 72%, #8c6b27 84%, #221d13); box-shadow: 0 4px 12px rgb(212 175 55 / .48), inset 0 -3px 3px rgb(0 0 0 / .72); transform: translateZ(9px); }
+.ufo-engine { position: absolute; z-index: 2; top: 68px; left: 61px; width: 17px; height: 9px; border: 1px solid rgb(255 246 218 / .8); border-radius: 50%; background: radial-gradient(ellipse, #fff8dc 0%, #F5E6B8 26%, #D4AF37 62%, #584319 100%); box-shadow: 0 0 8px 3px rgb(245 230 184 / .48); transform: translateZ(-5px); animation: ufo-engine-pulse 2.8s ease-in-out infinite; }
+.ufo-window { position: absolute; z-index: 5; top: 49px; width: 5px; height: 5px; border: 1px solid rgb(255 251 226 / .9); border-radius: 50%; background: #fff5cc; box-shadow: 0 0 8px 2px rgb(245 230 184 / .72); transform: translateZ(10px); animation: ufo-light 3.2s ease-in-out infinite; }
+.ufo-window--one { left: 30px; }
+.ufo-window--two { left: 47px; top: 52px; animation-delay: -.7s; }
+.ufo-window--three { left: 65px; top: 53px; animation-delay: -1.4s; }
+.ufo-window--four { left: 84px; top: 52px; animation-delay: -2.1s; }
+.ufo-window--five { left: 103px; }
 @keyframes ufo-cross {
-  0% { opacity: 0; transform: translate3d(-140px, 3vh, 0) rotateZ(-8deg) scale(.78); }
-  8% { opacity: .78; }
-  32% { transform: translate3d(28vw, -2vh, 0) rotateZ(3deg) scale(.9); }
-  58% { transform: translate3d(62vw, 5vh, 0) rotateZ(-4deg) scale(1); }
-  91% { opacity: .72; }
-  100% { opacity: 0; transform: translate3d(calc(100vw + 140px), -3vh, 0) rotateZ(7deg) scale(.78); }
+  0% { opacity: 0; transform: translate3d(-160px, 7vh, 0) rotateZ(-11deg) scale(.62); }
+  9% { opacity: .84; }
+  25% { transform: translate3d(18vw, -3vh, 0) rotateZ(7deg) scale(.82); }
+  46% { transform: translate3d(48vw, 4vh, 0) rotateZ(-5deg) scale(.97); }
+  71% { transform: translate3d(77vw, -4vh, 0) rotateZ(6deg) scale(1.08); }
+  91% { opacity: .8; }
+  100% { opacity: 0; transform: translate3d(calc(100vw + 160px), 5vh, 0) rotateZ(12deg) scale(.65); }
 }
-@keyframes ufo-float {
-  50% { margin-top: -8px; }
+@keyframes ufo-attitude {
+  0%, 100% { transform: translateY(0) rotateX(7deg) rotateY(-16deg) rotateZ(-2deg); }
+  50% { transform: translateY(-7px) rotateX(-7deg) rotateY(19deg) rotateZ(2deg); }
+}
+@keyframes ufo-light {
+  0%, 100% { opacity: .62; filter: brightness(.9); }
+  48% { opacity: 1; filter: brightness(1.35); }
+}
+@keyframes ufo-engine-pulse {
+  0%, 100% { opacity: .66; box-shadow: 0 0 7px 2px rgb(245 230 184 / .36); }
+  50% { opacity: 1; box-shadow: 0 0 12px 5px rgb(245 230 184 / .64); }
 }
 @keyframes ambient-glow {
   to { transform: translate3d(1%, .7%, 0) scale(1.055); }
@@ -238,7 +253,7 @@ h3 { margin-bottom: .38rem; font: 600 1.12rem/1.3 var(--head); transition: color
   .loader-mark, .loader-rail { display: none; }
   .hero::before { transform: none; }
   .bg::after { animation: none; transform: none; }
-  .ufo-flight { animation: none; top: 20%; left: auto; right: 4%; width: 112px; opacity: .46; transform: none; }
+  .ufo-flight { animation: none; top: 20%; left: auto; right: 4%; width: 138px; opacity: .46; transform: none; }
   .ufo { animation: none; }
   .card { transform: none; }
 }
