@@ -86,7 +86,7 @@
     github: "GitHub"
   };
   const renderSocial = (links) => {
-    [$("social"), $("social2")].forEach((list) => list.replaceChildren());
+    $("social2").replaceChildren();
     Object.entries(links || {}).forEach(([key, value]) => {
       const url = safeWebUrl(value);
       if (!url || !names[key]) return;
@@ -95,8 +95,7 @@
       anchor.href = url;
       const item = el("li");
       item.append(anchor);
-      $("social").append(item);
-      $("social2").append(item.cloneNode(true));
+      $("social2").append(item);
     });
   };
 
