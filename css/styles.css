@@ -215,10 +215,11 @@ h3 { margin-bottom: .38rem; font: 600 1.12rem/1.3 var(--head); transition: color
 }
 @media (max-width: 640px) {
   :root { --page-pad: 1.15rem; }
-  .bar { min-height: 68px; }
-  .brand { gap: .45rem; font-size: .72rem; }
-  .logo { width: 76px; }
-  .bar nav { gap: .65rem; font-size: .82rem; }
+  .bar { min-height: 68px; gap: .45rem; }
+  .brand { gap: .3rem; font-size: .65rem; }
+  .logo { width: 60px; }
+  .bar nav { gap: .25rem; font-size: .72rem; }
+  .link { padding-inline: .12rem; }
   .hero { grid-template-columns: 1fr; gap: 1.2rem; min-height: auto; padding-block: 3.6rem 4rem; }
   .hero-copy { order: 2; }
   .hero-mark { order: 1; min-height: 240px; }
@@ -239,9 +240,10 @@ h3 { margin-bottom: .38rem; font: 600 1.12rem/1.3 var(--head); transition: color
 }
 @media (max-width: 380px) {
   :root { --page-pad: 1rem; }
-  .brand { font-size: .67rem; }
-  .logo { width: 66px; }
-  .bar nav { gap: .4rem; font-size: .78rem; }
+  .brand { gap: .18rem; font-size: .56rem; }
+  .logo { width: 48px; }
+  .bar nav { gap: .18rem; font-size: .67rem; }
+  .link { padding-inline: .06rem; }
   .hero-mark { min-height: 220px; }
   .hero-intro { font-size: .83rem; }
   .chips button { font-size: .82rem; }
