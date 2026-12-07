@@ -4,6 +4,7 @@
   const bootStarted = performance.now();
   const loader = $("pageLoader");
   const siteContent = $("siteContent");
+  const hero = document.querySelector(".hero");
   if (siteContent) {
     siteContent.inert = true;
     siteContent.setAttribute("aria-hidden", "true");
@@ -136,6 +137,8 @@
       const download = el("a", "btn dl", "Download");
       download.href = downloadUrl;
       download.setAttribute("download", "");
+      download.setAttribute("aria-live", "polite");
+      download.setAttribute("aria-atomic", "true");
       download.addEventListener("click", () => {
         download.classList.add("done");
         download.textContent = "Download started";
@@ -160,13 +163,22 @@
     return article;
   };
 
-  const show = (type) => {
+  let filterAnimationFrame = 0;
+  const show = (type, animate = false) => {
+    if (filterAnimationFrame) cancelAnimationFrame(filterAnimationFrame);
+    grid.classList.remove("is-filtering");
     grid.replaceChildren();
     const list = projects.filter((project) => {
       return type === "All" || project.type === type;
     });
     if (!list.length) grid.append(el("p", "empty", "Nothing here yet."));
     list.forEach((project) => grid.append(card(project)));
+    if (animate && !reduce && list.length) {
+      filterAnimationFrame = requestAnimationFrame(() => {
+        filterAnimationFrame = 0;
+        grid.classList.add("is-filtering");
+      });
+    }
   };
 
   const renderFilters = () => {
@@ -183,7 +195,7 @@
         chips.querySelectorAll("button").forEach((item) => {
           item.setAttribute("aria-pressed", item === button);
         });
-        show(type);
+        show(type, true);
       });
       chips.append(button);
     });
@@ -235,9 +247,26 @@
     const max = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
     up.classList.toggle("on", scrollY > 600);
+    if (hero && !reduce) {
+      const progress = Math.min(Math.max(-hero.getBoundingClientRect().top / Math.max(hero.offsetHeight, 1), 0), 1);
+      hero.style.setProperty("--hero-scroll-y", `${(progress * 10).toFixed(1)}px`);
+    }
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+  if (hero && !reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    hero.addEventListener("pointermove", (event) => {
+      const bounds = hero.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      hero.style.setProperty("--hero-pointer-x", `${(x * 10).toFixed(1)}px`);
+      hero.style.setProperty("--hero-pointer-y", `${(y * 8).toFixed(1)}px`);
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => {
+      hero.style.setProperty("--hero-pointer-x", "0px");
+      hero.style.setProperty("--hero-pointer-y", "0px");
+    }, { passive: true });
+  }
   up.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   });
