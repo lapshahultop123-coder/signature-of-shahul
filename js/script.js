@@ -69,16 +69,19 @@
         readTable("portfolio_projects", projectParams),
         readTable("portfolio_settings", socialParams)
       ]);
+      const supportedTypes = ["App", "Wallpaper"];
       return {
-        projects: rows.map((row) => ({
-          title: row.title,
-          type: row.project_type,
-          description: row.description,
-          link: row.link,
-          download: row.download,
-          size: row.size,
-          image: row.image
-        })),
+        projects: rows
+          .map((row) => ({
+            title: row.title,
+            type: supportedTypes.find((type) => type.toLowerCase() === String(row.project_type || "").toLowerCase()),
+            description: row.description,
+            link: row.link,
+            download: row.download,
+            size: row.size,
+            image: row.image
+          }))
+          .filter((project) => project.type),
         social: socialRows[0] || SITE.social
       };
     } catch (error) {
@@ -158,7 +161,21 @@
       actions
     );
     const article = el("article", "card");
+    article.dataset.type = project.type || "";
     article.append(media, body);
+    if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      article.addEventListener("pointermove", (event) => {
+        const bounds = article.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        article.style.setProperty("--tilt-x", `${(-y * 2.2).toFixed(2)}deg`);
+        article.style.setProperty("--tilt-y", `${(x * 2.2).toFixed(2)}deg`);
+      }, { passive: true });
+      article.addEventListener("pointerleave", () => {
+        article.style.setProperty("--tilt-x", "0deg");
+        article.style.setProperty("--tilt-y", "0deg");
+      }, { passive: true });
+    }
 
     return article;
   };
@@ -184,7 +201,9 @@
   const renderFilters = () => {
     const chips = $("chips");
     chips.replaceChildren();
-    const types = [...new Set(projects.map((project) => project.type))];
+    const types = ["App", "Wallpaper"].filter((type) => {
+      return projects.some((project) => project.type === type);
+    });
     if (types.length < 2) return;
 
     ["All", ...types].forEach((type, index) => {

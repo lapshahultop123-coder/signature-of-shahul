@@ -10,7 +10,7 @@ const SITE = {
   },
 
   // Fallback project data for local previews.
-  // type     = "App", "Website", "Wallpaper" or "Content" (adds a filter button)
+  // type     = "App" or "Wallpaper" (adds a filter button)
   // link     = page or app to open, or ""
   // download = file in the downloads folder, or ""
   // size     = shown next to Download, like "ZIP, 2 MB", or ""
