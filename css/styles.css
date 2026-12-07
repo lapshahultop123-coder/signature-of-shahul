@@ -39,14 +39,16 @@ body.is-ready .page-loader{pointer-events:none;animation:loader-exit .48s ease f
 @keyframes rail-run{to{transform:translateX(365%)}}
 @keyframes loader-exit{to{opacity:0;visibility:hidden}}
 
-/* glowing background */
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.bg::before{content:"";position:absolute;inset:0;background:linear-gradient(rgb(110 231 183/.04) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,rgb(0 212 255/.035) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask:radial-gradient(ellipse 70% 60% at 50% 20%,#000,transparent);mask:radial-gradient(ellipse 70% 60% at 50% 20%,#000,transparent)}
-.bg i{position:absolute;width:40vmax;height:40vmax;border-radius:50%;filter:blur(120px);opacity:.22;animation:float 18s ease-in-out infinite alternate}
-.bg i:first-child{background:var(--cyan);top:-18vmax;left:-10vmax}
-.bg i:nth-child(2){background:var(--pink);top:8vmax;right:-14vmax;opacity:.2;animation-delay:-9s}
-.bg i:last-child{background:var(--mint);bottom:-22vmax;left:30vmax;opacity:.2;animation-delay:-5s}
-@keyframes float{to{transform:translate(4vmax,5vmax) scale(1.12)}}
+/* Soft aurora background, with the palette's cyan, mint and pink. */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg);isolation:isolate}
+.bg::before{content:"";position:absolute;inset:-20%;background:
+  radial-gradient(ellipse 38% 36% at 19% 24%,rgb(0 212 255/.32),transparent 76%),
+  radial-gradient(ellipse 42% 38% at 82% 32%,rgb(110 231 183/.25),transparent 76%),
+  radial-gradient(ellipse 43% 39% at 54% 83%,rgb(232 121 249/.25),transparent 78%),
+  radial-gradient(ellipse 28% 30% at 45% 48%,rgb(0 212 255/.12),transparent 80%);
+  filter:blur(64px);opacity:.92;transform:translate3d(1.5%,0,0) scale(1.04);animation:aurora-drift 30s ease-in-out infinite alternate;will-change:transform}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 43%,transparent 22%,rgb(15 15 26/.24) 100%)}
+@keyframes aurora-drift{to{transform:translate3d(-1.5%,1%,0) scale(1.08)}}
 .progress{position:fixed;top:0;left:0;z-index:30;width:100%;height:3px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--cyan),var(--mint) 52%,var(--pink));box-shadow:0 0 12px var(--cyan)}
 
 /* header: small signature, name under it */
