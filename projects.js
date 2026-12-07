@@ -10,7 +10,7 @@ const SITE = {
   },
 
   // Fallback project data for local previews.
-  // type     = "App", "Website" or "Content" (adds a filter button)
+  // type     = "App", "Website", "Wallpaper" or "Content" (adds a filter button)
   // link     = page or app to open, or ""
   // download = file in the downloads folder, or ""
   // size     = shown next to Download, like "ZIP, 2 MB", or ""
@@ -35,9 +35,9 @@ const SITE = {
       image: ""
     },
     {
-      title: "Web dictionary",
-      type: "Website",
-      description: "Sample project. Replace this text with what it does.",
+      title: "Wallpaper collection",
+      type: "Wallpaper",
+      description: "Sample wallpaper project. Add your wallpaper and details here.",
       link: "",
       download: "",
       size: "",
