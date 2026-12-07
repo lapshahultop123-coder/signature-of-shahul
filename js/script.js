@@ -1,7 +1,13 @@
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const $ = (id) => document.getElementById(id);
+  const bootStarted = performance.now();
+  const loader = $("pageLoader");
+  const siteContent = $("siteContent");
+  if (siteContent) {
+    siteContent.inert = true;
+    siteContent.setAttribute("aria-hidden", "true");
+  }
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -151,23 +157,6 @@
     const article = el("article", "card");
     article.append(media, body);
 
-    if (fine) {
-      article.addEventListener("pointermove", (event) => {
-        const bounds = article.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width;
-        const y = (event.clientY - bounds.top) / bounds.height;
-        article.style.setProperty("--mx", `${x * 100}%`);
-        article.style.setProperty("--my", `${y * 100}%`);
-        if (!reduce) {
-          article.style.transform =
-            `perspective(900px) rotateY(${(x - .5) * 6}deg) ` +
-            `rotateX(${(.5 - y) * 6}deg) translateY(-3px)`;
-        }
-      });
-      article.addEventListener("pointerleave", () => {
-        article.style.transform = "";
-      });
-    }
     return article;
   };
 
@@ -206,19 +195,40 @@
     show("All");
   };
   render(SITE.social);
-  loadPortfolio().then((remote) => {
+  const portfolioReady = loadPortfolio();
+  portfolioReady.then((remote) => {
     if (!remote) return;
     projects = remote.projects;
     render(remote.social);
   });
 
+  const revealPortfolio = async () => {
+    const pageReady = document.readyState === "complete"
+      ? Promise.resolve()
+      : new Promise((resolve) => addEventListener("load", resolve, { once: true }));
+    const signature = $("loaderSignature");
+    const signatureReady = signature?.decode
+      ? signature.decode().catch(() => {})
+      : Promise.resolve();
+    const allReady = Promise.all([pageReady, signatureReady, portfolioReady]);
+    if (!reduce) {
+      await Promise.race([
+        allReady,
+        new Promise((resolve) => setTimeout(resolve, 1650))
+      ]);
+      const remaining = 1000 - (performance.now() - bootStarted);
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+    if (siteContent) {
+      siteContent.inert = false;
+      siteContent.removeAttribute("aria-hidden");
+    }
+    document.body.classList.add("is-ready");
+    if (loader) setTimeout(() => loader.remove(), reduce ? 0 : 550);
+  };
+  void revealPortfolio();
+
   const root = document.documentElement;
-  if (fine) {
-    addEventListener("pointermove", (event) => {
-      root.style.setProperty("--x", `${event.clientX}px`);
-      root.style.setProperty("--y", `${event.clientY}px`);
-    }, { passive: true });
-  }
   const bar = $("progress");
   const up = $("totop");
   const onScroll = () => {

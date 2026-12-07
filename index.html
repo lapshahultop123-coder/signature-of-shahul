@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("has-js");</script>
 <title>Signature of Shahul | Apps and content made with AI</title>
 <meta name="description" content="Apps and content made with AI by Shahul Ibrahim. Download what you like.">
 <meta name="theme-color" content="#0F0F1A">
@@ -17,10 +18,22 @@
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+<div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-atomic="true">
+  <div class="loader-stage" aria-hidden="true">
+    <span class="loader-corner loader-corner--tl"></span>
+    <span class="loader-corner loader-corner--tr"></span>
+    <span class="loader-corner loader-corner--bl"></span>
+    <span class="loader-corner loader-corner--br"></span>
+    <span class="loader-scan"></span>
+    <img class="loader-signature" id="loaderSignature" src="assets/signature.png" alt="">
+  </div>
+  <p class="loader-label">Loading your portfolio</p>
+  <span class="loader-rail" aria-hidden="true"><span></span></span>
+</div>
+<div class="site-content" id="siteContent">
 <a class="skip" href="#projects">Skip to projects</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
   <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="spot" aria-hidden="true"></div>
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="Signature of Shahul, home">
@@ -56,5 +69,6 @@
 <script src="js/supabase-config.js"></script>
 <script src="projects.js"></script>
 <script src="js/script.js"></script>
+</div>
 </body>
 </html>
