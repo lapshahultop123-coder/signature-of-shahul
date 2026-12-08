@@ -28,6 +28,9 @@ Wallpaper files use simple numbered names: `car-01.webp`, `desktop-01.webp`,
 and `ios-01.webp`. Add one project object to `projects.js` for a local preview.
 For the hosted site, add the same title, image, and download path to Supabase.
 The full set is available in `downloads/all-wallpapers.zip`.
+Wallpapers are converted directly from the provided originals to WebP at up to
+2560 pixels and quality 90. The same high-quality image is used for preview and
+single-file download, keeping the full collection below the hosting size limit.
 
 ## Publish with GitHub and Vercel
 

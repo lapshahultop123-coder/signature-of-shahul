@@ -16,7 +16,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-01.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-01.webp"
   },
   {
@@ -26,7 +26,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-02.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/cars/car-02.webp"
   },
   {
@@ -36,7 +36,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-03.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/cars/car-03.webp"
   },
   {
@@ -46,7 +46,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-04.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/cars/car-04.webp"
   },
   {
@@ -66,7 +66,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-06.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/cars/car-06.webp"
   },
   {
@@ -76,7 +76,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-07.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-07.webp"
   },
   {
@@ -86,7 +86,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-08.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/cars/car-08.webp"
   },
   {
@@ -96,7 +96,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-09.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.6 MB",
     "image": "downloads/wallpapers/cars/car-09.webp"
   },
   {
@@ -106,7 +106,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-10.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.6 MB",
     "image": "downloads/wallpapers/cars/car-10.webp"
   },
   {
@@ -126,7 +126,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-12.webp",
-    "size": "WEBP, 0.3 MB",
+    "size": "WEBP, 1.0 MB",
     "image": "downloads/wallpapers/cars/car-12.webp"
   },
   {
@@ -136,7 +136,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-13.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/cars/car-13.webp"
   },
   {
@@ -146,7 +146,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-14.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-14.webp"
   },
   {
@@ -156,7 +156,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-15.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/cars/car-15.webp"
   },
   {
@@ -166,7 +166,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-16.webp",
-    "size": "WEBP, 0.3 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-16.webp"
   },
   {
@@ -186,7 +186,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-18.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/cars/car-18.webp"
   },
   {
@@ -196,7 +196,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-19.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/cars/car-19.webp"
   },
   {
@@ -206,7 +206,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-20.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/cars/car-20.webp"
   },
   {
@@ -226,7 +226,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-22.webp",
-    "size": "WEBP, 0.3 MB",
+    "size": "WEBP, 0.8 MB",
     "image": "downloads/wallpapers/cars/car-22.webp"
   },
   {
@@ -236,7 +236,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-23.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.7 MB",
     "image": "downloads/wallpapers/cars/car-23.webp"
   },
   {
@@ -246,7 +246,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-24.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-24.webp"
   },
   {
@@ -256,7 +256,7 @@ const SITE = {
     "description": "Car wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-25.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/cars/car-25.webp"
   },
   {
@@ -266,7 +266,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-01.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/desktop/desktop-01.webp"
   },
   {
@@ -296,7 +296,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-04.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/desktop/desktop-04.webp"
   },
   {
@@ -316,7 +316,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-06.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-06.webp"
   },
   {
@@ -326,7 +326,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-07.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-07.webp"
   },
   {
@@ -336,7 +336,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-08.webp",
-    "size": "WEBP, 0.4 MB",
+    "size": "WEBP, 1.0 MB",
     "image": "downloads/wallpapers/desktop/desktop-08.webp"
   },
   {
@@ -346,7 +346,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-09.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-09.webp"
   },
   {
@@ -376,7 +376,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-12.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-12.webp"
   },
   {
@@ -396,7 +396,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-14.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-14.webp"
   },
   {
@@ -406,7 +406,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-15.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-15.webp"
   },
   {
@@ -416,7 +416,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-16.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-16.webp"
   },
   {
@@ -426,7 +426,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-17.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-17.webp"
   },
   {
@@ -436,7 +436,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-18.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-18.webp"
   },
   {
@@ -446,7 +446,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-19.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-19.webp"
   },
   {
@@ -456,7 +456,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-20.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-20.webp"
   },
   {
@@ -466,7 +466,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-21.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/desktop/desktop-21.webp"
   },
   {
@@ -476,7 +476,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-22.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-22.webp"
   },
   {
@@ -486,7 +486,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-23.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/desktop/desktop-23.webp"
   },
   {
@@ -506,7 +506,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-25.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-25.webp"
   },
   {
@@ -516,7 +516,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-26.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-26.webp"
   },
   {
@@ -526,7 +526,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-27.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-27.webp"
   },
   {
@@ -536,7 +536,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-28.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-28.webp"
   },
   {
@@ -546,7 +546,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-29.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-29.webp"
   },
   {
@@ -556,7 +556,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-30.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-30.webp"
   },
   {
@@ -566,7 +566,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-31.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-31.webp"
   },
   {
@@ -596,7 +596,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-34.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/desktop/desktop-34.webp"
   },
   {
@@ -606,7 +606,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-35.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-35.webp"
   },
   {
@@ -616,7 +616,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-36.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-36.webp"
   },
   {
@@ -626,7 +626,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-37.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-37.webp"
   },
   {
@@ -636,7 +636,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-38.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-38.webp"
   },
   {
@@ -646,7 +646,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-39.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-39.webp"
   },
   {
@@ -656,7 +656,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-40.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-40.webp"
   },
   {
@@ -666,7 +666,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-41.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-41.webp"
   },
   {
@@ -676,7 +676,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-42.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-42.webp"
   },
   {
@@ -686,7 +686,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-43.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-43.webp"
   },
   {
@@ -696,7 +696,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-44.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-44.webp"
   },
   {
@@ -706,7 +706,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-45.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-45.webp"
   },
   {
@@ -716,7 +716,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-46.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-46.webp"
   },
   {
@@ -726,7 +726,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-47.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/desktop/desktop-47.webp"
   },
   {
@@ -736,7 +736,7 @@ const SITE = {
     "description": "Desktop wallpaper for your screen.",
     "link": "",
     "download": "downloads/wallpapers/desktop/desktop-48.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/desktop/desktop-48.webp"
   },
   {
@@ -746,7 +746,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-01.webp",
-    "size": "WEBP, 0.4 MB",
+    "size": "WEBP, 1.2 MB",
     "image": "downloads/wallpapers/ios/ios-01.webp"
   },
   {
@@ -756,7 +756,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-02.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.7 MB",
     "image": "downloads/wallpapers/ios/ios-02.webp"
   },
   {
@@ -766,7 +766,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-03.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.2 MB",
     "image": "downloads/wallpapers/ios/ios-03.webp"
   },
   {
@@ -776,7 +776,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-04.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.8 MB",
     "image": "downloads/wallpapers/ios/ios-04.webp"
   },
   {
@@ -786,7 +786,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-05.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.7 MB",
     "image": "downloads/wallpapers/ios/ios-05.webp"
   },
   {
@@ -796,7 +796,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-06.webp",
-    "size": "WEBP, 0.5 MB",
+    "size": "WEBP, 1.5 MB",
     "image": "downloads/wallpapers/ios/ios-06.webp"
   },
   {
@@ -806,7 +806,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-07.webp",
-    "size": "WEBP, 0.5 MB",
+    "size": "WEBP, 1.5 MB",
     "image": "downloads/wallpapers/ios/ios-07.webp"
   },
   {
@@ -816,7 +816,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-08.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/ios/ios-08.webp"
   },
   {
@@ -826,7 +826,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-09.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/ios/ios-09.webp"
   },
   {
@@ -836,7 +836,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-10.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/ios/ios-10.webp"
   },
   {
@@ -846,7 +846,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-11.webp",
-    "size": "WEBP, 0.4 MB",
+    "size": "WEBP, 1.1 MB",
     "image": "downloads/wallpapers/ios/ios-11.webp"
   },
   {
@@ -856,7 +856,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-12.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/ios/ios-12.webp"
   },
   {
@@ -866,7 +866,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-13.webp",
-    "size": "WEBP, 0.5 MB",
+    "size": "WEBP, 1.6 MB",
     "image": "downloads/wallpapers/ios/ios-13.webp"
   },
   {
@@ -876,7 +876,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-14.webp",
-    "size": "WEBP, 0.3 MB",
+    "size": "WEBP, 1.0 MB",
     "image": "downloads/wallpapers/ios/ios-14.webp"
   },
   {
@@ -886,7 +886,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-15.webp",
-    "size": "WEBP, 0.3 MB",
+    "size": "WEBP, 1.0 MB",
     "image": "downloads/wallpapers/ios/ios-15.webp"
   },
   {
@@ -896,7 +896,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-16.webp",
-    "size": "WEBP, 0.4 MB",
+    "size": "WEBP, 1.2 MB",
     "image": "downloads/wallpapers/ios/ios-16.webp"
   },
   {
@@ -906,7 +906,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-17.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/ios/ios-17.webp"
   },
   {
@@ -916,7 +916,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-18.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 0.7 MB",
     "image": "downloads/wallpapers/ios/ios-18.webp"
   },
   {
@@ -926,7 +926,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-19.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/ios/ios-19.webp"
   },
   {
@@ -936,7 +936,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-20.webp",
-    "size": "WEBP, 0.5 MB",
+    "size": "WEBP, 1.5 MB",
     "image": "downloads/wallpapers/ios/ios-20.webp"
   },
   {
@@ -946,7 +946,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-21.webp",
-    "size": "WEBP, 0.4 MB",
+    "size": "WEBP, 1.2 MB",
     "image": "downloads/wallpapers/ios/ios-21.webp"
   },
   {
@@ -956,7 +956,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-22.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/ios/ios-22.webp"
   },
   {
@@ -966,7 +966,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-23.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/ios/ios-23.webp"
   },
   {
@@ -976,7 +976,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-24.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.6 MB",
     "image": "downloads/wallpapers/ios/ios-24.webp"
   },
   {
@@ -986,7 +986,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-25.webp",
-    "size": "WEBP, 0.0 MB",
+    "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/ios/ios-25.webp"
   },
   {
@@ -996,7 +996,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-26.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.3 MB",
     "image": "downloads/wallpapers/ios/ios-26.webp"
   },
   {
@@ -1006,7 +1006,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-27.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/ios/ios-27.webp"
   },
   {
@@ -1016,7 +1016,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-28.webp",
-    "size": "WEBP, 0.2 MB",
+    "size": "WEBP, 1.0 MB",
     "image": "downloads/wallpapers/ios/ios-28.webp"
   },
   {
@@ -1026,7 +1026,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-29.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.5 MB",
     "image": "downloads/wallpapers/ios/ios-29.webp"
   },
   {
@@ -1036,7 +1036,7 @@ const SITE = {
     "description": "iOS wallpaper for your phone.",
     "link": "",
     "download": "downloads/wallpapers/ios/ios-30.webp",
-    "size": "WEBP, 0.1 MB",
+    "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/ios/ios-30.webp"
   }
 ]
