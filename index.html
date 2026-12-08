@@ -55,7 +55,6 @@
           Every wallpaper here is free to download.</p>
         <div class="hero-actions">
           <a class="button button-gold" href="#downloads">Explore wallpapers <span aria-hidden="true">↓</span></a>
-          <span class="free-note"><span aria-hidden="true">✦</span> Always free</span>
         </div>
         <ul class="social hero-social" id="heroSocial" aria-label="Follow Shahul"></ul>
       </div>
@@ -98,9 +97,19 @@
         </label>
         <div class="filter-row">
           <div class="chips" id="chips" role="group" aria-label="Filter wallpapers"></div>
-          <label class="sort-control" for="sortSelect"><span>Sort</span>
-            <select id="sortSelect" aria-label="Sort wallpapers"><option value="featured">Featured</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select>
-          </label>
+          <div class="sort-control">
+            <span class="sort-label" id="sortLabel">Sort by</span>
+            <div class="sort-picker" id="sortPicker">
+              <button class="sort-trigger" id="sortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu" aria-labelledby="sortLabel sortCurrent">
+                <span id="sortCurrent">Featured</span><span class="sort-chevron" aria-hidden="true"></span>
+              </button>
+              <div class="sort-menu" id="sortMenu" role="listbox" aria-labelledby="sortLabel" tabindex="-1" hidden>
+                <button class="sort-option" type="button" role="option" data-sort="featured" aria-selected="true"><span class="sort-option-label">Featured</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                <button class="sort-option" type="button" role="option" data-sort="name-asc" aria-selected="false"><span class="sort-option-label">Name A–Z</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                <button class="sort-option" type="button" role="option" data-sort="name-desc" aria-selected="false"><span class="sort-option-label">Name Z–A</span><span class="sort-check" aria-hidden="true">✓</span></button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

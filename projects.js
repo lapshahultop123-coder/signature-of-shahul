@@ -40,10 +40,10 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-03.webp"
   },
   {
-    "title": "Car wallpaper 04",
+    "title": "Batman wallpaper",
     "type": "Wallpaper",
-    "category": "Cars",
-    "description": "Car wallpaper for your desktop.",
+    "category": "Heroes",
+    "description": "A dark Batman-themed wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-04.webp",
     "size": "WEBP, 0.1 MB",
@@ -110,10 +110,10 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-10.webp"
   },
   {
-    "title": "Car wallpaper 11",
+    "title": "Iron Man wallpaper",
     "type": "Wallpaper",
-    "category": "Cars",
-    "description": "Car wallpaper for your desktop.",
+    "category": "Heroes",
+    "description": "A bold Iron Man-themed wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-11.webp",
     "size": "WEBP, 0.1 MB",
@@ -180,10 +180,10 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-17.webp"
   },
   {
-    "title": "Car wallpaper 18",
+    "title": "Spider-Man emblem wallpaper",
     "type": "Wallpaper",
-    "category": "Cars",
-    "description": "Car wallpaper for your desktop.",
+    "category": "Heroes",
+    "description": "A monochrome Spider-Man emblem wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-18.webp",
     "size": "WEBP, 0.1 MB",

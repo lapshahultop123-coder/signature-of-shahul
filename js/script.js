@@ -30,9 +30,10 @@
     return safeWebUrl(value);
   };
   const categoryFor = (project) => {
+    const title = String(project.title || "");
+    if (project.category === "Heroes" || /^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Heroes";
     if (project.category === "iOS") return "Desktop";
     if (project.category) return project.category;
-    const title = String(project.title || "");
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
     if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Desktop";
     return "Other";
@@ -151,7 +152,7 @@
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = ["Cars", "Desktop"].filter((category) => counts[category]);
+    const categories = ["Cars", "Desktop", "Heroes"].filter((category) => counts[category]);
     chips.replaceChildren();
     ["All", ...categories].forEach((category) => {
       const button = el("button", "", category);
@@ -372,9 +373,64 @@
     searchQuery = search.value;
     renderGallery();
   });
-  $("sortSelect").addEventListener("change", (event) => {
-    sortMode = event.currentTarget.value;
+  const sortPicker = $("sortPicker");
+  const sortTrigger = $("sortTrigger");
+  const sortMenu = $("sortMenu");
+  const sortCurrent = $("sortCurrent");
+  const sortOptions = [...sortMenu.querySelectorAll('[role="option"]')];
+  const closeSortMenu = (restoreFocus = false) => {
+    sortMenu.hidden = true;
+    sortPicker.classList.remove("is-open");
+    sortTrigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus) sortTrigger.focus();
+  };
+  const openSortMenu = () => {
+    sortMenu.hidden = false;
+    sortPicker.classList.add("is-open");
+    sortTrigger.setAttribute("aria-expanded", "true");
+    (sortOptions.find((option) => option.dataset.sort === sortMode) || sortOptions[0]).focus();
+  };
+  const setSortMode = (option) => {
+    sortMode = option.dataset.sort;
+    sortCurrent.textContent = option.querySelector(".sort-option-label").textContent;
+    sortOptions.forEach((item) => item.setAttribute("aria-selected", String(item === option)));
+    closeSortMenu(true);
     renderGallery();
+  };
+  sortTrigger.addEventListener("click", () => {
+    if (sortMenu.hidden) openSortMenu();
+    else closeSortMenu();
+  });
+  sortTrigger.addEventListener("keydown", (event) => {
+    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      if (sortMenu.hidden) openSortMenu();
+    }
+  });
+  sortMenu.addEventListener("click", (event) => {
+    const option = event.target.closest('[role="option"]');
+    if (option) setSortMode(option);
+  });
+  sortMenu.addEventListener("keydown", (event) => {
+    const current = sortOptions.indexOf(document.activeElement);
+    let next = current;
+    if (event.key === "ArrowDown") next = (current + 1) % sortOptions.length;
+    else if (event.key === "ArrowUp") next = (current - 1 + sortOptions.length) % sortOptions.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = sortOptions.length - 1;
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      closeSortMenu(true);
+      return;
+    } else if (event.key === "Tab") {
+      closeSortMenu();
+      return;
+    } else return;
+    event.preventDefault();
+    sortOptions[next].focus();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!sortPicker.contains(event.target)) closeSortMenu();
   });
 
   const menuToggle = $("menuToggle");

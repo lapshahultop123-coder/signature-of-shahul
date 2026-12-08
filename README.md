@@ -35,6 +35,8 @@ Supabase data and the web fonts need an internet connection.
 
    For phone images, use a title such as `iOS wallpaper 31`, category `iOS`,
    and the `ios/ios-31.webp` path. Phone images appear under `Desktop` on site.
+   Hero images use category `Heroes`. Start the title with `Hero`, `Batman`,
+   `Iron Man`, or `Spider-Man` so the live site files them correctly.
 5. To show it on the live website, push the original image, its generated
    preview, the updated ZIP, and `projects.js` to GitHub. Then add a row in
    Supabase Table Editor under `portfolio_projects`. Set `project_type` to
@@ -42,8 +44,9 @@ Supabase data and the web fonts need an internet connection.
    `download`, `image`, `size`, and `sort_order`. Use the same full-size path
    for `download` and `image`.
 
-Titles must start with `Car wallpaper`, `Desktop wallpaper`, or `iOS wallpaper`
-so the website can choose the right collection and preview shape.
+Titles starting with `Car wallpaper`, `Desktop wallpaper`, or `iOS wallpaper`
+appear in those collections. Titles starting with `Hero`, `Batman`, `Iron Man`,
+or `Spider-Man` appear in `Heroes`.
 
 ## Update social links
 
