@@ -11,6 +11,7 @@
 <meta property="og:image" content="assets/signature-gold.png">
 <title>Signature of Shahul | Free wallpapers</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B0B0F'/><text x='32' y='46' font-size='42' text-anchor='middle' fill='%23D4AF37' font-family='Georgia' font-style='italic'>S</text></svg>">
+<link rel="preload" as="image" href="assets/signature-gold.png" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
 </head>
 <body>
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-atomic="true">
-  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt=""></div>
+  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="" fetchpriority="high" decoding="async"></div>
   <p class="loader-label">The signature comes first</p>
   <span class="loader-rail" aria-hidden="true"><span></span></span>
 </div>
@@ -120,7 +121,7 @@
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="preview-shell">
       <div class="preview-topline"><div><p class="section-kicker" id="previewCategory">Wallpaper preview</p><h2 id="previewTitle">Wallpaper</h2></div><button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button></div>
-      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt=""><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
+      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt="" loading="eager" decoding="async"><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
       <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a></div>
     </div>
   </dialog>

@@ -1,49 +1,69 @@
 # Signature of Shahul
 
-Portfolio website. Plain HTML, CSS and JavaScript, no build tools.
+This is a plain HTML, CSS, and JavaScript website. No build tools are needed.
 
-## Open the site
+## Open the website
 
-Double-click `index.html`. Fonts and live Supabase data need internet.
-When opened directly, the site uses the local fallback in `projects.js`.
+Double-click `index.html`. Social links and the local wallpaper list work offline.
+Supabase data and the web fonts need an internet connection.
 
-## Supabase connection
+## Add a wallpaper
 
-The hosted site reads projects and social links from the `signature-of-shahul`
-Supabase project. Public visitors can read visible projects and social links.
-The browser uses a publishable key with read-only row-level security policies.
-Never put a secret or service-role key in this folder.
+1. Put the original full-size `.webp` in the matching folder:
+   - `downloads/wallpapers/cars/`
+   - `downloads/wallpapers/desktop/`
+   - `downloads/wallpapers/ios/`
+2. Give it the next number in that collection, for example `car-26.webp`,
+   `desktop-49.webp`, or `ios-31.webp`.
+3. Double-click `tools/Refresh wallpaper assets.cmd`. It creates small previews
+   for the gallery and rebuilds `downloads/all-wallpapers.zip`. The original
+   file stays in place for full-quality previews and single downloads.
+4. In `projects.js`, copy one wallpaper object and change its details. Example:
 
-Update `portfolio_projects` to add or edit projects. Update the `main` row in
-`portfolio_settings` to change social links. Use `sort_order` to arrange
-projects and set `is_visible` to false to hide one.
+   ```js
+   {
+     title: "Car wallpaper 26",
+     type: "Wallpaper",
+     category: "Cars",
+     description: "Car wallpaper for your desktop.",
+     link: "",
+     download: "downloads/wallpapers/cars/car-26.webp",
+     size: "WEBP, 0.8 MB",
+     image: "downloads/wallpapers/cars/car-26.webp"
+   },
+   ```
 
-## Update portfolio content
+   For phone images, use a title such as `iOS wallpaper 31`, category `iOS`,
+   and the `ios/ios-31.webp` path. Phone images appear under `Desktop` on site.
+5. To show it on the live website, push the original image, its generated
+   preview, the updated ZIP, and `projects.js` to GitHub. Then add a row in
+   Supabase Table Editor under `portfolio_projects`. Set `project_type` to
+   `Wallpaper`, `is_visible` to `true`, and fill in `title`, `description`,
+   `download`, `image`, `size`, and `sort_order`. Use the same full-size path
+   for `download` and `image`.
 
-For the hosted site, edit the tables in the Supabase Table Editor. Put download
-files in `downloads/` and screenshots in `assets/images/`. `projects.js` keeps
-local project entries for double-click and offline use.
+Titles must start with `Car wallpaper`, `Desktop wallpaper`, or `iOS wallpaper`
+so the website can choose the right collection and preview shape.
 
-Wallpaper files use simple numbered names: `car-01.webp`, `desktop-01.webp`,
-and `ios-01.webp`. Add one project object to `projects.js` for a local preview.
-For the hosted site, add the same title, image, and download path to Supabase.
-The full set is available in `downloads/all-wallpapers.zip`.
-Wallpapers are converted directly from the provided originals to WebP at up to
-2560 pixels and quality 90. The same high-quality image is used for preview and
-single-file download, keeping the full collection below the hosting size limit.
+## Update social links
 
-## Publish with GitHub and Vercel
+For the offline copy, change the three URLs in `projects.js`. For the live
+website, edit the `main` row in Supabase `portfolio_settings`.
 
-1. Create a GitHub repository and upload the files in this folder.
-2. In Vercel, import that repository and deploy with the default settings.
+## Supabase and privacy
+
+The live site reads visible projects and social links from the
+`signature-of-shahul` Supabase project. The browser uses a public publishable
+key with read-only access. Never place a secret or service-role key in this
+folder.
 
 ## Folders
 
-- `index.html` the page
-- `projects.js` the local fallback for links and projects
-- `js/supabase-config.js` the public Supabase connection settings
-- `css/` and the rest of `js/` the design and behaviour
-- `assets/` signature and screenshots
-- `downloads/` files visitors can download
-
-Never put passwords or secret keys in this folder.
+- `index.html` is the page.
+- `css/` and `js/` contain its style and behavior.
+- `projects.js` is the local fallback list and social links.
+- `assets/` contains the signature artwork.
+- `downloads/wallpapers/` contains the original WebP wallpapers and their small
+  gallery previews.
+- `downloads/all-wallpapers.zip` is the full-size bulk download.
+- `tools/` contains the one-click preview and ZIP refresh helper.

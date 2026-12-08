@@ -198,23 +198,33 @@
   const wallpaperCard = (project, index) => {
     const category = categoryFor(project);
     const imagePath = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
+    const previewImagePath = imagePath.startsWith("downloads/wallpapers/")
+      ? imagePath.replace("downloads/wallpapers/", "downloads/wallpapers/previews/")
+      : imagePath;
     const downloadPath = safeAsset(project.download, "downloads/");
     const article = el("article", "wallpaper-card");
     article.dataset.category = category;
 
-    const media = el("div", `media${category === "iOS" ? " media--portrait" : ""}`);
+    const isPortrait = /(?:^|\/)ios\//i.test(imagePath) || /^iOS wallpaper/i.test(project.title || "");
+    const media = el("div", `media${isPortrait ? " media--portrait" : ""}`);
     if (imagePath) {
       const image = el("img");
-      image.src = imagePath;
+      let usingFullImage = previewImagePath === imagePath;
+      image.src = previewImagePath;
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
-      image.fetchPriority = index < 6 ? "high" : "auto";
+      image.fetchPriority = "low";
       image.addEventListener("error", () => {
+        if (!usingFullImage) {
+          usingFullImage = true;
+          image.src = imagePath;
+          return;
+        }
         image.remove();
         media.classList.add("media--missing");
         media.setAttribute("aria-label", "Wallpaper preview unavailable");
-      }, { once: true });
+      });
       media.append(image);
     }
     const previewButton = el("button", "preview-trigger");
@@ -246,14 +256,25 @@
     article.append(media, body);
 
     if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      let tiltFrame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
       article.addEventListener("pointermove", (event) => {
-        const bounds = article.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - .5;
-        const y = (event.clientY - bounds.top) / bounds.height - .5;
-        article.style.setProperty("--card-x", `${(-y * 1.4).toFixed(2)}deg`);
-        article.style.setProperty("--card-y", `${(x * 1.4).toFixed(2)}deg`);
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (tiltFrame) return;
+        tiltFrame = requestAnimationFrame(() => {
+          tiltFrame = 0;
+          const bounds = article.getBoundingClientRect();
+          const x = (pointerX - bounds.left) / bounds.width - .5;
+          const y = (pointerY - bounds.top) / bounds.height - .5;
+          article.style.setProperty("--card-x", `${(-y * 1.4).toFixed(2)}deg`);
+          article.style.setProperty("--card-y", `${(x * 1.4).toFixed(2)}deg`);
+        });
       }, { passive: true });
       article.addEventListener("pointerleave", () => {
+        if (tiltFrame) cancelAnimationFrame(tiltFrame);
+        tiltFrame = 0;
         article.style.setProperty("--card-x", "0deg");
         article.style.setProperty("--card-y", "0deg");
       }, { passive: true });
@@ -396,9 +417,17 @@
   let moved = false;
   let suppressClick = false;
   let suppressTimer = 0;
+  let rotateFrame = 0;
   const paintRotation = () => {
     signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
     signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
+  };
+  const scheduleRotationPaint = () => {
+    if (rotateFrame) return;
+    rotateFrame = requestAnimationFrame(() => {
+      rotateFrame = 0;
+      paintRotation();
+    });
   };
   signatureObject.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || pointerId !== null) return;
@@ -418,7 +447,7 @@
     if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
     rotateY += dx * .52;
     rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
-    paintRotation();
+    scheduleRotationPaint();
   });
   const finishPointer = (event) => {
     if (event.pointerId !== pointerId) return;
@@ -469,35 +498,40 @@
       siteContent.inert = true;
       siteContent.setAttribute("aria-hidden", "true");
     }
-    const pageReady = document.readyState === "complete"
-      ? Promise.resolve()
-      : new Promise((resolve) => addEventListener("load", resolve, { once: true }));
     const signature = $("loaderSignature");
-    const signatureReady = signature?.decode ? signature.decode().catch(() => {}) : Promise.resolve();
-    const startedAt = performance.now();
+    const firstPaint = new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (!reduceMotion) {
-      await Promise.race([
-        Promise.all([pageReady, signatureReady, portfolioReady]),
-        new Promise((resolve) => window.setTimeout(resolve, 1500))
-      ]);
-      const remaining = Math.max(0, 950 - (performance.now() - startedAt));
-      if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining));
+      const signatureReady = signature?.decode
+        ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
+        : Promise.resolve();
+      const introAnimation = signature?.getAnimations?.().find((animation) => animation.animationName === "signature-write");
+      const introReady = introAnimation
+        ? introAnimation.finished.catch(() => {})
+        : new Promise((resolve) => window.setTimeout(resolve, 300));
+      await Promise.all([firstPaint, signatureReady, introReady]);
+    } else {
+      await firstPaint;
     }
     if (siteContent) {
       siteContent.inert = false;
       siteContent.removeAttribute("aria-hidden");
     }
     document.body.classList.add("is-ready");
-    if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 520);
+    if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 320);
   };
   void revealPage();
 
   const progress = $("progress");
   const toTop = $("totop");
+  let scrollFrame = 0;
   const onScroll = () => {
-    const max = root.scrollHeight - innerHeight;
-    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    toTop.classList.toggle("on", scrollY > 650);
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      const max = root.scrollHeight - innerHeight;
+      progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+      toTop.classList.toggle("on", scrollY > 650);
+    });
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
