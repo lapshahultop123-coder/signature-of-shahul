@@ -30,11 +30,11 @@
     return safeWebUrl(value);
   };
   const categoryFor = (project) => {
+    if (project.category === "iOS") return "Desktop";
     if (project.category) return project.category;
     const title = String(project.title || "");
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
-    if (/^Desktop wallpaper\s+\d+/i.test(title)) return "Desktop";
-    if (/^iOS wallpaper\s+\d+/i.test(title)) return "iOS";
+    if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Desktop";
     return "Other";
   };
   const external = (link) => {
@@ -151,7 +151,7 @@
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = ["Cars", "Desktop", "iOS"].filter((category) => counts[category]);
+    const categories = ["Cars", "Desktop"].filter((category) => counts[category]);
     chips.replaceChildren();
     ["All", ...categories].forEach((category) => {
       const button = el("button", "", category);
