@@ -233,7 +233,7 @@
     previewButton.append(el("span", "preview-cue", "View preview "));
     previewButton.querySelector(".preview-cue").append(el("span", "", "↗"));
     previewButton.addEventListener("click", () => openPreview(index));
-    media.append(previewButton, el("span", "category-tag", category));
+    media.append(previewButton);
 
     const body = el("div", "card-body");
     const meta = el("div", "card-meta");
