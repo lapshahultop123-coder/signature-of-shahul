@@ -1,0 +1,5 @@
+.tmp-vercel-cli/
+node_modules/
+.vercel/
+.git/
+.env
