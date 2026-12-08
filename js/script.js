@@ -1,108 +1,25 @@
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
-  const bootStarted = performance.now();
+  const root = document.documentElement;
   const loader = $("pageLoader");
   const siteContent = $("siteContent");
   const hero = document.querySelector(".hero");
-  const signatureObject = $("signatureObject");
-  const signatureRotator = $("signatureRotator");
-  if (signatureObject && signatureRotator) {
-    let rotateX = -8;
-    let rotateY = -14;
-    let pointerId = null;
-    let lastX = 0;
-    let lastY = 0;
-    let moved = false;
-    let suppressClick = false;
-    let suppressTimer = 0;
+  const grid = $("grid");
+  const pageSize = 18;
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-    const paintRotation = () => {
-      signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
-      signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
-    };
-
-    signatureObject.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || pointerId !== null) return;
-      pointerId = event.pointerId;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      moved = false;
-      signatureObject.classList.add("is-dragging");
-      signatureObject.setPointerCapture(pointerId);
-    });
-
-    signatureObject.addEventListener("pointermove", (event) => {
-      if (event.pointerId !== pointerId) return;
-      const deltaX = event.clientX - lastX;
-      const deltaY = event.clientY - lastY;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      if (Math.abs(deltaX) + Math.abs(deltaY) > 1) moved = true;
-      rotateY += deltaX * .55;
-      rotateX = Math.max(-62, Math.min(62, rotateX - deltaY * .42));
-      paintRotation();
-    });
-
-    const finishPointer = (event) => {
-      if (event.pointerId !== pointerId) return;
-      if (signatureObject.hasPointerCapture(pointerId)) signatureObject.releasePointerCapture(pointerId);
-      pointerId = null;
-      signatureObject.classList.remove("is-dragging");
-      if (moved) {
-        suppressClick = true;
-        clearTimeout(suppressTimer);
-        suppressTimer = setTimeout(() => { suppressClick = false; }, 350);
-      }
-    };
-    signatureObject.addEventListener("pointerup", finishPointer);
-    signatureObject.addEventListener("pointercancel", finishPointer);
-    signatureObject.addEventListener("lostpointercapture", finishPointer);
-
-    signatureObject.addEventListener("click", () => {
-      if (suppressClick) {
-        suppressClick = false;
-        clearTimeout(suppressTimer);
-        return;
-      }
-      rotateY += 180;
-      paintRotation();
-    });
-
-    signatureObject.addEventListener("keydown", (event) => {
-      const step = event.shiftKey ? 18 : 10;
-      if (event.key === "ArrowLeft") rotateY -= step;
-      else if (event.key === "ArrowRight") rotateY += step;
-      else if (event.key === "ArrowUp") rotateX = Math.min(62, rotateX + step);
-      else if (event.key === "ArrowDown") rotateX = Math.max(-62, rotateX - step);
-      else if (event.key === "Home") {
-        rotateX = -8;
-        rotateY = -14;
-      } else return;
-      event.preventDefault();
-      paintRotation();
-    });
-  }
-  if (siteContent) {
-    siteContent.inert = true;
-    siteContent.setAttribute("aria-hidden", "true");
-  }
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const external = (link) => {
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    return link;
-  };
   const safeWebUrl = (value) => {
     if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return "";
     try {
       const url = new URL(value);
-      return ["http:", "https:"].includes(url.protocol) ? value : "";
+      return ["http:", "https:"].includes(url.protocol) ? url.href : "";
     } catch {
       return "";
     }
@@ -112,61 +29,55 @@
     if (value.startsWith(folder) && !value.includes("..")) return value;
     return safeWebUrl(value);
   };
+  const categoryFor = (project) => {
+    if (project.category) return project.category;
+    const title = String(project.title || "");
+    if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
+    if (/^Desktop wallpaper\s+\d+/i.test(title)) return "Desktop";
+    if (/^iOS wallpaper\s+\d+/i.test(title)) return "iOS";
+    return "Other";
+  };
+  const external = (link) => {
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  };
 
   const readTable = async (table, params) => {
     const config = window.SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey) return [];
     const base = config.url.replace(/\/+$/, "");
-    const response = await fetch(
-      `${base}/rest/v1/${table}?${params.toString()}`,
-      { headers: { apikey: config.publishableKey } }
-    );
-    if (!response.ok) {
-      throw new Error(`Supabase returned ${response.status}`);
-    }
+    const response = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
+      headers: { apikey: config.publishableKey }
+    });
+    if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
     return response.json();
   };
 
   const loadPortfolio = async () => {
-    const config = window.SUPABASE_CONFIG;
-    if (!config?.url || !config?.publishableKey) return null;
-    if (location.protocol === "file:") return null;
-
+    if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey || location.protocol === "file:") return null;
     const projectParams = new URLSearchParams({
       select: "title,project_type,description,link,download,size,image",
       is_visible: "eq.true",
       order: "sort_order.asc,id.asc"
     });
-    const socialParams = new URLSearchParams({
-      select: "instagram,youtube,github",
-      id: "eq.main",
-      limit: "1"
-    });
-
+    const socialParams = new URLSearchParams({ select: "instagram,youtube,github", id: "eq.main", limit: "1" });
     try {
       const [rows, socialRows] = await Promise.all([
         readTable("portfolio_projects", projectParams),
         readTable("portfolio_settings", socialParams)
       ]);
-      const categoryFor = (title) => {
-        if (/^Car wallpaper\s+\d+/i.test(String(title || ""))) return "Cars";
-        if (/^Desktop wallpaper\s+\d+/i.test(String(title || ""))) return "Desktop";
-        if (/^iOS wallpaper\s+\d+/i.test(String(title || ""))) return "iOS";
-        return "";
-      };
-      const projects = rows
-          .map((row) => ({
-            title: row.title,
-            type: String(row.project_type || "").toLowerCase() === "wallpaper" ? "Wallpaper" : "",
-            description: row.description,
-            link: row.link,
-            download: row.download,
-            size: row.size,
-            image: row.image,
-            category: categoryFor(row.title)
-          }))
-          .filter((project) => project.type && project.category &&
-            safeAsset(project.download, "downloads/") &&
-            safeAsset(project.image, "downloads/wallpapers/"));
+      const projects = rows.map((row) => ({
+        title: row.title,
+        type: String(row.project_type || "").toLowerCase() === "wallpaper" ? "Wallpaper" : "",
+        description: row.description,
+        link: row.link,
+        download: row.download,
+        size: row.size,
+        image: row.image,
+        category: categoryFor({ title: row.title })
+      })).filter((project) => project.type && project.category !== "Other" &&
+        safeAsset(project.download, "downloads/") && safeAsset(project.image, "downloads/wallpapers/"));
       return { projects, social: socialRows[0] || SITE.social };
     } catch (error) {
       console.warn("Supabase data unavailable; using projects.js.", error);
@@ -174,167 +85,347 @@
     }
   };
 
-  const names = {
-    instagram: "Instagram",
-    youtube: "YouTube",
-    github: "GitHub"
-  };
+  const names = { instagram: "Instagram", youtube: "YouTube", github: "GitHub" };
   const renderSocial = (links) => {
-    const targets = [$("social2"), $("heroSocial")].filter(Boolean);
-    targets.forEach((target) => target.replaceChildren());
+    [$("social2"), $("heroSocial")].filter(Boolean).forEach((list) => list.replaceChildren());
     Object.entries(links || {}).forEach(([key, value]) => {
       const url = safeWebUrl(value);
       if (!url || !names[key]) return;
-      targets.forEach((target) => {
+      [$("social2"), $("heroSocial")].filter(Boolean).forEach((list) => {
         const anchor = external(el("a", "", names[key]));
         anchor.dataset.s = key;
         anchor.href = url;
         const item = el("li");
         item.append(anchor);
-        target.append(item);
+        list.append(item);
       });
     });
   };
 
-  let projects = SITE.projects;
-  const grid = $("grid");
-  const card = (project) => {
-    const media = el("div", "media");
-    const category = project.category || categoryFor(project.title);
-    if (category === "iOS") media.classList.add("media--portrait");
-    const image = safeAsset(project.image, "downloads/wallpapers/") ||
-      safeAsset(project.image, "assets/images/");
-    if (image) {
-      const img = el("img");
-      img.src = image;
-      img.alt = "";
-      img.loading = "lazy";
-      media.append(img);
-    } else {
-      const letter = el("b", "", project.title.charAt(0));
-      letter.setAttribute("aria-hidden", "true");
-      media.append(letter);
-    }
-    if (category) media.append(el("span", "tag", category));
+  let projects = Array.isArray(SITE.projects) ? [...SITE.projects] : [];
+  let activeCategory = "All";
+  let searchQuery = "";
+  let sortMode = "featured";
+  let visibleProjects = [];
+  let renderedCount = 0;
+  let previewIndex = 0;
+  let filterFrame = 0;
 
-    const actions = el("div", "actions");
-    const openUrl = safeWebUrl(project.link);
-    if (openUrl) {
-      const open = external(el("a", "btn", "Open"));
-      open.href = openUrl;
-      actions.append(open);
-    }
-
-    const downloadUrl = safeAsset(project.download, "downloads/");
-    if (downloadUrl) {
-      const download = el("a", "btn dl", "Download");
-      download.href = downloadUrl;
-      download.setAttribute("download", "");
-      download.setAttribute("aria-live", "polite");
-      download.setAttribute("aria-atomic", "true");
-      download.addEventListener("click", () => {
-        download.classList.add("done");
-        download.textContent = "Download started";
-        setTimeout(() => {
-          download.classList.remove("done");
-          download.textContent = "Download";
-        }, 2200);
-      });
-      actions.append(download);
-      if (project.size) actions.append(el("span", "size", project.size));
-    }
-
-    const body = el("div", "body");
-    body.append(
-      el("h3", "", project.title),
-      el("p", "", project.description),
-      actions
-    );
-    const article = el("article", "card");
-    article.dataset.type = project.type || "";
-    article.dataset.category = category;
-    article.append(media, body);
-    if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      article.addEventListener("pointermove", (event) => {
-        const bounds = article.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - .5;
-        const y = (event.clientY - bounds.top) / bounds.height - .5;
-        article.style.setProperty("--tilt-x", `${(-y * 2.2).toFixed(2)}deg`);
-        article.style.setProperty("--tilt-y", `${(x * 2.2).toFixed(2)}deg`);
-      }, { passive: true });
-      article.addEventListener("pointerleave", () => {
-        article.style.setProperty("--tilt-x", "0deg");
-        article.style.setProperty("--tilt-y", "0deg");
-      }, { passive: true });
-    }
-
-    return article;
-  };
-
-  let filterAnimationFrame = 0;
-  const categoryFor = (title) => {
-    if (/^Car wallpaper\s+\d+/i.test(String(title || ""))) return "Cars";
-    if (/^Desktop wallpaper\s+\d+/i.test(String(title || ""))) return "Desktop";
-    if (/^iOS wallpaper\s+\d+/i.test(String(title || ""))) return "iOS";
-    return "";
-  };
-
-  const show = (category, animate = false) => {
-    if (filterAnimationFrame) cancelAnimationFrame(filterAnimationFrame);
-    grid.classList.remove("is-filtering");
-    grid.replaceChildren();
-    const list = projects.filter((project) => {
-      return category === "All" || (project.category || categoryFor(project.title)) === category;
-    });
-    if (!list.length) grid.append(el("p", "empty", "Nothing here yet."));
-    list.forEach((project) => grid.append(card(project)));
-    if (animate && !reduce && list.length) {
-      filterAnimationFrame = requestAnimationFrame(() => {
-        filterAnimationFrame = 0;
-        grid.classList.add("is-filtering");
-      });
-    }
-  };
+  const categoryCounts = () => projects.reduce((counts, project) => {
+    const category = categoryFor(project);
+    counts[category] = (counts[category] || 0) + 1;
+    return counts;
+  }, {});
 
   const renderFilters = () => {
     const chips = $("chips");
+    const counts = categoryCounts();
+    const categories = ["Cars", "Desktop", "iOS"].filter((category) => counts[category]);
     chips.replaceChildren();
-    const categories = ["Cars", "Desktop", "iOS"].filter((category) => {
-      return projects.some((project) => (project.category || categoryFor(project.title)) === category);
-    });
-    if (!categories.length) return;
-
-    ["All", ...categories].forEach((category, index) => {
+    ["All", ...categories].forEach((category) => {
       const button = el("button", "", category);
       button.type = "button";
-      button.setAttribute("aria-pressed", index === 0);
+      button.setAttribute("aria-pressed", String(category === activeCategory));
+      const count = el("span", "", String(category === "All" ? projects.length : counts[category] || 0));
+      button.append(count);
       button.addEventListener("click", () => {
-        chips.querySelectorAll("button").forEach((item) => {
-          item.setAttribute("aria-pressed", item === button);
-        });
-        show(category, true);
+        activeCategory = category;
+        renderFilters();
+        renderGallery(true);
       });
       chips.append(button);
     });
   };
 
+  const filteredProjects = () => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    const list = projects.filter((project) => {
+      const category = categoryFor(project);
+      const categoryMatch = activeCategory === "All" || category === activeCategory;
+      const text = `${project.title || ""} ${project.description || ""} ${category}`.toLocaleLowerCase();
+      return categoryMatch && (!query || text.includes(query));
+    });
+    if (sortMode === "name-asc") list.sort((a, b) => collator.compare(a.title, b.title));
+    if (sortMode === "name-desc") list.sort((a, b) => collator.compare(b.title, a.title));
+    return list;
+  };
+
+  const flashDownload = (link, originalText, duration = 1900) => {
+    link.classList.add("is-downloading");
+    link.setAttribute("aria-label", "Download started");
+    const label = link.querySelector(".download-label");
+    if (label) label.textContent = "Download started";
+    else link.textContent = "Download started";
+    window.setTimeout(() => {
+      link.classList.remove("is-downloading");
+      link.setAttribute("aria-label", originalText);
+      if (label?.isConnected) label.textContent = originalText;
+      else if (!label) link.textContent = originalText;
+    }, duration);
+  };
+
+  const wallpaperCard = (project, index) => {
+    const category = categoryFor(project);
+    const imagePath = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
+    const downloadPath = safeAsset(project.download, "downloads/");
+    const article = el("article", "wallpaper-card");
+    article.dataset.category = category;
+
+    const media = el("div", `media${category === "iOS" ? " media--portrait" : ""}`);
+    if (imagePath) {
+      const image = el("img");
+      image.src = imagePath;
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.fetchPriority = index < 6 ? "high" : "auto";
+      image.addEventListener("error", () => {
+        image.remove();
+        media.classList.add("media--missing");
+        media.setAttribute("aria-label", "Wallpaper preview unavailable");
+      }, { once: true });
+      media.append(image);
+    }
+    const previewButton = el("button", "preview-trigger");
+    previewButton.type = "button";
+    previewButton.setAttribute("aria-label", `Preview ${project.title}`);
+    previewButton.append(el("span", "preview-cue", "View preview "));
+    previewButton.querySelector(".preview-cue").append(el("span", "", "↗"));
+    previewButton.addEventListener("click", () => openPreview(index));
+    media.append(previewButton, el("span", "category-tag", category));
+
+    const body = el("div", "card-body");
+    const meta = el("div", "card-meta");
+    meta.append(el("span", "", category), el("span", "", project.size || "Wallpaper"));
+    body.append(meta, el("h3", "", project.title), el("p", "", project.description || "A free wallpaper from my collection."));
+    const actions = el("div", "card-actions");
+    if (downloadPath) {
+      const download = el("a", "card-download");
+      download.href = downloadPath;
+      download.setAttribute("download", "");
+      download.setAttribute("aria-live", "polite");
+      download.setAttribute("aria-label", "Download");
+      download.append(el("span", "download-label", "Download"));
+      download.append(el("span", "", "↓"));
+      download.addEventListener("click", () => flashDownload(download, "Download"));
+      actions.append(download);
+    }
+    if (project.size) actions.append(el("span", "file-size", project.size));
+    body.append(actions);
+    article.append(media, body);
+
+    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      article.addEventListener("pointermove", (event) => {
+        const bounds = article.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - .5;
+        const y = (event.clientY - bounds.top) / bounds.height - .5;
+        article.style.setProperty("--card-x", `${(-y * 1.4).toFixed(2)}deg`);
+        article.style.setProperty("--card-y", `${(x * 1.4).toFixed(2)}deg`);
+      }, { passive: true });
+      article.addEventListener("pointerleave", () => {
+        article.style.setProperty("--card-x", "0deg");
+        article.style.setProperty("--card-y", "0deg");
+      }, { passive: true });
+    }
+    return article;
+  };
+
+  const updateResults = () => {
+    const total = visibleProjects.length;
+    const visible = Math.min(renderedCount, total);
+    $("resultsCount").textContent = total
+      ? `Showing ${visible} of ${total} wallpaper${total === 1 ? "" : "s"}`
+      : "No wallpapers found";
+    $("loadMoreWrap").hidden = visible >= total;
+    $("loadMore").textContent = `Show ${Math.min(pageSize, total - visible)} more wallpapers ↓`;
+    $("wallpaperCount").textContent = String(projects.length);
+  };
+
+  const renderGallery = (animate = false) => {
+    if (filterFrame) cancelAnimationFrame(filterFrame);
+    visibleProjects = filteredProjects();
+    renderedCount = Math.min(pageSize, visibleProjects.length);
+    grid.replaceChildren();
+    if (!visibleProjects.length) {
+      const empty = el("div", "empty-state");
+      empty.append(el("strong", "", "No wallpapers match that search."), el("p", "", "Try a different name or collection."));
+      grid.append(empty);
+    } else {
+      visibleProjects.slice(0, renderedCount).forEach((project, index) => grid.append(wallpaperCard(project, index)));
+    }
+    updateResults();
+    if (animate && !reduceMotion && visibleProjects.length) {
+      filterFrame = requestAnimationFrame(() => {
+        filterFrame = 0;
+        grid.classList.add("is-refreshing");
+        window.setTimeout(() => grid.classList.remove("is-refreshing"), 180);
+      });
+    }
+  };
+
+  $("loadMore").addEventListener("click", () => {
+    const start = renderedCount;
+    renderedCount = Math.min(renderedCount + pageSize, visibleProjects.length);
+    visibleProjects.slice(start, renderedCount).forEach((project, offset) => {
+      grid.append(wallpaperCard(project, start + offset));
+    });
+    updateResults();
+  });
+
+  const dialog = $("previewDialog");
+  const updatePreview = () => {
+    const project = visibleProjects[previewIndex];
+    if (!project) return;
+    const image = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
+    const download = safeAsset(project.download, "downloads/");
+    $("previewImage").src = image;
+    $("previewImage").alt = `${project.title} wallpaper`;
+    $("previewTitle").textContent = project.title;
+    $("previewCategory").textContent = `${categoryFor(project)} · ${project.size || "Wallpaper"}`;
+    $("previewDescription").textContent = project.description || "A free wallpaper from my collection.";
+    const downloadLink = $("previewDownload");
+    downloadLink.href = download || "#";
+    downloadLink.hidden = !download;
+    downloadLink.setAttribute("download", "");
+    $("previewPrev").disabled = previewIndex <= 0;
+    $("previewNext").disabled = previewIndex >= visibleProjects.length - 1;
+  };
+  function openPreview(index) {
+    previewIndex = index;
+    updatePreview();
+    if (!dialog.open) dialog.showModal();
+  }
+  $("previewClose").addEventListener("click", () => dialog.close());
+  $("previewPrev").addEventListener("click", () => {
+    if (previewIndex > 0) { previewIndex -= 1; updatePreview(); }
+  });
+  $("previewNext").addEventListener("click", () => {
+    if (previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  $("previewDownload").addEventListener("click", (event) => flashDownload(event.currentTarget, "Download"));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      event.preventDefault();
+      $("wallpaperSearch").focus();
+    }
+    if (dialog.open && event.key === "ArrowLeft" && previewIndex > 0) { previewIndex -= 1; updatePreview(); }
+    if (dialog.open && event.key === "ArrowRight" && previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
+  });
+
+  const search = $("wallpaperSearch");
+  search.addEventListener("input", () => {
+    searchQuery = search.value;
+    renderGallery();
+  });
+  $("sortSelect").addEventListener("change", (event) => {
+    sortMode = event.currentTarget.value;
+    renderGallery();
+  });
+
+  const menuToggle = $("menuToggle");
+  const mainNav = $("mainNav");
+  const closeMenu = () => {
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+    mainNav.classList.remove("is-open");
+  };
+  menuToggle.addEventListener("click", () => {
+    const open = menuToggle.getAttribute("aria-expanded") !== "true";
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    mainNav.classList.toggle("is-open", open);
+  });
+  mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+  addEventListener("resize", () => { if (innerWidth > 680) closeMenu(); }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    const sectionLinks = [...mainNav.querySelectorAll('a[href^="#"]')]
+      .map((link) => ({ link, section: document.querySelector(link.getAttribute("href")) }))
+      .filter((item) => item.section);
+    const navObserver = new IntersectionObserver((entries) => {
+      const current = entries.filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!current) return;
+      sectionLinks.forEach(({ link, section }) => {
+        link.classList.toggle("is-current", section === current.target);
+      });
+    }, { rootMargin: "-18% 0px -70% 0px", threshold: [0, .1, .25, .5] });
+    sectionLinks.forEach(({ section }) => navObserver.observe(section));
+  }
+
+  const signatureObject = $("signatureObject");
+  const signatureRotator = $("signatureRotator");
+  let rotateX = -8;
+  let rotateY = -14;
+  let pointerId = null;
+  let lastX = 0;
+  let lastY = 0;
+  let moved = false;
+  let suppressClick = false;
+  let suppressTimer = 0;
+  const paintRotation = () => {
+    signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
+    signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
+  };
+  signatureObject.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || pointerId !== null) return;
+    pointerId = event.pointerId;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    moved = false;
+    signatureObject.classList.add("is-dragging");
+    signatureObject.setPointerCapture(pointerId);
+  });
+  signatureObject.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== pointerId) return;
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+    rotateY += dx * .52;
+    rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
+    paintRotation();
+  });
+  const finishPointer = (event) => {
+    if (event.pointerId !== pointerId) return;
+    if (signatureObject.hasPointerCapture(pointerId)) signatureObject.releasePointerCapture(pointerId);
+    pointerId = null;
+    signatureObject.classList.remove("is-dragging");
+    if (moved) {
+      suppressClick = true;
+      clearTimeout(suppressTimer);
+      suppressTimer = window.setTimeout(() => { suppressClick = false; }, 350);
+    }
+  };
+  signatureObject.addEventListener("pointerup", finishPointer);
+  signatureObject.addEventListener("pointercancel", finishPointer);
+  signatureObject.addEventListener("lostpointercapture", finishPointer);
+  signatureObject.addEventListener("click", () => {
+    if (suppressClick) { suppressClick = false; clearTimeout(suppressTimer); return; }
+    rotateY += 180;
+    paintRotation();
+  });
+  signatureObject.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 18 : 10;
+    if (event.key === "ArrowLeft") rotateY -= step;
+    else if (event.key === "ArrowRight") rotateY += step;
+    else if (event.key === "ArrowUp") rotateX = Math.min(60, rotateX + step);
+    else if (event.key === "ArrowDown") rotateX = Math.max(-60, rotateX - step);
+    else if (event.key === "Home") { rotateX = -8; rotateY = -14; }
+    else return;
+    event.preventDefault();
+    paintRotation();
+  });
+
   const render = (social) => {
     renderSocial(social);
     renderFilters();
-    show("All");
+    renderGallery();
   };
   render(SITE.social);
-  const bulkDownload = document.querySelector(".bulk-download");
-  if (bulkDownload) {
-    bulkDownload.addEventListener("click", () => {
-      bulkDownload.classList.add("done");
-      bulkDownload.textContent = "Download started";
-      setTimeout(() => {
-        bulkDownload.classList.remove("done");
-        bulkDownload.textContent = "Download all";
-      }, 2200);
-    });
-  }
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
     if (!remote) return;
@@ -342,61 +433,46 @@
     render(remote.social || SITE.social);
   });
 
-  const revealPortfolio = async () => {
+  const revealPage = async () => {
+    if (siteContent) {
+      siteContent.inert = true;
+      siteContent.setAttribute("aria-hidden", "true");
+    }
     const pageReady = document.readyState === "complete"
       ? Promise.resolve()
       : new Promise((resolve) => addEventListener("load", resolve, { once: true }));
     const signature = $("loaderSignature");
-    const signatureReady = signature?.decode
-      ? signature.decode().catch(() => {})
-      : Promise.resolve();
-    const allReady = Promise.all([pageReady, signatureReady, portfolioReady]);
-    if (!reduce) {
+    const signatureReady = signature?.decode ? signature.decode().catch(() => {}) : Promise.resolve();
+    const startedAt = performance.now();
+    if (!reduceMotion) {
       await Promise.race([
-        allReady,
-        new Promise((resolve) => setTimeout(resolve, 1650))
+        Promise.all([pageReady, signatureReady, portfolioReady]),
+        new Promise((resolve) => window.setTimeout(resolve, 1500))
       ]);
-      const remaining = 1000 - (performance.now() - bootStarted);
-      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+      const remaining = Math.max(0, 950 - (performance.now() - startedAt));
+      if (remaining) await new Promise((resolve) => window.setTimeout(resolve, remaining));
     }
     if (siteContent) {
       siteContent.inert = false;
       siteContent.removeAttribute("aria-hidden");
     }
     document.body.classList.add("is-ready");
-    if (loader) setTimeout(() => loader.remove(), reduce ? 0 : 550);
+    if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 520);
   };
-  void revealPortfolio();
+  void revealPage();
 
-  const root = document.documentElement;
-  const bar = $("progress");
-  const up = $("totop");
+  const progress = $("progress");
+  const toTop = $("totop");
   const onScroll = () => {
     const max = root.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    up.classList.toggle("on", scrollY > 600);
-    if (hero && !reduce) {
-      const progress = Math.min(Math.max(-hero.getBoundingClientRect().top / Math.max(hero.offsetHeight, 1), 0), 1);
-      hero.style.setProperty("--hero-scroll-y", `${(progress * 10).toFixed(1)}px`);
-    }
+    progress.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    toTop.classList.toggle("on", scrollY > 650);
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  if (hero && !reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    hero.addEventListener("pointermove", (event) => {
-      const bounds = hero.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - .5;
-      const y = (event.clientY - bounds.top) / bounds.height - .5;
-      hero.style.setProperty("--hero-pointer-x", `${(x * 10).toFixed(1)}px`);
-      hero.style.setProperty("--hero-pointer-y", `${(y * 8).toFixed(1)}px`);
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => {
-      hero.style.setProperty("--hero-pointer-x", "0px");
-      hero.style.setProperty("--hero-pointer-y", "0px");
-    }, { passive: true });
-  }
-  up.addEventListener("click", () => {
-    scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  });
+  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
   $("year").textContent = new Date().getFullYear();
+
+  const bulkDownload = document.querySelector(".bulk-download");
+  bulkDownload.addEventListener("click", () => flashDownload(bulkDownload, "Download all", 2300));
 })();

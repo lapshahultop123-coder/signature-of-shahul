@@ -3,111 +3,128 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>document.documentElement.classList.add("has-js");</script>
-<title>Signature of Shahul | Free wallpapers</title>
-<meta name="description" content="Browse and download free desktop, car, and iOS wallpapers by Shahul Ibrahim.">
 <meta name="theme-color" content="#0B0B0F">
+<meta name="description" content="Explore and download free car, desktop, and iOS wallpapers from Shahul Ibrahim.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Signature of Shahul">
-<meta property="og:description" content="Browse and download free wallpapers by Shahul Ibrahim.">
+<meta property="og:title" content="Signature of Shahul | Free wallpapers">
+<meta property="og:description" content="A personal collection of wallpapers, free to download.">
 <meta property="og:image" content="assets/signature-gold.png">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230B0B0F'/><text x='32' y='46' font-size='42' text-anchor='middle' fill='%23D4AF37' font-family='Georgia' font-style='italic'>S</text></svg>">
+<title>Signature of Shahul | Free wallpapers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B0B0F'/><text x='32' y='46' font-size='42' text-anchor='middle' fill='%23D4AF37' font-family='Georgia' font-style='italic'>S</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add('has-js');</script>
 </head>
 <body>
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-atomic="true">
-  <div class="loader-stage" aria-hidden="true">
-    <span class="loader-mark"></span>
-    <img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="">
-  </div>
+  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt=""></div>
   <p class="loader-label">The signature comes first</p>
   <span class="loader-rail" aria-hidden="true"><span></span></span>
 </div>
+
 <div class="site-content" id="siteContent">
-  <a class="skip" href="#projects">Skip to downloads</a>
+  <a class="skip" href="#downloads">Skip to wallpaper downloads</a>
   <div class="progress" id="progress" aria-hidden="true"></div>
-  <div class="bg" aria-hidden="true">
-  </div>
+  <div class="ambient" aria-hidden="true"></div>
+
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="#top" aria-label="Signature of Shahul, home">
+      <a class="brand" href="#home" aria-label="Signature of Shahul, home">
         <img class="logo" src="assets/signature-gold.png" width="1600" height="556" alt="">
         <span>Signature of Shahul</span>
       </a>
-      <nav aria-label="Main navigation">
-        <a class="link" href="#top">Home</a>
-        <a class="link" href="#projects">Downloads</a>
-        <a class="link" href="#about">About</a>
-        <a class="link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shahulibrahim97%40gmail.com&amp;su=Hello%20Shahul" target="_blank" rel="noopener noreferrer" aria-label="Contact Shahul by email">Contact</a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span></button>
+      <nav id="mainNav" aria-label="Main navigation">
+        <a class="nav-link is-current" href="#home">Home</a>
+        <a class="nav-link" href="#downloads">Downloads</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link nav-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shahulibrahim97%40gmail.com&amp;su=Hello%20Shahul" target="_blank" rel="noopener noreferrer" aria-label="Contact Shahul by email">Contact <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
-  <main id="top">
-    <section class="wrap hero" aria-labelledby="heroTitle">
+
+  <main>
+    <section class="wrap hero" id="home" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="hero-intro">A personal collection by Shahul Ibrahim</p>
-        <h1 id="heroTitle">Wallpapers for every <span>screen.</span></h1>
-        <p class="hero-description">Browse the collection and download any wallpaper you like.</p>
-        <div class="cta">
-          <a class="primary" href="#projects">See wallpapers <span class="cta-arrow" aria-hidden="true">→</span></a>
+        <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> A personal collection by Shahul Ibrahim</p>
+        <h1 id="heroTitle">Wallpapers made to <span>feel different.</span></h1>
+        <p class="hero-description">Find a new look for your phone, desktop, or car screen.
+          Every wallpaper here is free to download.</p>
+        <div class="hero-actions">
+          <a class="button button-gold" href="#downloads">Explore wallpapers <span aria-hidden="true">↓</span></a>
+          <span class="free-note"><span aria-hidden="true">✦</span> Always free</span>
         </div>
         <ul class="social hero-social" id="heroSocial" aria-label="Follow Shahul"></ul>
       </div>
-      <figure class="hero-mark">
-        <button class="signature-object" id="signatureObject" type="button" aria-label="Turn the 3D Signature of Shahul plaque." aria-describedby="turnHint">
+      <figure class="hero-art">
+        <button class="signature-object" id="signatureObject" type="button" aria-label="Turn the signature plaque" aria-describedby="turnHint">
           <span class="object-rotator" id="signatureRotator" aria-hidden="true">
-            <span class="object-depth object-depth--1"></span>
-            <span class="object-depth object-depth--2"></span>
-            <span class="object-depth object-depth--3"></span>
-            <span class="object-depth object-depth--4"></span>
-            <span class="object-depth object-depth--5"></span>
-            <span class="object-depth object-depth--6"></span>
-            <span class="object-depth object-depth--7"></span>
-            <span class="object-face object-face--front">
-              <span class="object-label">Signature of Shahul</span>
-              <img src="assets/signature-gold.png" width="1600" height="556" alt="">
-              <span class="object-caption">A personal collection of ideas</span>
-            </span>
-            <span class="object-face object-face--back">
-              <span class="object-initial">S</span>
-              <span class="object-label">Shahul Ibrahim</span>
-              <span class="object-caption">Wallpapers · Ideas</span>
-            </span>
+            <span class="object-depth object-depth--1"></span><span class="object-depth object-depth--2"></span><span class="object-depth object-depth--3"></span><span class="object-depth object-depth--4"></span><span class="object-depth object-depth--5"></span><span class="object-depth object-depth--6"></span><span class="object-depth object-depth--7"></span>
+          <span class="object-face object-face--front"><span class="object-label">Signature of Shahul</span><img src="assets/signature-gold.png" width="1600" height="556" alt=""><span class="object-caption">A personal collection of ideas</span></span>
+            <span class="object-face object-face--back"><span class="object-initial">S</span><span class="object-label">Shahul Ibrahim</span><span class="object-caption">Wallpapers · Ideas</span></span>
           </span>
         </button>
         <figcaption id="turnHint">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</figcaption>
       </figure>
+      <div class="hero-stats" aria-label="Wallpaper collection summary">
+        <div><strong id="wallpaperCount">103</strong><span>wallpapers</span></div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div><strong>3</strong><span>collections</span></div>
+        <span class="stat-divider" aria-hidden="true"></span>
+        <div><strong>Free</strong><span>to download</span></div>
+      </div>
     </section>
-    <section class="wrap projects" id="projects" aria-labelledby="pt">
-      <div class="head">
-        <div><h2 id="pt">Downloads</h2><p class="section-note">Free wallpapers for desktop, cars, and iOS.</p></div>
-        <div class="download-tools">
-          <div class="bulk-action">
-            <a class="btn dl bulk-download" href="downloads/all-wallpapers.zip" download>Download all</a>
-            <span class="bulk-size">103 wallpapers · ZIP, 40 MB</span>
-          </div>
+
+    <section class="wrap downloads" id="downloads" aria-labelledby="downloadsTitle">
+      <div class="section-top">
+        <div class="section-heading">
+          <p class="section-kicker">The wallpaper library</p>
+          <h2 id="downloadsTitle">Find your next favourite.</h2>
+          <p class="section-note">Choose a collection, preview an image, and save it for free.</p>
+        </div>
+        <a class="button button-outline bulk-download" href="downloads/all-wallpapers.zip" download aria-label="Download all">
+          <span class="download-icon" aria-hidden="true">↓</span> <span class="download-label">Download all</span>
+        </a>
+      </div>
+
+      <div class="library-toolbar">
+        <label class="search-box" for="wallpaperSearch">
+          <span aria-hidden="true" class="search-icon"></span>
+          <input id="wallpaperSearch" type="search" placeholder="Search wallpapers" autocomplete="off" spellcheck="false">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div class="filter-row">
           <div class="chips" id="chips" role="group" aria-label="Filter wallpapers"></div>
+          <label class="sort-control" for="sortSelect"><span>Sort</span>
+            <select id="sortSelect" aria-label="Sort wallpapers"><option value="featured">Featured</option><option value="name-asc">Name A–Z</option><option value="name-desc">Name Z–A</option></select>
+          </label>
         </div>
       </div>
-      <div class="grid" id="grid"></div>
+
+      <div class="results-line" aria-live="polite"><span id="resultsCount">Showing wallpapers</span><span class="collection-size">ZIP collection · 40 MB</span></div>
+      <div class="gallery" id="grid" aria-live="polite"></div>
+      <div class="load-more-wrap" id="loadMoreWrap"><button class="button button-more" id="loadMore" type="button">Show more wallpapers <span aria-hidden="true">↓</span></button></div>
     </section>
-    <div class="wrap end-grid">
-      <section class="about" id="about" aria-labelledby="at">
-        <h2 id="at">About</h2>
-        <p>I collect wallpapers I enjoy and share them here for free. Pick one image or download the full collection.</p>
-      </section>
-      <section class="follow" aria-labelledby="ft">
-        <h2 id="ft">Follow along</h2>
-        <p class="section-note">More ideas and work from me.</p>
-        <ul class="social" id="social2"></ul>
-      </section>
-    </div>
+
+    <section class="wrap lower" id="about" aria-labelledby="aboutTitle">
+      <div class="about-panel"><p class="section-kicker">A little about this collection</p><h2 id="aboutTitle">Made to be shared.</h2><p>I collect wallpapers that catch my eye and share them here for everyone. Save one you like, or take the full set with you.</p></div>
+      <div class="follow-panel"><p class="section-kicker">More from me</p><h2>Follow along.</h2><p>See new work and ideas on my social pages.</p><ul class="social" id="social2" aria-label="Follow Shahul"></ul></div>
+    </section>
   </main>
-  <footer class="wrap foot">Made with the help of AI. &copy; <span id="year"></span> Shahul Ibrahim</footer>
+
+  <footer class="wrap footer"><a class="footer-brand" href="#home">Signature of Shahul</a><p>Made with the help of AI. <span>© <span id="year"></span> Shahul Ibrahim</span></p><a class="back-top" href="#home">Back to top ↑</a></footer>
   <button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
+
+  <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
+    <div class="preview-shell">
+      <div class="preview-topline"><div><p class="section-kicker" id="previewCategory">Wallpaper preview</p><h2 id="previewTitle">Wallpaper</h2></div><button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button></div>
+      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt=""><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
+      <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a></div>
+    </div>
+  </dialog>
+
   <script src="js/supabase-config.js"></script>
   <script src="projects.js"></script>
   <script src="js/script.js"></script>
