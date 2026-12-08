@@ -173,7 +173,6 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding-block: 1.3rem 2rem; border-top: 1px solid rgb(245 230 184 / .13); color: var(--quiet); font-size: .74rem; }
 .footer-brand { color: var(--champagne); font: 700 .78rem var(--heading); text-decoration: none; }
 .footer p span { color: var(--muted); }
-.back-top { color: var(--muted); text-decoration: none; }
 .totop { position: fixed; right: 1.15rem; bottom: 1.15rem; z-index: 25; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(212 175 55 / .4); border-radius: 50%; background: var(--surface); color: var(--gold-light); font: 700 1.1rem var(--heading); cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(7px); transition: opacity .2s ease, transform .2s ease, border-color .2s ease; }
 .totop.on { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
@@ -204,7 +203,6 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .wallpaper-card:hover .preview-cue, .preview-trigger:focus-visible .preview-cue { transform: translateY(0); opacity: 1; }
   .card-download:hover { transform: translateY(-1px); background: var(--gold); color: #111; box-shadow: 0 4px 18px rgb(212 175 55 / .17); }
   .totop:hover { transform: translateY(-2px); border-color: var(--gold); }
-  .back-top:hover { color: var(--gold-light); }
   .preview-close:hover, .preview-step:not(:disabled):hover { border-color: var(--gold); color: var(--gold-light); }
 }
 
@@ -266,7 +264,6 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .lower { grid-template-columns: 1fr; gap: .75rem; }
   .footer { justify-content: center; text-align: center; }
   .footer p { flex-basis: 100%; order: 1; }
-  .back-top { margin-left: auto; }
 }
 @media (max-width: 390px) {
   :root { --page-pad: .9rem; }
@@ -289,5 +286,5 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .loader-signature { clip-path: none; }
   .loader-mark, .loader-rail { display: none; }
   .ambient::before, .hero-art::before { animation: none; }
-  .wallpaper-card, .object-rotator { transform: none; }
+  .wallpaper-card { transform: none; }
 }
