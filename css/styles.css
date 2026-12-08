@@ -82,10 +82,9 @@ h1 span { color: var(--gold); }
 .free-note span { color: var(--gold); }
 .social { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.25rem; font: 600 .78rem var(--heading); }
 .social a { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; gap: .48rem; padding: .42rem .85rem; border: 1px solid rgb(212 175 55 / .27); border-radius: 999px; background: rgb(28 28 36 / .64); color: var(--text); text-decoration: none; transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
-.social a::before { display: grid; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: rgb(212 175 55 / .13); color: var(--gold-light); font-size: .55rem; font-weight: 800; }
-.social a[data-s="instagram"]::before { content: "IG"; }
-.social a[data-s="youtube"]::before { content: "▶"; padding-left: 1px; }
-.social a[data-s="github"]::before { content: "GH"; font-size: .48rem; }
+.social-mark { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: 50%; background: rgb(212 175 55 / .13); color: var(--gold-light); }
+.social-icon { display: block; width: 12px; height: 12px; overflow: visible; }
+.social a[data-s="github"] .social-icon { width: 13px; height: 13px; }
 
 .hero-art { position: relative; display: grid; min-height: 390px; place-items: center; gap: 1.1rem; perspective: 1100px; isolation: isolate; }
 .hero-art::before { position: absolute; z-index: -1; width: min(86%, 32rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(212 175 55 / .11), rgb(212 175 55 / .035) 37%, transparent 68%); filter: blur(20px); content: ""; animation: hero-halo 7s ease-in-out infinite alternate; }

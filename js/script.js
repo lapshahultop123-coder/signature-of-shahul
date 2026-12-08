@@ -86,6 +86,36 @@
   };
 
   const names = { instagram: "Instagram", youtube: "YouTube", github: "GitHub" };
+  const svgNS = "http://www.w3.org/2000/svg";
+  const socialShapes = {
+    instagram: [
+      ["rect", { x: 3.2, y: 3.2, width: 17.6, height: 17.6, rx: 5.1, fill: "none", stroke: "currentColor", "stroke-width": 1.9 }],
+      ["circle", { cx: 12, cy: 12, r: 4.1, fill: "none", stroke: "currentColor", "stroke-width": 1.9 }],
+      ["circle", { cx: 17.7, cy: 6.5, r: 1.15, fill: "currentColor" }]
+    ],
+    youtube: [
+      ["rect", { x: 2.6, y: 5.2, width: 18.8, height: 13.6, rx: 4, fill: "none", stroke: "currentColor", "stroke-width": 1.9 }],
+      ["path", { d: "M10 8.4 16 12l-6 3.6z", fill: "currentColor" }]
+    ],
+    github: [
+      ["path", { d: "M12 0C5.37 0 0 5.373 0 12c0 5.302 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577v-2.234c-3.338.726-4.042-1.416-4.042-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.84 1.236 1.84 1.236 1.07 1.835 2.807 1.305 3.492.997.107-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.536-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.655 1.652.243 2.873.12 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.922.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", fill: "currentColor" }]
+    ]
+  };
+  const socialIcon = (name) => {
+    const mark = el("span", "social-mark");
+    mark.setAttribute("aria-hidden", "true");
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "social-icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    (socialShapes[name] || []).forEach(([tag, attrs]) => {
+      const shape = document.createElementNS(svgNS, tag);
+      Object.entries(attrs).forEach(([key, value]) => shape.setAttribute(key, value));
+      svg.append(shape);
+    });
+    mark.append(svg);
+    return mark;
+  };
   const renderSocial = (links) => {
     [$("social2"), $("heroSocial")].filter(Boolean).forEach((list) => list.replaceChildren());
     Object.entries(links || {}).forEach(([key, value]) => {
@@ -95,6 +125,7 @@
         const anchor = external(el("a", "", names[key]));
         anchor.dataset.s = key;
         anchor.href = url;
+        anchor.prepend(socialIcon(key));
         const item = el("li");
         item.append(anchor);
         list.append(item);
