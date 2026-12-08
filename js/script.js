@@ -147,21 +147,27 @@
         readTable("portfolio_projects", projectParams),
         readTable("portfolio_settings", socialParams)
       ]);
-      const supportedTypes = ["App", "Wallpaper"];
-      return {
-        projects: rows
+      const categoryFor = (title) => {
+        if (/^Car wallpaper\s+\d+/i.test(String(title || ""))) return "Cars";
+        if (/^Desktop wallpaper\s+\d+/i.test(String(title || ""))) return "Desktop";
+        if (/^iOS wallpaper\s+\d+/i.test(String(title || ""))) return "iOS";
+        return "";
+      };
+      const projects = rows
           .map((row) => ({
             title: row.title,
-            type: supportedTypes.find((type) => type.toLowerCase() === String(row.project_type || "").toLowerCase()),
+            type: String(row.project_type || "").toLowerCase() === "wallpaper" ? "Wallpaper" : "",
             description: row.description,
             link: row.link,
             download: row.download,
             size: row.size,
-            image: row.image
+            image: row.image,
+            category: categoryFor(row.title)
           }))
-          .filter((project) => project.type),
-        social: socialRows[0] || SITE.social
-      };
+          .filter((project) => project.type && project.category &&
+            safeAsset(project.download, "downloads/") &&
+            safeAsset(project.image, "downloads/wallpapers/"));
+      return { projects, social: socialRows[0] || SITE.social };
     } catch (error) {
       console.warn("Supabase data unavailable; using projects.js.", error);
       return null;
@@ -194,7 +200,10 @@
   const grid = $("grid");
   const card = (project) => {
     const media = el("div", "media");
-    const image = safeAsset(project.image, "assets/images/");
+    const category = project.category || categoryFor(project.title);
+    if (category === "iOS") media.classList.add("media--portrait");
+    const image = safeAsset(project.image, "downloads/wallpapers/") ||
+      safeAsset(project.image, "assets/images/");
     if (image) {
       const img = el("img");
       img.src = image;
@@ -206,7 +215,7 @@
       letter.setAttribute("aria-hidden", "true");
       media.append(letter);
     }
-    if (project.type) media.append(el("span", "tag", project.type));
+    if (category) media.append(el("span", "tag", category));
 
     const actions = el("div", "actions");
     const openUrl = safeWebUrl(project.link);
@@ -243,6 +252,7 @@
     );
     const article = el("article", "card");
     article.dataset.type = project.type || "";
+    article.dataset.category = category;
     article.append(media, body);
     if (!reduce && matchMedia("(hover: hover) and (pointer: fine)").matches) {
       article.addEventListener("pointermove", (event) => {
@@ -262,12 +272,19 @@
   };
 
   let filterAnimationFrame = 0;
-  const show = (type, animate = false) => {
+  const categoryFor = (title) => {
+    if (/^Car wallpaper\s+\d+/i.test(String(title || ""))) return "Cars";
+    if (/^Desktop wallpaper\s+\d+/i.test(String(title || ""))) return "Desktop";
+    if (/^iOS wallpaper\s+\d+/i.test(String(title || ""))) return "iOS";
+    return "";
+  };
+
+  const show = (category, animate = false) => {
     if (filterAnimationFrame) cancelAnimationFrame(filterAnimationFrame);
     grid.classList.remove("is-filtering");
     grid.replaceChildren();
     const list = projects.filter((project) => {
-      return type === "All" || project.type === type;
+      return category === "All" || (project.category || categoryFor(project.title)) === category;
     });
     if (!list.length) grid.append(el("p", "empty", "Nothing here yet."));
     list.forEach((project) => grid.append(card(project)));
@@ -282,20 +299,20 @@
   const renderFilters = () => {
     const chips = $("chips");
     chips.replaceChildren();
-    const types = ["App", "Wallpaper"].filter((type) => {
-      return projects.some((project) => project.type === type);
+    const categories = ["Cars", "Desktop", "iOS"].filter((category) => {
+      return projects.some((project) => (project.category || categoryFor(project.title)) === category);
     });
-    if (types.length < 2) return;
+    if (!categories.length) return;
 
-    ["All", ...types].forEach((type, index) => {
-      const button = el("button", "", type);
+    ["All", ...categories].forEach((category, index) => {
+      const button = el("button", "", category);
       button.type = "button";
       button.setAttribute("aria-pressed", index === 0);
       button.addEventListener("click", () => {
         chips.querySelectorAll("button").forEach((item) => {
           item.setAttribute("aria-pressed", item === button);
         });
-        show(type, true);
+        show(category, true);
       });
       chips.append(button);
     });
@@ -307,11 +324,22 @@
     show("All");
   };
   render(SITE.social);
+  const bulkDownload = document.querySelector(".bulk-download");
+  if (bulkDownload) {
+    bulkDownload.addEventListener("click", () => {
+      bulkDownload.classList.add("done");
+      bulkDownload.textContent = "Download started";
+      setTimeout(() => {
+        bulkDownload.classList.remove("done");
+        bulkDownload.textContent = "Download all";
+      }, 2200);
+    });
+  }
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
     if (!remote) return;
-    projects = remote.projects;
-    render(remote.social);
+    if (remote.projects.length) projects = remote.projects;
+    render(remote.social || SITE.social);
   });
 
   const revealPortfolio = async () => {

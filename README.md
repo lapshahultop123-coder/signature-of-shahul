@@ -22,7 +22,12 @@ projects and set `is_visible` to false to hide one.
 
 For the hosted site, edit the tables in the Supabase Table Editor. Put download
 files in `downloads/` and screenshots in `assets/images/`. `projects.js` keeps
-sample data as the local fallback for double-click and offline use.
+local project entries for double-click and offline use.
+
+Wallpaper files use simple numbered names: `car-01.webp`, `desktop-01.webp`,
+and `ios-01.webp`. Add one project object to `projects.js` for a local preview.
+For the hosted site, add the same title, image, and download path to Supabase.
+The full set is available in `downloads/all-wallpapers.zip`.
 
 ## Publish with GitHub and Vercel
 
