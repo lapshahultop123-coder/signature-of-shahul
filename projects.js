@@ -1038,6 +1038,139 @@ const SITE = {
     "download": "downloads/wallpapers/ios/ios-30.webp",
     "size": "WEBP, 0.4 MB",
     "image": "downloads/wallpapers/ios/ios-30.webp"
+  },
+  {
+    "title": "Moonlit mountain lake",
+    "type": "Wallpaper",
+    "category": "Nature",
+    "tags": ["Space"],
+    "description": "A quiet mountain lake beneath a bright moon and starry sky.",
+    "link": "",
+    "download": "downloads/wallpapers/desktop/desktop-49.webp",
+    "size": "WEBP, 0.2 MB",
+    "image": "downloads/wallpapers/desktop/desktop-49.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 01",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "Acer Predator-inspired dark geometric wallpaper.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-01.webp",
+    "size": "WEBP, 0.4 MB",
+    "image": "downloads/wallpapers/patterns/pattern-01.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 02",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A dark, layered geometric hexagon pattern.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-02.webp",
+    "size": "WEBP, 0.4 MB",
+    "image": "downloads/wallpapers/patterns/pattern-02.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 03",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A deep 3D geometric network in vivid cyan and violet.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-03.webp",
+    "size": "WEBP, 1.5 MB",
+    "image": "downloads/wallpapers/patterns/pattern-03.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 04",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A soft neon honeycomb pattern with a violet glow.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-04.webp",
+    "size": "WEBP, 0.4 MB",
+    "image": "downloads/wallpapers/patterns/pattern-04.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 05",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A flowing neon spiral in cyan, violet, and magenta.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-05.webp",
+    "size": "WEBP, 1.8 MB",
+    "image": "downloads/wallpapers/patterns/pattern-05.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 06",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A dramatic purple geometric design with deep shadows.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-06.webp",
+    "size": "WEBP, 2.0 MB",
+    "image": "downloads/wallpapers/patterns/pattern-06.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 07",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A colorful raised hexagon pattern on black.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-07.webp",
+    "size": "WEBP, 0.5 MB",
+    "image": "downloads/wallpapers/patterns/pattern-07.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 08",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A cool cyan and charcoal honeycomb wallpaper.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-08.webp",
+    "size": "WEBP, 0.6 MB",
+    "image": "downloads/wallpapers/patterns/pattern-08.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 09",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A violet honeycomb pattern with a soft light effect.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-09.webp",
+    "size": "WEBP, 0.7 MB",
+    "image": "downloads/wallpapers/patterns/pattern-09.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 10",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "A clean dark honeycomb pattern with subtle green edges.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-10.webp",
+    "size": "WEBP, 0.9 MB",
+    "image": "downloads/wallpapers/patterns/pattern-10.webp",
+    "addedAt": "2026-12-11"
+  },
+  {
+    "title": "Pattern wallpaper 11",
+    "type": "Wallpaper",
+    "category": "Patterns",
+    "description": "An abstract polygon network with subtle glowing nodes.",
+    "link": "",
+    "download": "downloads/wallpapers/patterns/pattern-11.webp",
+    "size": "WEBP, 0.2 MB",
+    "image": "downloads/wallpapers/patterns/pattern-11.webp",
+    "addedAt": "2026-12-11"
   }
 ]
 };

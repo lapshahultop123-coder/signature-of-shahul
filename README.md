@@ -13,11 +13,13 @@ Supabase data and the web fonts need an internet connection.
    - `downloads/wallpapers/cars/`
    - `downloads/wallpapers/desktop/`
    - `downloads/wallpapers/ios/`
+   - `downloads/wallpapers/patterns/`
 2. Give it the next number in that collection, for example `car-26.webp`,
-   `desktop-49.webp`, or `ios-31.webp`.
+   `desktop-50.webp`, `ios-31.webp`, or `pattern-12.webp`.
 3. Double-click `tools/Refresh wallpaper assets.cmd`. It creates small previews
-   for the gallery and rebuilds `downloads/all-wallpapers.zip`. The original
-   file stays in place for full-quality previews and single downloads.
+   for the gallery, `downloads/all-wallpapers.zip`, and a separate ZIP for each
+   collection in `downloads/collections/`. Existing unchanged previews are kept.
+   The original file stays in place for full-quality single downloads and ZIPs.
 4. In `projects.js`, copy one wallpaper object and change its details. Example:
 
    ```js
@@ -34,19 +36,21 @@ Supabase data and the web fonts need an internet connection.
    ```
 
    For phone images, use a title such as `iOS wallpaper 31`, category `iOS`,
-   and the `ios/ios-31.webp` path. Phone images appear under `Desktop` on site.
-   Hero images use category `Heroes`. Start the title with `Hero`, `Batman`,
-   `Iron Man`, or `Spider-Man` so the live site files them correctly.
+   and the `ios/ios-31.webp` path. Pattern images go in the Patterns collection.
+   Subject filters such as Heroes, Nature, Travel, Space, Abstract, and Tech are
+   selected from the images and their titles.
 5. To show it on the live website, push the original image, its generated
-   preview, the updated ZIP, and `projects.js` to GitHub. Then add a row in
-   Supabase Table Editor under `portfolio_projects`. Set `project_type` to
-   `Wallpaper`, `is_visible` to `true`, and fill in `title`, `description`,
-   `download`, `image`, `size`, and `sort_order`. Use the same full-size path
-   for `download` and `image`.
+   preview, the updated ZIPs, and `projects.js` to GitHub. If the live Supabase
+   table is enabled, also add a row under `portfolio_projects`. Set
+   `project_type` to `Wallpaper`, `is_visible` to `true`, and fill in `title`,
+   `description`, `download`, `image`, `size`, and `sort_order`. Use the same
+   full-size path for `download` and `image`.
 
-Titles starting with `Car wallpaper`, `Desktop wallpaper`, or `iOS wallpaper`
-appear in those collections. Titles starting with `Hero`, `Batman`, `Iron Man`,
-or `Spider-Man` appear in `Heroes`.
+New local entries with an `addedAt` date appear in the Recently added sort and
+show a New badge for 14 days. Use the `YYYY-MM-DD` date format.
+
+The image folder decides the Cars, Desktop, iOS, or Patterns collection. Subject
+filters are based on the image mapping in `js/script.js` and project tags.
 
 ## Update social links
 
@@ -68,5 +72,6 @@ folder.
 - `assets/` contains the signature artwork.
 - `downloads/wallpapers/` contains the original WebP wallpapers and their small
   gallery previews.
-- `downloads/all-wallpapers.zip` is the full-size bulk download.
+- `downloads/all-wallpapers.zip` is the full-size bulk download. Individual
+  collection ZIPs are in `downloads/collections/`.
 - `tools/` contains the one-click preview and ZIP refresh helper.

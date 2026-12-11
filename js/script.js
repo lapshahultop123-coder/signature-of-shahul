@@ -29,14 +29,79 @@
     if (value.startsWith(folder) && !value.includes("..")) return value;
     return safeWebUrl(value);
   };
+  const subjectGroups = {
+    cars: { Heroes: [4, 11, 18], Nature: [19] },
+    desktop: {
+      Nature: [8, 12, 19, 25, 26, 49],
+      Space: [4, 17, 20, 21],
+      Tech: [18, 30, 31, 32, 33, 34, 35]
+    },
+    ios: {
+      Nature: [4, 5, 8, 13, 14, 15, 16, 17, 18, 21, 22, 24, 30],
+      Travel: [1, 2, 10, 11, 12, 20, 27, 28, 29],
+      Space: [19],
+      Tech: [3],
+      Abstract: [23, 25, 26]
+    }
+  };
+  const collectionFor = (project) => {
+    const imagePath = String(project.image || project.download || "").split(/[?#]/)[0].toLowerCase();
+    const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|ios|patterns)\//);
+    return ({ cars: "Cars", desktop: "Desktop", ios: "iOS", patterns: "Patterns" })[match?.[1]] || "";
+  };
   const categoryFor = (project) => {
     const title = String(project.title || "");
-    if (project.category === "Heroes" || /^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Heroes";
-    if (project.category === "iOS") return "Desktop";
-    if (project.category) return project.category;
+    const type = String(project.type || project.project_type || "").toLowerCase();
+    if (/^(?:app|apps)$/.test(type)) return "Apps";
+    if (/^(?:game|games)$/.test(type)) return "Games";
+    if (/^(?:content|other)$/.test(type)) return "More";
+
+    const imagePath = String(project.image || project.download || "").split(/[?#]/)[0].toLowerCase();
+    const parts = imagePath.split("/");
+    const folder = parts.at(-2);
+    const filename = parts.at(-1) || "";
+    const match = filename.match(/^(?:car|desktop|ios)-(\d+)\.webp$/);
+    if (match && subjectGroups[folder]) {
+      const index = Number(match[1]);
+      const groups = subjectGroups[folder];
+      const subject = Object.entries(groups).find(([, ids]) => ids.includes(index));
+      if (subject) return subject[0];
+      if (folder === "cars") return "Cars";
+      return folder === "ios" ? "Nature" : "Abstract";
+    }
+    if (folder === "patterns" && /^pattern-\d+\.webp$/.test(filename)) return "Patterns";
+    if (project.category && !["Cars", "Desktop", "iOS"].includes(project.category)) return project.category;
+    if (collectionFor(project) === "Patterns") return "Patterns";
+    if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Heroes";
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
-    if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Desktop";
+    if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Abstract";
     return "Other";
+  };
+  const categoriesFor = (project) => [...new Set([categoryFor(project), ...(Array.isArray(project.tags) ? project.tags : [])])];
+  const displayTitle = (project) => {
+    const title = String(project.title || "Wallpaper");
+    const match = title.match(/^(?:Car|Desktop|iOS) wallpaper\s+(\d+)$/i);
+    if (!match) return title;
+    const label = ({ Cars: "Car", Heroes: "Hero", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
+    return `${label} wallpaper ${match[1]}`;
+  };
+  const canonicalImage = (project) => String(project.image || project.download || project.title || "")
+    .replace(/\/ios-07\.webp(?=$|[?#])/i, "/ios-06.webp")
+    .replace(/\/ios-15\.webp(?=$|[?#])/i, "/ios-14.webp");
+  const uniqueProjects = (items) => {
+    const seen = new Set();
+    return items.filter((project) => {
+      const key = canonicalImage(project);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  };
+  const addedTime = (project) => Date.parse(project.addedAt || project.createdAt || "") || 0;
+  const isNewProject = (project) => {
+    const added = Date.parse(project.addedAt || "") || 0;
+    const age = Date.now() - added;
+    return added > 0 && age >= 0 && age <= 14 * 24 * 60 * 60 * 1000;
   };
   const external = (link) => {
     link.target = "_blank";
@@ -58,7 +123,7 @@
   const loadPortfolio = async () => {
     if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey || location.protocol === "file:") return null;
     const projectParams = new URLSearchParams({
-      select: "title,project_type,description,link,download,size,image",
+      select: "title,project_type,description,link,download,size,image,created_at",
       is_visible: "eq.true",
       order: "sort_order.asc,id.asc"
     });
@@ -70,15 +135,20 @@
       ]);
       const projects = rows.map((row) => ({
         title: row.title,
-        type: String(row.project_type || "").toLowerCase() === "wallpaper" ? "Wallpaper" : "",
+        type: ({ wallpaper: "Wallpaper", app: "Apps", game: "Games", content: /\bgame\b/i.test(row.title || "") ? "Games" : "More", other: "More" })[String(row.project_type || "").toLowerCase()] || "",
         description: row.description,
         link: row.link,
         download: row.download,
         size: row.size,
         image: row.image,
-        category: categoryFor({ title: row.title })
-      })).filter((project) => project.type && project.category !== "Other" &&
-        safeAsset(project.download, "downloads/") && safeAsset(project.image, "downloads/wallpapers/"));
+        createdAt: row.created_at,
+        category: categoryFor({ title: row.title, image: row.image, project_type: row.project_type })
+      })).filter((project) => {
+        const category = categoryFor(project);
+        const imagePath = safeAsset(project.image, "downloads/") || safeAsset(project.image, "assets/images/");
+        const downloadable = safeAsset(project.download, "downloads/") || safeWebUrl(project.link);
+        return project.type && category !== "Other" && imagePath && downloadable;
+      });
       return { projects, social: socialRows[0] || SITE.social };
     } catch (error) {
       console.warn("Supabase data unavailable; using projects.js.", error);
@@ -134,7 +204,7 @@
     });
   };
 
-  let projects = Array.isArray(SITE.projects) ? [...SITE.projects] : [];
+  let projects = uniqueProjects(Array.isArray(SITE.projects) ? [...SITE.projects] : []);
   let activeCategory = "All";
   let searchQuery = "";
   let sortMode = "featured";
@@ -144,18 +214,23 @@
   let filterFrame = 0;
 
   const categoryCounts = () => projects.reduce((counts, project) => {
-    const category = categoryFor(project);
-    counts[category] = (counts[category] || 0) + 1;
+    const categories = categoriesFor(project);
+    const collection = collectionFor(project);
+    categories.forEach((category) => { counts[category] = (counts[category] || 0) + 1; });
+    if (collection && !categories.includes(collection)) counts[collection] = (counts[collection] || 0) + 1;
     return counts;
   }, {});
 
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = ["Cars", "Desktop", "Heroes"].filter((category) => counts[category]);
+    const categories = ["Cars", "Desktop", "iOS", "Patterns", "Heroes", "Nature", "Travel", "Space", "Abstract", "Tech"]
+      .filter((category) => counts[category]);
+    categories.push("Apps", "Games", "More");
     chips.replaceChildren();
     ["All", ...categories].forEach((category) => {
-      const button = el("button", "", category);
+      const label = category === "More" ? "Content" : category;
+      const button = el("button", "", label);
       button.type = "button";
       button.setAttribute("aria-pressed", String(category === activeCategory));
       const count = el("span", "", String(category === "All" ? projects.length : counts[category] || 0));
@@ -172,13 +247,14 @@
   const filteredProjects = () => {
     const query = searchQuery.trim().toLocaleLowerCase();
     const list = projects.filter((project) => {
-      const category = categoryFor(project);
-      const categoryMatch = activeCategory === "All" || category === activeCategory;
-      const text = `${project.title || ""} ${project.description || ""} ${category}`.toLocaleLowerCase();
+      const categories = categoriesFor(project);
+      const categoryMatch = activeCategory === "All" || categories.includes(activeCategory) || collectionFor(project) === activeCategory;
+      const text = `${project.title || ""} ${project.description || ""} ${categories.join(" ")} ${collectionFor(project)}`.toLocaleLowerCase();
       return categoryMatch && (!query || text.includes(query));
     });
-    if (sortMode === "name-asc") list.sort((a, b) => collator.compare(a.title, b.title));
-    if (sortMode === "name-desc") list.sort((a, b) => collator.compare(b.title, a.title));
+    if (sortMode === "name-asc") list.sort((a, b) => collator.compare(displayTitle(a), displayTitle(b)));
+    if (sortMode === "name-desc") list.sort((a, b) => collator.compare(displayTitle(b), displayTitle(a)));
+    if (sortMode === "recent") list.sort((a, b) => addedTime(b) - addedTime(a) || collator.compare(displayTitle(a), displayTitle(b)));
     return list;
   };
 
@@ -198,7 +274,7 @@
 
   const wallpaperCard = (project, index) => {
     const category = categoryFor(project);
-    const imagePath = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
+    const imagePath = safeAsset(project.image, "downloads/") || safeAsset(project.image, "assets/images/");
     const previewImagePath = imagePath.startsWith("downloads/wallpapers/")
       ? imagePath.replace("downloads/wallpapers/", "downloads/wallpapers/previews/")
       : imagePath;
@@ -208,14 +284,20 @@
 
     const isPortrait = /(?:^|\/)ios\//i.test(imagePath) || /^iOS wallpaper/i.test(project.title || "");
     const media = el("div", `media${isPortrait ? " media--portrait" : ""}`);
+    let previewButton;
     if (imagePath) {
       const image = el("img");
       let usingFullImage = previewImagePath === imagePath;
-      image.src = previewImagePath;
+      media.classList.add("media--loading");
+      media.setAttribute("aria-busy", "true");
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
+      image.addEventListener("load", () => {
+        media.classList.remove("media--loading");
+        media.setAttribute("aria-busy", "false");
+      }, { once: true });
       image.addEventListener("error", () => {
         if (!usingFullImage) {
           usingFullImage = true;
@@ -223,14 +305,26 @@
           return;
         }
         image.remove();
+        media.classList.remove("media--loading");
+        media.setAttribute("aria-busy", "false");
         media.classList.add("media--missing");
-        media.setAttribute("aria-label", "Wallpaper preview unavailable");
+        const fallback = el("span", "media-fallback");
+        fallback.setAttribute("role", "status");
+        fallback.setAttribute("aria-live", "polite");
+        fallback.append(el("strong", "", "Preview unavailable"), el("span", "", "The download is still available."));
+        media.append(fallback);
+        if (previewButton) previewButton.hidden = true;
       });
+      image.src = previewImagePath;
       media.append(image);
+      if (image.complete && image.naturalWidth) {
+        media.classList.remove("media--loading");
+        media.setAttribute("aria-busy", "false");
+      }
     }
-    const previewButton = el("button", "preview-trigger");
+    previewButton = el("button", "preview-trigger");
     previewButton.type = "button";
-    previewButton.setAttribute("aria-label", `Preview ${project.title}`);
+    previewButton.setAttribute("aria-label", `Preview ${displayTitle(project)}`);
     previewButton.append(el("span", "preview-cue", "View preview "));
     previewButton.querySelector(".preview-cue").append(el("span", "", "↗"));
     previewButton.addEventListener("click", () => openPreview(index));
@@ -238,18 +332,23 @@
 
     const body = el("div", "card-body");
     const meta = el("div", "card-meta");
-    meta.append(el("span", "", category), el("span", "", project.size || "Wallpaper"));
-    body.append(meta, el("h3", "", project.title), el("p", "", project.description || "A free wallpaper from my collection."));
+    meta.append(el("span", "", category));
+    if (isNewProject(project)) meta.append(el("span", "new-badge", "New"));
+    meta.append(el("span", "", project.size || "Wallpaper"));
+    body.append(meta, el("h3", "", displayTitle(project)), el("p", "", project.description || "A free download from my collection."));
     const actions = el("div", "card-actions");
-    if (downloadPath) {
+    const externalLink = safeWebUrl(project.link);
+    if (downloadPath || externalLink) {
       const download = el("a", "card-download");
-      download.href = downloadPath;
-      download.setAttribute("download", "");
+      download.href = downloadPath || externalLink;
+      if (downloadPath) download.setAttribute("download", "");
+      else external(download);
       download.setAttribute("aria-live", "polite");
-      download.setAttribute("aria-label", "Download");
-      download.append(el("span", "download-label", "Download"));
-      download.append(el("span", "", "↓"));
-      download.addEventListener("click", () => flashDownload(download, "Download"));
+      const actionLabel = downloadPath ? "Download" : "Open";
+      download.setAttribute("aria-label", actionLabel);
+      download.append(el("span", "download-label", actionLabel));
+      download.append(el("span", "", downloadPath ? "↓" : "↗"));
+      if (downloadPath) download.addEventListener("click", () => flashDownload(download, actionLabel));
       actions.append(download);
     }
     if (project.size) actions.append(el("span", "file-size", project.size));
@@ -286,27 +385,38 @@
   const updateResults = () => {
     const total = visibleProjects.length;
     const visible = Math.min(renderedCount, total);
+    const resultLabels = { All: "download", Cars: "car", Heroes: "hero", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
+    const singular = resultLabels[activeCategory] || "download";
+    const plural = ({ Cars: "cars", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Heroes: "heroes", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
     $("resultsCount").textContent = total
-      ? `Showing ${visible} of ${total} wallpaper${total === 1 ? "" : "s"}`
-      : "No wallpapers found";
+      ? `Showing ${visible} of ${total} ${total === 1 ? singular : plural}`
+      : `No ${plural} found`;
     $("loadMoreWrap").hidden = visible >= total;
     $("loadMore").textContent = `Show ${Math.min(pageSize, total - visible)} more wallpapers ↓`;
-    $("wallpaperCount").textContent = String(projects.length);
+    $("wallpaperCount").textContent = String(projects.filter((project) => String(project.type || project.project_type || "").toLowerCase() === "wallpaper").length);
   };
 
   const renderGallery = (animate = false) => {
     if (filterFrame) cancelAnimationFrame(filterFrame);
+    grid.setAttribute("aria-busy", "true");
     visibleProjects = filteredProjects();
     renderedCount = Math.min(pageSize, visibleProjects.length);
     grid.replaceChildren();
     if (!visibleProjects.length) {
       const empty = el("div", "empty-state");
-      empty.append(el("strong", "", "No wallpapers match that search."), el("p", "", "Try a different name or collection."));
+      const upcoming = {
+        Apps: ["Apps are coming soon.", "This space is ready for your apps and tools."],
+        Games: ["Games are coming soon.", "This space is ready for your games."],
+        More: ["More content is coming soon.", "This space is ready for your next downloads."]
+      }[activeCategory];
+      if (upcoming) empty.append(el("strong", "", upcoming[0]), el("p", "", upcoming[1]));
+      else empty.append(el("strong", "", "No wallpapers match that search."), el("p", "", "Try a different name or collection."));
       grid.append(empty);
     } else {
       visibleProjects.slice(0, renderedCount).forEach((project, index) => grid.append(wallpaperCard(project, index)));
     }
     updateResults();
+    grid.setAttribute("aria-busy", "false");
     if (animate && !reduceMotion && visibleProjects.length) {
       filterFrame = requestAnimationFrame(() => {
         filterFrame = 0;
@@ -331,9 +441,13 @@
     if (!project) return;
     const image = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
     const download = safeAsset(project.download, "downloads/");
-    $("previewImage").src = image;
-    $("previewImage").alt = `${project.title} wallpaper`;
-    $("previewTitle").textContent = project.title;
+    const previewImage = $("previewImage");
+    previewImage.hidden = false;
+    previewImage.alt = `${project.title} wallpaper`;
+    $("previewFallback").hidden = true;
+    previewImage.parentElement.classList.remove("is-missing");
+    previewImage.src = image;
+    $("previewTitle").textContent = displayTitle(project);
     $("previewCategory").textContent = `${categoryFor(project)} · ${project.size || "Wallpaper"}`;
     $("previewDescription").textContent = project.description || "A free wallpaper from my collection.";
     const downloadLink = $("previewDownload");
@@ -349,6 +463,16 @@
     if (!dialog.open) dialog.showModal();
   }
   $("previewClose").addEventListener("click", () => dialog.close());
+  $("previewImage").addEventListener("error", () => {
+    $("previewImage").hidden = true;
+    $("previewFallback").hidden = false;
+    $("previewImage").parentElement.classList.add("is-missing");
+  });
+  $("previewImage").addEventListener("load", () => {
+    $("previewImage").hidden = false;
+    $("previewFallback").hidden = true;
+    $("previewImage").parentElement.classList.remove("is-missing");
+  });
   $("previewPrev").addEventListener("click", () => {
     if (previewIndex > 0) { previewIndex -= 1; updatePreview(); }
   });
@@ -447,6 +571,16 @@
     mainNav.classList.toggle("is-open", open);
   });
   mainNav.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
+  document.addEventListener("pointerdown", (event) => {
+    if (innerWidth <= 680 && menuToggle.getAttribute("aria-expanded") === "true" &&
+        !mainNav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
+  }, { passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+      closeMenu();
+      menuToggle.focus();
+    }
+  });
   addEventListener("resize", () => { if (innerWidth > 680) closeMenu(); }, { passive: true });
   if ("IntersectionObserver" in window) {
     const sectionLinks = [...mainNav.querySelectorAll('a[href^="#"]')]
@@ -545,7 +679,7 @@
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
     if (!remote) return;
-    if (remote.projects.length) projects = remote.projects;
+    if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
     render(remote.social || SITE.social);
   });
 

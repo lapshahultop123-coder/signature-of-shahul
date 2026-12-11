@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0B0F">
-<meta name="description" content="Explore and download free car, desktop, and iOS wallpapers from Shahul Ibrahim.">
+<meta name="description" content="Explore and download free car, desktop, iOS, and pattern wallpapers from Shahul Ibrahim.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Signature of Shahul | Free wallpapers">
 <meta property="og:description" content="A personal collection of wallpapers, free to download.">
@@ -69,9 +69,9 @@
         <figcaption id="turnHint">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</figcaption>
       </figure>
       <div class="hero-stats" aria-label="Wallpaper collection summary">
-        <div><strong id="wallpaperCount">103</strong><span>wallpapers</span></div>
+        <div><strong id="wallpaperCount">0</strong><span>wallpapers</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
-        <div><strong>3</strong><span>collections</span></div>
+        <div><strong>4</strong><span>collections</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
         <div><strong>Free</strong><span>to download</span></div>
       </div>
@@ -87,6 +87,16 @@
         <a class="button button-outline bulk-download" href="downloads/all-wallpapers.zip" download aria-label="Download all">
           <span class="download-icon" aria-hidden="true">↓</span> <span class="download-label">Download all</span>
         </a>
+      </div>
+
+      <div class="collection-downloads" aria-label="Download a complete wallpaper collection">
+        <div class="collection-downloads-heading"><span>Download a collection</span><span>Full-quality ZIP</span></div>
+        <div class="collection-downloads-list">
+          <a href="downloads/collections/cars-wallpapers.zip" download><span>Cars</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/desktop-wallpapers.zip" download><span>Desktop</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/ios-wallpapers.zip" download><span>iOS</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/patterns-wallpapers.zip" download><span>Patterns</span><span>ZIP ↓</span></a>
+        </div>
       </div>
 
       <div class="library-toolbar">
@@ -107,14 +117,15 @@
                 <button class="sort-option" type="button" role="option" data-sort="featured" aria-selected="true"><span class="sort-option-label">Featured</span><span class="sort-check" aria-hidden="true">✓</span></button>
                 <button class="sort-option" type="button" role="option" data-sort="name-asc" aria-selected="false"><span class="sort-option-label">Name A–Z</span><span class="sort-check" aria-hidden="true">✓</span></button>
                 <button class="sort-option" type="button" role="option" data-sort="name-desc" aria-selected="false"><span class="sort-option-label">Name Z–A</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                <button class="sort-option" type="button" role="option" data-sort="recent" aria-selected="false"><span class="sort-option-label">Recently added</span><span class="sort-check" aria-hidden="true">✓</span></button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="results-line" aria-live="polite"><span id="resultsCount">Showing wallpapers</span><span class="collection-size">ZIP collection · 40 MB</span></div>
-      <div class="gallery" id="grid" aria-live="polite"></div>
+      <div class="results-line" aria-live="polite"><span id="resultsCount">Showing downloads</span><span class="collection-size">Full-quality WebP files</span></div>
+      <div class="gallery" id="grid" aria-live="polite" aria-busy="true"></div>
       <div class="load-more-wrap" id="loadMoreWrap"><button class="button button-more" id="loadMore" type="button">Show more wallpapers <span aria-hidden="true">↓</span></button></div>
     </section>
 
@@ -130,7 +141,7 @@
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="preview-shell">
       <div class="preview-topline"><div><p class="section-kicker" id="previewCategory">Wallpaper preview</p><h2 id="previewTitle">Wallpaper</h2></div><button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button></div>
-      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt="" loading="eager" decoding="async"><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
+      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt="" loading="eager" decoding="async"><p class="preview-fallback" id="previewFallback" role="status" hidden>Wallpaper preview is unavailable. You can still download the original file.</p><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
       <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a></div>
     </div>
   </dialog>
