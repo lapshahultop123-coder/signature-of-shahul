@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/assets/:path*",
+      "destination": "https://signature-of-shahul-k5c6p34q1-lapshahultop123-zynyro-projects.vercel.app/assets/:path*"
+    },
+    {
+      "source": "/downloads/:path*",
+      "destination": "https://signature-of-shahul-k5c6p34q1-lapshahultop123-zynyro-projects.vercel.app/downloads/:path*"
+    }
+  ]
+}
