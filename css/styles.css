@@ -188,7 +188,7 @@ h1 span { color: var(--gold); }
 .object-face::before { position: absolute; inset: 11px; border: 1px solid rgb(var(--gold-rgb) / .16); border-radius: 18px; content: ""; pointer-events: none; }
 .object-face--front { transform: translateZ(18px); }
 .object-face--back { transform: rotateY(180deg) translateZ(18px); background: var(--object-back); }
-.object-face img { display: block; width: min(82%, 335px); height: auto; filter: var(--signature-filter); }
+.object-face img { display: block; width: min(82%, 335px); height: auto; filter: var(--signature-filter); pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .object-label { color: var(--muted); font: 700 .64rem var(--heading); letter-spacing: .06em; }
 .object-caption { color: var(--muted); font-size: .68rem; letter-spacing: .04em; }
 .object-initial { color: var(--gold-light); font: 700 7rem/.95 var(--heading); letter-spacing: -.08em; text-shadow: 0 0 32px rgb(var(--gold-rgb) / .2); }
