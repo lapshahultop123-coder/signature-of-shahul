@@ -727,6 +727,7 @@
   const driveCar = $("driveCar");
   const driveObstacle = $("driveObstacle");
   const driveScore = $("driveScore");
+  const driveGlobalBest = $("driveGlobalBest");
   const driveLives = $("driveLives");
   const driveMessage = $("driveMessage");
   const driveStart = $("driveStart");
@@ -751,6 +752,7 @@
   let worldIndex = 0;
   let gameState = "ready";
   let score = 0;
+  let globalHighScore = null;
   let lives = 4;
   let gameFrame = 0;
   let lastGameFrame = 0;
@@ -771,6 +773,45 @@
   let rotateFrame = 0;
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
   const canPlayDrive = () => isLocked && isBackFacing();
+  const syncGlobalHighScore = async (scoreToSubmit) => {
+    const config = window.SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey || location.protocol === "file:") {
+      if (globalHighScore === null) {
+        driveGlobalBest.textContent = "Best offline";
+        driveGlobalBest.title = "Shared high score is unavailable offline";
+      }
+      return false;
+    }
+    const submitting = Number.isInteger(scoreToSubmit);
+    const endpoint = submitting ? "record_mini_drive_score" : "get_mini_drive_high_score";
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(`${config.url.replace(/\/+$/, "")}/rest/v1/rpc/${endpoint}`, {
+        method: "POST",
+        headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify(submitting ? { p_score: scoreToSubmit } : {}),
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`High score returned ${response.status}`);
+      const value = await response.json();
+      if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid high score response");
+      globalHighScore = Math.max(globalHighScore ?? 0, value);
+      driveGlobalBest.textContent = `Best ${globalHighScore}`;
+      driveGlobalBest.title = "Shared high score across all players";
+      return true;
+    } catch (error) {
+      console.info("Shared high score is temporarily unavailable.", error);
+      if (globalHighScore === null) {
+        driveGlobalBest.textContent = "Best offline";
+        driveGlobalBest.title = "Shared high score could not be reached";
+      }
+      return false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  };
   const setDriveMessage = (message) => {
     if (driveMessage.textContent !== message) driveMessage.textContent = message;
   };
@@ -814,6 +855,7 @@
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-game-over");
     updateGameState();
+    void syncGlobalHighScore(score);
   };
   const driveTick = (now) => {
     if (gameState !== "running") return;
@@ -997,6 +1039,13 @@
     updateGameState();
   };
   updateGameState();
+  void syncGlobalHighScore();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void syncGlobalHighScore();
+  });
+  window.setInterval(() => {
+    if (!document.hidden) void syncGlobalHighScore();
+  }, 30000);
   const scheduleRotationPaint = () => {
     if (rotateFrame) return;
     rotateFrame = requestAnimationFrame(() => {

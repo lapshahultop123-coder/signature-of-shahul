@@ -197,8 +197,9 @@ h1 span { color: var(--gold); }
 .drive-game-head, .drive-status, .drive-lives, .drive-picker, .drive-picker-preview, .drive-controls { display: flex; align-items: center; }
 .drive-game-head { min-height: 20px; justify-content: space-between; gap: .4rem; }
 .drive-game-title { color: var(--gold-light); font: 800 .62rem var(--heading); letter-spacing: .035em; }
-.drive-status { gap: .45rem; }
+.drive-status { gap: .36rem; }
 .drive-game-score { color: var(--muted); font: 700 .58rem var(--heading); white-space: nowrap; }
+.drive-high-score { color: var(--gold-light); font: 700 .55rem var(--heading); white-space: nowrap; }
 .drive-lives { gap: .06rem; }
 .drive-life-wheel { display: inline-block; font-size: .68rem; line-height: 1; transition: opacity .15s ease, filter .15s ease; }
 .drive-life-wheel.is-lost { opacity: .24; filter: grayscale(1); }
@@ -492,6 +493,7 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .drive-scene { min-height: 50px; }
   .drive-controls { min-height: 25px; }
   .drive-message { font-size: .53rem; }
+  .drive-high-score { font-size: .49rem; }
   h1 { font-size: clamp(2.5rem, 11.4vw, 3.6rem); }
   .hero-art { min-height: 235px; }
   .hero-stats { justify-content: space-between; gap: .5rem; }
