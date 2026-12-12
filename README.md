@@ -52,6 +52,14 @@ show a New badge for 14 days. Use the `YYYY-MM-DD` date format.
 The image folder decides the Cars, Desktop, iOS, or Patterns collection. Subject
 filters are based on the image mapping in `js/script.js` and project tags.
 
+## Usage terms and creator credits
+
+The project does not currently contain verified usage permissions or creator
+credits for every wallpaper. The `Usage terms & creator credits` section in
+`index.html` deliberately contains editable placeholders. Replace them with
+verified collection-specific terms and sources before publishing; do not infer
+commercial permission, attribution requirements, or image ownership.
+
 ## Update social links
 
 For the offline copy, change the three URLs in `projects.js`. For the live

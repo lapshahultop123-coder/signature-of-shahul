@@ -2,12 +2,31 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
+  const themeToggle = $("themeToggle");
   const loader = $("pageLoader");
   const siteContent = $("siteContent");
-  const hero = document.querySelector(".hero");
   const grid = $("grid");
   const pageSize = 18;
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+  const applyTheme = (theme, persist = false) => {
+    const isLight = theme === "light";
+    root.dataset.theme = isLight ? "light" : "dark";
+    themeToggle?.setAttribute("aria-pressed", String(isLight));
+    themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
+    const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
+    if (themeLabel) themeLabel.textContent = isLight ? "Dark theme" : "Light theme";
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#F4F0E7" : "#0B0B0F");
+    if (persist) {
+      try { localStorage.setItem("signature-of-shahul-theme", isLight ? "light" : "dark"); } catch {}
+    }
+  };
+  if (themeToggle) {
+    applyTheme(root.dataset.theme === "light" ? "light" : "dark");
+    themeToggle.addEventListener("click", () => {
+      applyTheme(root.dataset.theme === "light" ? "dark" : "light", true);
+    });
+  }
 
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -84,6 +103,11 @@
     if (!match) return title;
     const label = ({ Cars: "Car", Heroes: "Hero", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
     return `${label} wallpaper ${match[1]}`;
+  };
+  const imageAltText = (project) => {
+    const supplied = String(project.alt || "").trim();
+    if (supplied) return supplied;
+    return [displayTitle(project), String(project.description || "").trim()].filter(Boolean).join(". ");
   };
   const canonicalImage = (project) => String(project.image || project.download || project.title || "")
     .replace(/\/ios-07\.webp(?=$|[?#])/i, "/ios-06.webp")
@@ -266,10 +290,67 @@
     else link.textContent = "Download started";
     window.setTimeout(() => {
       link.classList.remove("is-downloading");
-      link.setAttribute("aria-label", originalText);
+      link.setAttribute("aria-label", link.dataset.downloadAria || originalText);
       if (label?.isConnected) label.textContent = originalText;
       else if (!label) link.textContent = originalText;
     }, duration);
+  };
+
+  const bindDownloadCheck = (link, originalText) => {
+    link.setAttribute("aria-live", "polite");
+    link.dataset.downloadLabel = originalText;
+    link.dataset.downloadAria = link.getAttribute("aria-label") || originalText;
+    link.addEventListener("click", async (event) => {
+      if (!link.hasAttribute("download")) return;
+      const actionLabel = link.dataset.downloadLabel || originalText;
+      if (!link.href || location.protocol === "file:") {
+        flashDownload(link, actionLabel);
+        return;
+      }
+      let target;
+      try { target = new URL(link.href, location.href); } catch { return; }
+      if (target.origin !== location.origin) {
+        flashDownload(link, actionLabel);
+        return;
+      }
+      event.preventDefault();
+      if (link.dataset.checking === "true") return;
+      link.dataset.checking = "true";
+      link.setAttribute("aria-busy", "true");
+      link.classList.remove("is-unavailable");
+      const label = link.querySelector(".download-label");
+      if (label) label.textContent = "Checking file…";
+      else link.textContent = "Checking file…";
+      link.setAttribute("aria-label", "Checking file availability");
+      try {
+        const response = await fetch(target.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) throw new Error(`File returned ${response.status}`);
+        const transfer = document.createElement("a");
+        transfer.href = target.href;
+        transfer.download = link.getAttribute("download") || "";
+        transfer.hidden = true;
+        document.body.append(transfer);
+        transfer.click();
+        transfer.remove();
+        if (label) label.textContent = "Download started";
+        else link.textContent = "Download started";
+        link.setAttribute("aria-label", "Download started");
+        window.setTimeout(() => {
+          if (label?.isConnected) label.textContent = link.dataset.downloadLabel || actionLabel;
+          else if (!label) link.textContent = link.dataset.downloadLabel || actionLabel;
+          link.setAttribute("aria-label", link.dataset.downloadAria || actionLabel);
+        }, 1900);
+      } catch (error) {
+        console.warn("Wallpaper download is unavailable.", error);
+        link.classList.add("is-unavailable");
+        if (label) label.textContent = "File unavailable";
+        else link.textContent = "File unavailable";
+        link.setAttribute("aria-label", "File unavailable; activate to try again");
+      } finally {
+        link.removeAttribute("aria-busy");
+        delete link.dataset.checking;
+      }
+    });
   };
 
   const wallpaperCard = (project, index) => {
@@ -279,18 +360,36 @@
       ? imagePath.replace("downloads/wallpapers/", "downloads/wallpapers/previews/")
       : imagePath;
     const downloadPath = safeAsset(project.download, "downloads/");
+    const externalLink = safeWebUrl(project.link);
     const article = el("article", "wallpaper-card");
     article.dataset.category = category;
 
     const isPortrait = /(?:^|\/)ios\//i.test(imagePath) || /^iOS wallpaper/i.test(project.title || "");
     const media = el("div", `media${isPortrait ? " media--portrait" : ""}`);
     let previewButton;
+    const showImageFallback = () => {
+      media.classList.remove("media--loading");
+      media.setAttribute("aria-busy", "false");
+      media.classList.add("media--missing");
+      const fallback = el("span", "media-fallback");
+      fallback.setAttribute("role", "status");
+      fallback.setAttribute("aria-live", "polite");
+      fallback.append(
+        el("strong", "", "Wallpaper image unavailable"),
+        el("span", "", downloadPath || externalLink
+          ? "Check the download button to see whether the original file is available."
+          : "The image and its download link are unavailable.")
+      );
+      media.append(fallback);
+    };
     if (imagePath) {
       const image = el("img");
       let usingFullImage = previewImagePath === imagePath;
       media.classList.add("media--loading");
       media.setAttribute("aria-busy", "true");
-      image.alt = "";
+      image.alt = imageAltText(project);
+      image.width = isPortrait ? 400 : 640;
+      image.height = isPortrait ? 640 : 400;
       image.loading = "lazy";
       image.decoding = "async";
       image.fetchPriority = "low";
@@ -305,15 +404,7 @@
           return;
         }
         image.remove();
-        media.classList.remove("media--loading");
-        media.setAttribute("aria-busy", "false");
-        media.classList.add("media--missing");
-        const fallback = el("span", "media-fallback");
-        fallback.setAttribute("role", "status");
-        fallback.setAttribute("aria-live", "polite");
-        fallback.append(el("strong", "", "Preview unavailable"), el("span", "", "The download is still available."));
-        media.append(fallback);
-        if (previewButton) previewButton.hidden = true;
+        showImageFallback();
       });
       image.src = previewImagePath;
       media.append(image);
@@ -321,6 +412,8 @@
         media.classList.remove("media--loading");
         media.setAttribute("aria-busy", "false");
       }
+    } else {
+      showImageFallback();
     }
     previewButton = el("button", "preview-trigger");
     previewButton.type = "button";
@@ -337,19 +430,21 @@
     meta.append(el("span", "", project.size || "Wallpaper"));
     body.append(meta, el("h3", "", displayTitle(project)), el("p", "", project.description || "A free download from my collection."));
     const actions = el("div", "card-actions");
-    const externalLink = safeWebUrl(project.link);
     if (downloadPath || externalLink) {
       const download = el("a", "card-download");
       download.href = downloadPath || externalLink;
       if (downloadPath) download.setAttribute("download", "");
       else external(download);
-      download.setAttribute("aria-live", "polite");
       const actionLabel = downloadPath ? "Download" : "Open";
       download.setAttribute("aria-label", actionLabel);
       download.append(el("span", "download-label", actionLabel));
       download.append(el("span", "", downloadPath ? "↓" : "↗"));
-      if (downloadPath) download.addEventListener("click", () => flashDownload(download, actionLabel));
+      if (downloadPath) bindDownloadCheck(download, actionLabel);
       actions.append(download);
+    } else {
+      const unavailable = el("span", "download-unavailable card-download-message", "Download unavailable");
+      unavailable.setAttribute("role", "status");
+      actions.append(unavailable);
     }
     if (project.size) actions.append(el("span", "file-size", project.size));
     body.append(actions);
@@ -441,19 +536,44 @@
     if (!project) return;
     const image = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
     const download = safeAsset(project.download, "downloads/");
+    const externalLink = safeWebUrl(project.link);
     const previewImage = $("previewImage");
-    previewImage.hidden = false;
-    previewImage.alt = `${project.title} wallpaper`;
-    $("previewFallback").hidden = true;
-    previewImage.parentElement.classList.remove("is-missing");
-    previewImage.src = image;
+    const fallback = $("previewFallback");
+    previewImage.hidden = !image;
+    previewImage.alt = imageAltText(project);
+    fallback.hidden = Boolean(image);
+    if (image) {
+      fallback.textContent = "Wallpaper preview is unavailable. The download button can check whether the original file is available.";
+      previewImage.parentElement.classList.remove("is-missing");
+      previewImage.src = image;
+    } else {
+      fallback.textContent = "Wallpaper image is unavailable.";
+      previewImage.removeAttribute("src");
+      previewImage.parentElement.classList.add("is-missing");
+    }
     $("previewTitle").textContent = displayTitle(project);
     $("previewCategory").textContent = `${categoryFor(project)} · ${project.size || "Wallpaper"}`;
-    $("previewDescription").textContent = project.description || "A free wallpaper from my collection.";
+    $("previewDescription").textContent = project.description || "Wallpaper from this collection.";
     const downloadLink = $("previewDownload");
-    downloadLink.href = download || "#";
-    downloadLink.hidden = !download;
-    downloadLink.setAttribute("download", "");
+    const downloadUrl = download || externalLink;
+    downloadLink.href = downloadUrl || "#";
+    downloadLink.hidden = !downloadUrl;
+    if (download) downloadLink.setAttribute("download", "");
+    else downloadLink.removeAttribute("download");
+    const downloadLabel = download ? "Download" : "Open";
+    if (!download && externalLink) external(downloadLink);
+    else {
+      downloadLink.removeAttribute("target");
+      downloadLink.removeAttribute("rel");
+    }
+    downloadLink.querySelector(".download-label").textContent = downloadLabel;
+    downloadLink.setAttribute("aria-label", downloadLabel);
+    downloadLink.dataset.downloadLabel = downloadLabel;
+    downloadLink.dataset.downloadAria = downloadLabel;
+    $("previewDownloadUnavailable").hidden = Boolean(downloadUrl);
+    fallback.textContent = downloadUrl
+      ? "Wallpaper preview is unavailable. Check the download button to see whether the original file is available."
+      : "Wallpaper preview and download are unavailable right now.";
     $("previewPrev").disabled = previewIndex <= 0;
     $("previewNext").disabled = previewIndex >= visibleProjects.length - 1;
   };
@@ -482,7 +602,7 @@
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-  $("previewDownload").addEventListener("click", (event) => flashDownload(event.currentTarget, "Download"));
+  bindDownloadCheck($("previewDownload"), "Download");
   document.addEventListener("keydown", (event) => {
     if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       event.preventDefault();
@@ -729,5 +849,10 @@
   $("year").textContent = new Date().getFullYear();
 
   const bulkDownload = document.querySelector(".bulk-download");
-  bulkDownload.addEventListener("click", () => flashDownload(bulkDownload, "Download all", 2300));
+  bindDownloadCheck(bulkDownload, "Download all");
+  document.querySelectorAll(".collection-downloads-list a[download]").forEach((link) => {
+    const collection = link.querySelector(".download-label")?.textContent || "collection";
+    link.setAttribute("aria-label", `Download ${collection} wallpaper collection ZIP`);
+    bindDownloadCheck(link, collection);
+  });
 })();

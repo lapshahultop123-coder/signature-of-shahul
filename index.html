@@ -4,11 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B0B0F">
-<meta name="description" content="Explore and download free car, desktop, iOS, and pattern wallpapers from Shahul Ibrahim.">
+<meta name="description" content="Browse, preview, and download car, desktop, iOS, and pattern wallpapers from Shahul Ibrahim's collection.">
+<link rel="canonical" href="https://signatureofshahul.vercel.app/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Signature of Shahul | Free wallpapers">
-<meta property="og:description" content="A personal collection of wallpapers, free to download.">
-<meta property="og:image" content="assets/signature-gold.png">
+<meta property="og:site_name" content="Signature of Shahul">
+<meta property="og:url" content="https://signatureofshahul.vercel.app/">
+<meta property="og:title" content="Signature of Shahul | Wallpaper collection">
+<meta property="og:description" content="Browse and preview a personal collection of car, desktop, iOS, and pattern wallpapers by Shahul Ibrahim.">
+<meta property="og:image" content="https://signatureofshahul.vercel.app/assets/signature-gold.png">
+<meta property="og:image:alt" content="Gold Signature of Shahul logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Signature of Shahul | Wallpaper collection">
+<meta name="twitter:description" content="Browse and preview a personal collection of car, desktop, iOS, and pattern wallpapers by Shahul Ibrahim.">
+<meta name="twitter:image" content="https://signatureofshahul.vercel.app/assets/signature-gold.png">
+<meta name="twitter:image:alt" content="Gold Signature of Shahul logo">
 <title>Signature of Shahul | Free wallpapers</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230B0B0F'/><text x='32' y='46' font-size='42' text-anchor='middle' fill='%23D4AF37' font-family='Georgia' font-style='italic'>S</text></svg>">
 <link rel="preload" as="image" href="assets/signature-gold.png" fetchpriority="high">
@@ -16,11 +25,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<script>document.documentElement.classList.add('has-js');</script>
+<script>
+  try {
+    if (localStorage.getItem("signature-of-shahul-theme") === "light") document.documentElement.dataset.theme = "light";
+  } catch {}
+  document.documentElement.classList.add("has-js");
+</script>
 </head>
 <body>
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-atomic="true">
-  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="" loading="lazy" fetchpriority="low" decoding="async"></div>
   <p class="loader-label">The signature comes first</p>
   <span class="loader-rail" aria-hidden="true"><span></span></span>
 </div>
@@ -33,7 +47,7 @@
   <header class="top">
     <div class="wrap bar">
       <a class="brand" href="#home" aria-label="Signature of Shahul, home">
-        <img class="logo" src="assets/signature-gold.png" width="1600" height="556" alt="">
+        <img class="logo" src="assets/signature-gold.png" width="1600" height="556" alt="" loading="lazy" decoding="async" fetchpriority="low">
         <span>Signature of Shahul</span>
       </a>
       <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open navigation"><span></span><span></span></button>
@@ -43,38 +57,64 @@
         <a class="nav-link" href="#about">About</a>
         <a class="nav-link nav-contact" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=shahulibrahim97%40gmail.com&amp;su=Hello%20Shahul" target="_blank" rel="noopener noreferrer" aria-label="Contact Shahul by email">Contact <span aria-hidden="true">↗</span></a>
       </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to warm light theme" aria-pressed="false"><span class="theme-toggle-icon" aria-hidden="true">◐</span><span class="theme-toggle-label">Light theme</span></button>
     </div>
   </header>
 
   <main>
-    <section class="wrap hero" id="home" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> A personal collection by Shahul Ibrahim</p>
-        <h1 id="heroTitle">Wallpapers made to <span>feel different.</span></h1>
-        <p class="hero-description">Find a new look for your phone, desktop, or car screen.
-          Every wallpaper here is free to download.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="#downloads">Explore wallpapers <span aria-hidden="true">↓</span></a>
+    <section class="wrap overview-bento" id="home" aria-label="Wallpaper collection overview">
+      <section class="hero bento-hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="kicker-dot" aria-hidden="true"></span> A personal collection by Shahul Ibrahim</p>
+          <h1 id="heroTitle">Wallpapers made to <span>feel different.</span></h1>
+          <p class="hero-description">Find a new look for your phone, desktop, or car screen.
+            Every wallpaper here is free to download.</p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#downloads">Explore wallpapers <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul class="social hero-social" id="heroSocial" aria-label="Follow Shahul"></ul>
         </div>
-        <ul class="social hero-social" id="heroSocial" aria-label="Follow Shahul"></ul>
-      </div>
-      <figure class="hero-art">
-        <button class="signature-object" id="signatureObject" type="button" aria-label="Turn the signature plaque" aria-describedby="turnHint">
-          <span class="object-rotator" id="signatureRotator" aria-hidden="true">
-            <span class="object-depth object-depth--1"></span><span class="object-depth object-depth--2"></span><span class="object-depth object-depth--3"></span><span class="object-depth object-depth--4"></span><span class="object-depth object-depth--5"></span><span class="object-depth object-depth--6"></span><span class="object-depth object-depth--7"></span>
-          <span class="object-face object-face--front"><span class="object-label">Signature of Shahul</span><img src="assets/signature-gold.png" width="1600" height="556" alt=""><span class="object-caption">A personal collection of ideas</span></span>
-            <span class="object-face object-face--back"><span class="object-initial">S</span><span class="object-label">Shahul Ibrahim</span><span class="object-caption">Wallpapers · Ideas</span></span>
-          </span>
-        </button>
-        <figcaption id="turnHint">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</figcaption>
-      </figure>
-      <div class="hero-stats" aria-label="Wallpaper collection summary">
+        <figure class="hero-art">
+          <button class="signature-object" id="signatureObject" type="button" aria-label="Turn the signature plaque" aria-describedby="turnHint">
+            <span class="object-rotator" id="signatureRotator" aria-hidden="true">
+              <span class="object-depth object-depth--1"></span><span class="object-depth object-depth--2"></span><span class="object-depth object-depth--3"></span><span class="object-depth object-depth--4"></span><span class="object-depth object-depth--5"></span><span class="object-depth object-depth--6"></span><span class="object-depth object-depth--7"></span>
+              <span class="object-face object-face--front"><span class="object-label">Signature of Shahul</span><img src="assets/signature-gold.png" width="1600" height="556" alt="" loading="eager" fetchpriority="high" decoding="async"><span class="object-caption">A personal collection of ideas</span></span>
+              <span class="object-face object-face--back"><span class="object-initial">S</span><span class="object-label">Shahul Ibrahim</span><span class="object-caption">Wallpapers · Ideas</span></span>
+            </span>
+          </button>
+          <figcaption id="turnHint">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</figcaption>
+        </figure>
+      </section>
+
+      <article class="featured-wallpaper bento-tile" aria-labelledby="featuredTitle">
+        <div class="featured-copy">
+          <p class="section-kicker">A featured wallpaper</p>
+          <h2 id="featuredTitle">Desktop wallpaper 01</h2>
+          <p>Desktop wallpaper for your screen.</p>
+        </div>
+        <div class="monitor-device">
+          <div class="monitor-bezel">
+            <div class="monitor-screen"><img src="downloads/wallpapers/previews/desktop/desktop-01.webp" width="640" height="360" alt="Desktop wallpaper 01 with copper-gold lines across a black background." loading="lazy" decoding="async" fetchpriority="low"></div>
+          </div>
+          <div class="monitor-neck"></div>
+          <div class="monitor-base"></div>
+        </div>
+        <a class="featured-link" href="#downloads">Explore the wallpaper library <span aria-hidden="true">↘</span></a>
+      </article>
+
+      <div class="hero-stats bento-stats bento-tile" aria-label="Wallpaper collection summary">
         <div><strong id="wallpaperCount">0</strong><span>wallpapers</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
         <div><strong>4</strong><span>collections</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
         <div><strong>Free</strong><span>to download</span></div>
       </div>
+
+      <section class="about-panel bento-about bento-tile" id="about" aria-labelledby="aboutTitle">
+        <p class="section-kicker">A little about this collection</p>
+        <h2 id="aboutTitle">Made to be shared.</h2>
+        <p>I collect wallpapers that catch my eye and share them here for everyone. Browse and preview an image, save one you like, or take the full set with you.</p>
+      </section>
     </section>
 
     <section class="wrap downloads" id="downloads" aria-labelledby="downloadsTitle">
@@ -92,10 +132,10 @@
       <div class="collection-downloads" aria-label="Download a complete wallpaper collection">
         <div class="collection-downloads-heading"><span>Download a collection</span><span>Full-quality ZIP</span></div>
         <div class="collection-downloads-list">
-          <a href="downloads/collections/cars-wallpapers.zip" download><span>Cars</span><span>ZIP ↓</span></a>
-          <a href="downloads/collections/desktop-wallpapers.zip" download><span>Desktop</span><span>ZIP ↓</span></a>
-          <a href="downloads/collections/ios-wallpapers.zip" download><span>iOS</span><span>ZIP ↓</span></a>
-          <a href="downloads/collections/patterns-wallpapers.zip" download><span>Patterns</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/cars-wallpapers.zip" download><span class="download-label">Cars</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/desktop-wallpapers.zip" download><span class="download-label">Desktop</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/ios-wallpapers.zip" download><span class="download-label">iOS</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/patterns-wallpapers.zip" download><span class="download-label">Patterns</span><span>ZIP ↓</span></a>
         </div>
       </div>
 
@@ -129,20 +169,29 @@
       <div class="load-more-wrap" id="loadMoreWrap"><button class="button button-more" id="loadMore" type="button">Show more wallpapers <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <section class="wrap lower" id="about" aria-labelledby="aboutTitle">
-      <div class="about-panel"><p class="section-kicker">A little about this collection</p><h2 id="aboutTitle">Made to be shared.</h2><p>I collect wallpapers that catch my eye and share them here for everyone. Save one you like, or take the full set with you.</p></div>
+    <section class="wrap lower" aria-label="Follow Shahul">
       <div class="follow-panel"><p class="section-kicker">More from me</p><h2>Follow along.</h2><p>See new work and ideas on my social pages.</p><ul class="social" id="social2" aria-label="Follow Shahul"></ul></div>
+    </section>
+
+    <section class="wrap usage-panel" id="credits" aria-labelledby="creditsTitle">
+      <p class="section-kicker">Before sharing or using a wallpaper</p>
+      <h2 id="creditsTitle">Usage terms &amp; creator credits</h2>
+      <p class="usage-intro">These details have not been confirmed in the project yet. Replace the editable notes below with verified information before publishing.</p>
+      <dl class="usage-details">
+        <div><dt>Usage terms</dt><dd>[Add the verified permissions and restrictions for each wallpaper collection.]</dd></div>
+        <div><dt>Creator credits</dt><dd>[Add each wallpaper creator and source, plus any verified attribution requirements.]</dd></div>
+      </dl>
     </section>
   </main>
 
-  <footer class="wrap footer"><a class="footer-brand" href="#home">Signature of Shahul</a><p>Made with the help of AI. <span>© <span id="year"></span> Shahul Ibrahim</span></p></footer>
+  <footer class="wrap footer"><a class="footer-brand" href="#home">Signature of Shahul</a><a class="footer-legal" href="#credits">Usage &amp; credits</a><p>Made with the help of AI. <span>© <span id="year"></span> Shahul Ibrahim</span></p></footer>
   <button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
 
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="preview-shell">
       <div class="preview-topline"><div><p class="section-kicker" id="previewCategory">Wallpaper preview</p><h2 id="previewTitle">Wallpaper</h2></div><button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button></div>
-      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" src="" alt="" loading="eager" decoding="async"><p class="preview-fallback" id="previewFallback" role="status" hidden>Wallpaper preview is unavailable. You can still download the original file.</p><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
-      <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a></div>
+      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" alt="" loading="lazy" decoding="async"><p class="preview-fallback" id="previewFallback" role="status" hidden>Wallpaper preview is unavailable. The download button can check whether the original file is available.</p><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
+      <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a><span class="download-unavailable" id="previewDownloadUnavailable" role="status" hidden>Download is unavailable for this wallpaper.</span></div>
     </div>
   </dialog>
 
