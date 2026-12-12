@@ -100,15 +100,10 @@
                     <button class="drive-picker-arrow" id="driveCarNext" type="button" aria-label="Next car" disabled>›</button>
                     <button class="drive-start" id="driveStart" type="button" disabled>Start</button>
                     <button class="drive-icon-button" id="drivePause" type="button" aria-label="Pause game" title="Pause" disabled>⏸</button>
-                    <button class="drive-icon-button" id="driveReplay" type="button" aria-label="Replay game" title="Replay" disabled>↻</button>
+                    <button class="drive-icon-button" id="driveReplay" type="button" aria-label="Restart game" title="Restart" disabled>↻</button>
                   </div>
-                  <label class="drive-world-picker" for="driveWorldSelect">
-                    <span>Background</span>
-                    <select id="driveWorldSelect" aria-label="Choose game background" disabled>
-                      <option value="city">City</option><option value="summer">Summer</option><option value="rainy">Rainy</option><option value="spring">Spring</option><option value="desert">Desert</option><option value="forest">Forest</option><option value="winter">Winter</option><option value="ice">Ice</option><option value="bridge">Long Bridge</option>
-                    </select>
-                  </label>
                   <div class="drive-scene" id="driveScene" data-world="city" role="group" aria-label="2D car game. Press Space or Arrow Up to jump." aria-describedby="driveMessage" tabindex="0">
+                    <span class="drive-world-name" id="driveWorldName" aria-hidden="true">City</span>
                     <svg class="drive-city" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true">
                       <g class="drive-world drive-world--city">
                       <rect width="360" height="100" fill="#101522"/>
@@ -185,6 +180,7 @@
                   </div>
                   <div class="drive-controls">
                     <p class="drive-message" id="driveMessage" aria-live="polite">Choose a car, lock the plaque, then Start. Space or ↑ to jump.</p>
+                    <button class="drive-home" id="driveHome" type="button" aria-label="Home: return to car selection" title="Home" disabled><span aria-hidden="true">⌂</span> Home</button>
                     <button class="drive-jump" id="driveJump" type="button" aria-label="Jump" disabled><span aria-hidden="true">↑</span> Jump</button>
                   </div>
                 </div>
