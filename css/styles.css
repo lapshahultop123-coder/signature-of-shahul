@@ -176,9 +176,10 @@ h1 span { color: var(--gold); }
 
 .hero-art { position: relative; display: grid; width: 100%; min-width: 0; min-height: 390px; place-items: center; gap: 1.1rem; perspective: 1100px; isolation: isolate; }
 .hero-art::before { position: absolute; z-index: -1; width: min(86%, 32rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(var(--gold-rgb) / .11), rgb(var(--gold-rgb) / .035) 37%, transparent 68%); filter: blur(20px); content: ""; }
-.signature-object { position: relative; z-index: 1; display: block; width: min(100%, 430px); aspect-ratio: 1.55; border: 0; border-radius: 30px; background: transparent; color: var(--text); cursor: grab; perspective: 1000px; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.signature-object { position: relative; z-index: 1; display: block; width: min(100%, 430px); aspect-ratio: 1.55; border: 0; border-radius: 30px; background: transparent; color: var(--text); cursor: grab; perspective: 1000px; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .signature-object:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 8px; }
 .signature-object.is-dragging { cursor: grabbing; }
+.signature-object.is-locked { cursor: default; }
 .object-rotator { position: absolute; inset: 0; display: block; transform: rotateX(var(--object-rotate-x, -8deg)) rotateY(var(--object-rotate-y, -14deg)); transform-style: preserve-3d; transition: transform .24s cubic-bezier(.2, .75, .3, 1); }
 .signature-object.is-dragging .object-rotator { transition: none; }
 .object-depth, .object-face { position: absolute; inset: 0; overflow: hidden; border: 1px solid rgb(var(--gold-rgb) / .45); border-radius: 25px; }
@@ -187,11 +188,28 @@ h1 span { color: var(--gold); }
 .object-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; padding: 1.3rem; background: var(--object-front); backface-visibility: hidden; box-shadow: inset 0 1px rgb(var(--text-rgb) / .08), 0 18px 60px rgb(0 0 0 / .2); }
 .object-face::before { position: absolute; inset: 11px; border: 1px solid rgb(var(--gold-rgb) / .16); border-radius: 18px; content: ""; pointer-events: none; }
 .object-face--front { transform: translateZ(18px); }
-.object-face--back { transform: rotateY(180deg) translateZ(18px); background: var(--object-back); }
+.object-face--back { transform: rotateY(180deg) translateZ(18px); background: var(--object-back); padding: .9rem; }
 .object-face img { display: block; width: min(82%, 335px); height: auto; filter: var(--signature-filter); pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .object-label { color: var(--muted); font: 700 .64rem var(--heading); letter-spacing: .06em; }
 .object-caption { color: var(--muted); font-size: .68rem; letter-spacing: .04em; }
 .object-initial { color: var(--gold-light); font: 700 7rem/.95 var(--heading); letter-spacing: -.08em; text-shadow: 0 0 32px rgb(var(--gold-rgb) / .2); }
+.plaque-game { position: relative; z-index: 1; display: flex; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; }
+.plaque-game-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .6rem; }
+.plaque-game-title { color: var(--gold-light); font: 700 .63rem var(--heading); letter-spacing: .04em; }
+.plaque-game-score { color: var(--muted); font: 700 .64rem var(--heading); }
+.plaque-game-arena { position: relative; width: 100%; max-width: 230px; min-height: 106px; flex: 1; border: 1px solid rgb(var(--gold-rgb) / .12); border-radius: 13px; background: radial-gradient(circle at center, rgb(var(--gold-rgb) / .06), transparent 70%); }
+.plaque-game-target { position: absolute; top: var(--target-y, 50%); left: var(--target-x, 50%); display: grid; width: 54px; height: 54px; place-items: center; transform: translate(-50%, -50%); border: 1px solid rgb(var(--gold-rgb) / .7); border-radius: 50%; background: radial-gradient(circle at 35% 28%, rgb(var(--gold-rgb) / .22), rgb(var(--background-rgb) / .88) 72%); color: var(--gold-light); font: 800 2.2rem/.9 var(--heading); box-shadow: 0 0 22px rgb(var(--gold-rgb) / .15); cursor: pointer; transition: top .18s ease, left .18s ease, background-color .18s ease, box-shadow .18s ease; }
+.plaque-game-target:disabled { opacity: .62; cursor: not-allowed; }
+.plaque-game-target:not(:disabled):hover { background: rgb(var(--gold-rgb) / .18); box-shadow: 0 0 28px rgb(var(--gold-rgb) / .3); }
+.plaque-game-target:focus-visible { outline: 2px solid var(--champagne); outline-offset: 3px; }
+.plaque-game-message { min-height: 1rem; color: var(--muted); font-size: .6rem; text-align: center; }
+.object-controls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; color: var(--quiet); font-size: .66rem; text-align: center; }
+.object-lock { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: .38rem; padding: .35rem .68rem; border: 1px solid var(--medium-line); border-radius: 999px; background: var(--surface-wash); color: var(--text); font: 700 .68rem var(--heading); cursor: pointer; transition: border-color .18s ease, background-color .18s ease, color .18s ease; }
+.object-lock:hover { border-color: var(--gold); background: var(--gold-wash); }
+.object-lock[aria-pressed="true"] { border-color: var(--gold-line); background: var(--gold-wash); color: var(--gold-light); }
+.object-lock:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+.object-lock svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+.object-lock[aria-pressed="false"] .lock-shackle-closed, .object-lock[aria-pressed="true"] .lock-shackle-open { display: none; }
 .hero-art figcaption { position: relative; z-index: 1; color: var(--quiet); font-size: .68rem; text-align: center; }
 .hero-stats { display: flex; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); width: min(100%, 34rem); padding-top: 1rem; border-top: 1px solid var(--soft-line); }
 .hero-stats.bento-stats { border-top: 2px solid var(--gold-line); }
@@ -363,6 +381,7 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .bento-hero .hero-art { min-height: 260px; }
   .signature-object { width: min(100%, 350px); min-width: 0; }
   .object-face { padding: .9rem; }
+  .object-face--back { padding: .65rem; }
   .object-label { font-size: .56rem; }
   .object-caption { font-size: .62rem; }
   .object-initial { font-size: 5.2rem; }

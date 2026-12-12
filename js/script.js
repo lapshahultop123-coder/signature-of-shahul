@@ -719,8 +719,21 @@
 
   const signatureObject = $("signatureObject");
   const signatureRotator = $("signatureRotator");
+  const objectLock = $("objectLock");
+  const objectLockLabel = $("objectLockLabel");
+  const plaqueGame = $("plaqueGame");
+  const plaqueGameFace = plaqueGame.closest(".object-face--back");
+  const gameTarget = $("gameTarget");
+  const gameScore = $("gameScore");
+  const gameMessage = $("gameMessage");
   let rotateX = -8;
   let rotateY = -14;
+  let isLocked = false;
+  let sparksCaught = 0;
+  let targetPosition = 0;
+  const targetPositions = [
+    [50, 50], [25, 34], [73, 31], [35, 72], [75, 70]
+  ];
   let pointerId = null;
   let lastX = 0;
   let lastY = 0;
@@ -728,10 +741,55 @@
   let suppressClick = false;
   let suppressTimer = 0;
   let rotateFrame = 0;
+  const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
+  const updateGameState = () => {
+    const backFacing = isBackFacing();
+    const canPlay = isLocked && backFacing;
+    plaqueGameFace.inert = !backFacing;
+    plaqueGameFace.setAttribute("aria-hidden", String(!backFacing));
+    gameTarget.disabled = !canPlay;
+    gameScore.textContent = `${sparksCaught} / 5`;
+    const [x, y] = targetPositions[targetPosition];
+    gameTarget.style.setProperty("--target-x", `${x}%`);
+    gameTarget.style.setProperty("--target-y", `${y}%`);
+    if (sparksCaught >= 5) gameMessage.textContent = "All 5 sparks caught! Tap S to play again.";
+    else if (isLocked && !backFacing) gameMessage.textContent = "Unlock the plaque to turn to the S side.";
+    else if (!backFacing) gameMessage.textContent = "Turn to the S side to play.";
+    else if (!isLocked) gameMessage.textContent = "Lock the plaque to start the mini game.";
+    else gameMessage.textContent = `Tap S to catch the sparks · ${sparksCaught} of 5`;
+  };
+  objectLock.addEventListener("click", () => {
+    isLocked = !isLocked;
+    objectLock.setAttribute("aria-pressed", String(isLocked));
+    objectLock.setAttribute("aria-label", isLocked ? "Unlock plaque movement" : "Lock plaque movement");
+    objectLockLabel.textContent = isLocked ? "Unlock" : "Lock";
+    signatureObject.classList.toggle("is-locked", isLocked);
+    if (isLocked && pointerId !== null) {
+      if (signatureObject.hasPointerCapture(pointerId)) signatureObject.releasePointerCapture(pointerId);
+      pointerId = null;
+      signatureObject.classList.remove("is-dragging");
+    }
+    updateGameState();
+  });
+  gameTarget.addEventListener("pointerdown", (event) => event.stopPropagation());
+  gameTarget.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!isLocked || !isBackFacing()) return;
+    if (sparksCaught >= 5) {
+      sparksCaught = 0;
+      targetPosition = 0;
+    } else {
+      sparksCaught += 1;
+      targetPosition = (targetPosition + 1) % targetPositions.length;
+    }
+    updateGameState();
+  });
   const paintRotation = () => {
     signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
     signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
+    updateGameState();
   };
+  updateGameState();
   const scheduleRotationPaint = () => {
     if (rotateFrame) return;
     rotateFrame = requestAnimationFrame(() => {
@@ -740,7 +798,7 @@
     });
   };
   signatureObject.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || pointerId !== null) return;
+    if (isLocked || event.button !== 0 || pointerId !== null) return;
     pointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
@@ -749,7 +807,7 @@
     signatureObject.setPointerCapture(pointerId);
   });
   signatureObject.addEventListener("pointermove", (event) => {
-    if (event.pointerId !== pointerId) return;
+    if (isLocked || event.pointerId !== pointerId) return;
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
     lastX = event.clientX;
@@ -774,11 +832,19 @@
   signatureObject.addEventListener("pointercancel", finishPointer);
   signatureObject.addEventListener("lostpointercapture", finishPointer);
   signatureObject.addEventListener("click", () => {
+    if (isLocked) return;
     if (suppressClick) { suppressClick = false; clearTimeout(suppressTimer); return; }
     rotateY += 180;
     paintRotation();
   });
   signatureObject.addEventListener("keydown", (event) => {
+    if (event.target !== signatureObject || isLocked) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      rotateY += 180;
+      paintRotation();
+      return;
+    }
     const step = event.shiftKey ? 18 : 10;
     if (event.key === "ArrowLeft") rotateY -= step;
     else if (event.key === "ArrowRight") rotateY += step;
