@@ -126,7 +126,7 @@ body.is-ready .page-loader { pointer-events: none; animation: loader-away .28s e
 .top { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--white-line); background: var(--header-surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .bar { display: flex; min-height: 78px; align-items: center; justify-content: space-between; gap: 1.2rem; }
 .brand { display: inline-flex; min-width: 0; align-items: center; gap: .82rem; color: var(--text); font: 700 .88rem/1.2 var(--heading); text-decoration: none; }
-.logo { display: block; width: 112px; height: auto; filter: var(--signature-filter); }
+.logo { display: block; width: 112px; height: auto; filter: var(--signature-filter); pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .bar nav { display: flex; align-items: center; gap: clamp(.8rem, 2.3vw, 2rem); font: 600 .86rem var(--heading); }
 .nav-link { position: relative; padding: .65rem .12rem; color: var(--muted); text-decoration: none; transition: color .2s ease; }
 .nav-link::after { position: absolute; right: 0; bottom: .38rem; left: 0; height: 1px; transform: scaleX(0); transform-origin: left; background: var(--gold); content: ""; transition: transform .22s ease; }
