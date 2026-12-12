@@ -723,17 +723,41 @@
   const objectLockLabel = $("objectLockLabel");
   const plaqueGame = $("plaqueGame");
   const plaqueGameFace = plaqueGame.closest(".object-face--back");
-  const gameTarget = $("gameTarget");
-  const gameScore = $("gameScore");
-  const gameMessage = $("gameMessage");
+  const driveScene = $("driveScene");
+  const driveCar = $("driveCar");
+  const driveObstacle = $("driveObstacle");
+  const driveScore = $("driveScore");
+  const driveLives = $("driveLives");
+  const driveMessage = $("driveMessage");
+  const driveStart = $("driveStart");
+  const drivePause = $("drivePause");
+  const driveReplay = $("driveReplay");
+  const driveJump = $("driveJump");
+  const driveCarName = $("driveCarName");
+  const driveCarCount = $("driveCarCount");
+  const driveCarPrevious = $("driveCarPrevious");
+  const driveCarNext = $("driveCarNext");
+  const driveWorldSelect = $("driveWorldSelect");
+  const driveGameOver = $("driveGameOver");
+  const lifeWheels = [...driveLives.querySelectorAll(".drive-life-wheel")];
   let rotateX = -8;
   let rotateY = -14;
   let isLocked = false;
-  let sparksCaught = 0;
-  let targetPosition = 0;
-  const targetPositions = [
-    [50, 50], [25, 34], [73, 31], [35, 72], [75, 70]
-  ];
+  const cars = ["Gold GT", "Rally XR", "City Sprint"];
+  let selectedCar = 0;
+  let gameState = "ready";
+  let score = 0;
+  let lives = 4;
+  let gameFrame = 0;
+  let lastGameFrame = 0;
+  let pausedAt = 0;
+  let spawnDelay = 0;
+  let obstacleX = 0;
+  let obstacleType = "spikes";
+  let obstaclesSpawned = 0;
+  let gameSpeed = 145;
+  let jumpStartedAt = 0;
+  let jumpHeight = 0;
   let pointerId = null;
   let lastX = 0;
   let lastY = 0;
@@ -742,23 +766,164 @@
   let suppressTimer = 0;
   let rotateFrame = 0;
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
+  const canPlayDrive = () => isLocked && isBackFacing();
+  const setDriveMessage = (message) => {
+    if (driveMessage.textContent !== message) driveMessage.textContent = message;
+  };
+  const updateDriveLives = () => {
+    lifeWheels.forEach((wheel, index) => wheel.classList.toggle("is-lost", index >= lives));
+    driveLives.setAttribute("aria-label", `${lives} of 4 wheel lives remaining`);
+  };
+  const updateCarChoice = () => {
+    driveCar.dataset.skin = String(selectedCar);
+    plaqueGame.dataset.car = String(selectedCar);
+    driveCarName.textContent = cars[selectedCar];
+    driveCarCount.textContent = `${selectedCar + 1} / ${cars.length}`;
+    driveCarPrevious.disabled = !canPlayDrive() || gameState === "running";
+    driveCarNext.disabled = !canPlayDrive() || gameState === "running";
+  };
+  const paintJump = (height) => {
+    jumpHeight = height;
+    driveCar.style.transform = `translateY(${-Math.round(height)}px)`;
+  };
+  const jumpDriveCar = () => {
+    if (gameState !== "running" || !canPlayDrive() || jumpStartedAt) return;
+    jumpStartedAt = performance.now();
+  };
+  const stopDriveAnimation = () => {
+    if (gameFrame) cancelAnimationFrame(gameFrame);
+    gameFrame = 0;
+    driveScene.classList.remove("is-running");
+  };
+  const finishDrive = () => {
+    gameState = "over";
+    stopDriveAnimation();
+    driveScene.classList.remove("is-paused");
+    driveScene.classList.add("is-game-over");
+    updateGameState();
+  };
+  const driveTick = (now) => {
+    if (gameState !== "running") return;
+    const delta = Math.min(40, lastGameFrame ? now - lastGameFrame : 16);
+    lastGameFrame = now;
+    if (jumpStartedAt) {
+      const progress = (now - jumpStartedAt) / 590;
+      if (progress >= 1) {
+        jumpStartedAt = 0;
+        paintJump(0);
+      } else paintJump(Math.sin(progress * Math.PI) * 48);
+    }
+    if (spawnDelay > 0) {
+      spawnDelay -= delta;
+      if (spawnDelay <= 0) {
+        obstacleType = obstaclesSpawned % 2 === 0 ? "spikes" : "wreck";
+        obstaclesSpawned += 1;
+        driveObstacle.dataset.type = obstacleType;
+        driveObstacle.hidden = false;
+        obstacleX = driveScene.clientWidth + 12;
+        driveObstacle.style.left = `${obstacleX}px`;
+      }
+    } else {
+      obstacleX -= gameSpeed * delta / 1000;
+      driveObstacle.style.left = `${obstacleX}px`;
+      const obstacleWidth = driveObstacle.getBoundingClientRect().width;
+      const carLeft = driveCar.offsetLeft;
+      const carRight = carLeft + driveCar.getBoundingClientRect().width;
+      const overlaps = obstacleX < carRight - 7 && obstacleX + obstacleWidth > carLeft + 7;
+      const jumpClearsHazard = jumpHeight >= (obstacleType === "wreck" ? 29 : 19);
+      if (overlaps && !jumpClearsHazard) {
+        lives = Math.max(0, lives - 1);
+        updateDriveLives();
+        driveCar.classList.remove("is-hit");
+        void driveCar.offsetWidth;
+        driveCar.classList.add("is-hit");
+        window.setTimeout(() => driveCar.classList.remove("is-hit"), 550);
+        driveObstacle.hidden = true;
+        spawnDelay = 850;
+        if (lives === 0) {
+          finishDrive();
+          return;
+        }
+      } else if (obstacleX + obstacleWidth < carLeft) {
+        score += 1;
+        gameSpeed = Math.min(245, 145 + score * 5);
+        driveScore.textContent = `Score ${score}`;
+        driveObstacle.hidden = true;
+        spawnDelay = Math.max(650, 1050 - score * 14) + Math.random() * 280;
+      }
+    }
+    gameFrame = requestAnimationFrame(driveTick);
+  };
+  const startDrive = () => {
+    if (!canPlayDrive()) return;
+    score = 0;
+    lives = 4;
+    obstaclesSpawned = 0;
+    gameSpeed = 145;
+    spawnDelay = 700;
+    obstacleX = driveScene.clientWidth + 12;
+    obstacleType = "spikes";
+    jumpStartedAt = 0;
+    paintJump(0);
+    driveObstacle.hidden = true;
+    driveCar.classList.remove("is-hit");
+    driveGameOver.hidden = true;
+    driveScene.classList.remove("is-game-over");
+    gameState = "running";
+    lastGameFrame = 0;
+    driveScene.classList.remove("is-paused");
+    driveScene.classList.add("is-running");
+    updateGameState();
+    gameFrame = requestAnimationFrame(driveTick);
+  };
+  function pauseDrive() {
+    if (gameState !== "running") return;
+    gameState = "paused";
+    pausedAt = performance.now();
+    stopDriveAnimation();
+    driveScene.classList.add("is-paused");
+    updateGameState();
+  }
+  const resumeDrive = () => {
+    if (gameState !== "paused" || !canPlayDrive()) return;
+    if (jumpStartedAt) jumpStartedAt += performance.now() - pausedAt;
+    gameState = "running";
+    lastGameFrame = 0;
+    driveScene.classList.remove("is-paused");
+    driveScene.classList.add("is-running");
+    updateGameState();
+    gameFrame = requestAnimationFrame(driveTick);
+  };
   const updateGameState = () => {
     const backFacing = isBackFacing();
     const canPlay = isLocked && backFacing;
+    if ((!backFacing || !isLocked) && gameState === "running") pauseDrive();
     plaqueGameFace.inert = !backFacing;
     plaqueGameFace.setAttribute("aria-hidden", String(!backFacing));
-    gameTarget.disabled = !canPlay;
-    gameScore.textContent = `${sparksCaught} / 5`;
-    const [x, y] = targetPositions[targetPosition];
-    gameTarget.style.setProperty("--target-x", `${x}%`);
-    gameTarget.style.setProperty("--target-y", `${y}%`);
-    if (sparksCaught >= 5) gameMessage.textContent = "All 5 sparks caught! Tap S to play again.";
-    else if (isLocked && !backFacing) gameMessage.textContent = "Unlock the plaque to turn to the S side.";
-    else if (!backFacing) gameMessage.textContent = "Turn to the S side to play.";
-    else if (!isLocked) gameMessage.textContent = "Lock the plaque to start the mini game.";
-    else gameMessage.textContent = `Tap S to catch the sparks · ${sparksCaught} of 5`;
+    driveStart.disabled = !canPlay || gameState === "running" || gameState === "paused" || gameState === "over";
+    drivePause.disabled = !canPlay || (gameState !== "running" && gameState !== "paused");
+    drivePause.textContent = gameState === "paused" ? "▶" : "⏸";
+    drivePause.setAttribute("aria-label", gameState === "paused" ? "Resume game" : "Pause game");
+    drivePause.title = gameState === "paused" ? "Resume" : "Pause";
+    driveReplay.disabled = !canPlay || gameState === "ready";
+    driveJump.disabled = !canPlay || gameState !== "running";
+    driveWorldSelect.disabled = !canPlay || gameState === "running";
+    driveScene.dataset.world = driveWorldSelect.value;
+    driveGameOver.hidden = gameState !== "over";
+    driveGameOver.setAttribute("aria-hidden", String(gameState !== "over"));
+    driveScene.classList.toggle("is-game-over", gameState === "over");
+    updateCarChoice();
+    updateDriveLives();
+    driveScore.textContent = `Score ${score}`;
+    if (gameState === "running") setDriveMessage("Jump over spikes and wrecks. Space / ↑ or tap Jump.");
+    else if (gameState === "paused") setDriveMessage("Paused. Press ▶ to resume, or ↻ to replay.");
+    else if (gameState === "over") setDriveMessage(`GAME OVER · Score ${score}. Press ↻ to replay.`);
+    else if (!backFacing) setDriveMessage("Turn the plaque around to open Mini Drive.");
+    else if (!isLocked) setDriveMessage("Lock the plaque to choose a car and play.");
+    else setDriveMessage("Choose a car, press Start, then jump over the hazards.");
   };
   objectLock.addEventListener("click", () => {
+    if (isLocked && gameState === "running") pauseDrive();
     isLocked = !isLocked;
     objectLock.setAttribute("aria-pressed", String(isLocked));
     objectLock.setAttribute("aria-label", isLocked ? "Unlock plaque movement" : "Lock plaque movement");
@@ -771,19 +936,36 @@
     }
     updateGameState();
   });
-  gameTarget.addEventListener("pointerdown", (event) => event.stopPropagation());
-  gameTarget.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (!isLocked || !isBackFacing()) return;
-    if (sparksCaught >= 5) {
-      sparksCaught = 0;
-      targetPosition = 0;
-    } else {
-      sparksCaught += 1;
-      targetPosition = (targetPosition + 1) % targetPositions.length;
-    }
-    updateGameState();
+  driveStart.addEventListener("click", startDrive);
+  drivePause.addEventListener("click", () => {
+    if (gameState === "paused") resumeDrive();
+    else pauseDrive();
   });
+  driveReplay.addEventListener("click", startDrive);
+  driveJump.addEventListener("click", jumpDriveCar);
+  const selectCar = (direction) => {
+    if (!canPlayDrive() || gameState === "running") return;
+    selectedCar = (selectedCar + direction + cars.length) % cars.length;
+    updateCarChoice();
+  };
+  driveCarPrevious.addEventListener("click", () => selectCar(-1));
+  driveCarNext.addEventListener("click", () => selectCar(1));
+  driveWorldSelect.addEventListener("change", () => {
+    if (gameState === "running") return;
+    driveScene.dataset.world = driveWorldSelect.value;
+  });
+  plaqueGame.querySelectorAll("button").forEach((button) => {
+    button.addEventListener("pointerdown", (event) => event.stopPropagation());
+    button.addEventListener("click", (event) => event.stopPropagation());
+  });
+  driveScene.addEventListener("keydown", (event) => {
+    if (gameState !== "running" || !canPlayDrive()) return;
+    if (event.code === "Space" || event.key === "ArrowUp") {
+      event.preventDefault();
+      jumpDriveCar();
+    }
+  });
+  plaqueGame.addEventListener("contextmenu", (event) => event.preventDefault());
   const paintRotation = () => {
     signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
     signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
@@ -798,7 +980,7 @@
     });
   };
   signatureObject.addEventListener("pointerdown", (event) => {
-    if (isLocked || event.button !== 0 || pointerId !== null) return;
+    if (isLocked || event.target.closest(".drive-game button, .drive-world-picker") || event.button !== 0 || pointerId !== null) return;
     pointerId = event.pointerId;
     lastX = event.clientX;
     lastY = event.clientY;
@@ -831,14 +1013,22 @@
   signatureObject.addEventListener("pointerup", finishPointer);
   signatureObject.addEventListener("pointercancel", finishPointer);
   signatureObject.addEventListener("lostpointercapture", finishPointer);
-  signatureObject.addEventListener("click", () => {
+  signatureObject.addEventListener("click", (event) => {
+    if (event.target.closest(".drive-game button, .drive-world-picker")) return;
     if (isLocked) return;
     if (suppressClick) { suppressClick = false; clearTimeout(suppressTimer); return; }
     rotateY += 180;
     paintRotation();
   });
   signatureObject.addEventListener("keydown", (event) => {
-    if (event.target !== signatureObject || isLocked) return;
+    if (event.target !== signatureObject) return;
+    if (isLocked) {
+      if (isBackFacing() && gameState === "running" && (event.code === "Space" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        jumpDriveCar();
+      }
+      return;
+    }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       rotateY += 180;
