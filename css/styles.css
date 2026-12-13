@@ -109,13 +109,20 @@ html.has-js body:not(.is-ready) .site-content { visibility: hidden; opacity: 0; 
 body.is-ready .site-content { visibility: visible; opacity: 1; transition: opacity .34s ease .02s; }
 body.is-ready .page-loader { pointer-events: none; animation: loader-away .28s ease forwards; }
 .loader-stage { position: relative; display: grid; width: min(24rem, 84vw); aspect-ratio: 2.55; place-items: center; overflow: hidden; border-block: 1px solid rgb(var(--gold-rgb) / .25); }
+.loader-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.loader-particle { position: absolute; top: var(--particle-y); display: block; width: 3px; height: 3px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 8px 2px rgb(var(--gold-rgb) / .45); opacity: 0; will-change: left, right, opacity, transform; }
+.loader-particle--left { left: -2%; animation: particle-from-left .86s cubic-bezier(.18, .68, .3, 1) var(--particle-delay) both; }
+.loader-particle--right { right: -2%; animation: particle-from-right .86s cubic-bezier(.18, .68, .3, 1) var(--particle-delay) both; }
 .loader-mark { position: absolute; inset: 50% auto auto 0; width: 2px; height: 55%; transform: translateY(-50%); background: var(--gold); box-shadow: 0 0 12px var(--gold); animation: mark-cross .74s cubic-bezier(.65, 0, .35, 1) forwards; }
-.loader-signature { width: 74%; height: auto; clip-path: inset(0 100% 0 0); filter: drop-shadow(0 0 12px rgb(var(--gold-rgb) / .28)); animation: signature-write .72s cubic-bezier(.65, 0, .35, 1) forwards; }
-.loader-label { color: var(--muted); font-size: .82rem; letter-spacing: .04em; }
+.loader-signature { position: relative; z-index: 1; width: 74%; height: auto; clip-path: inset(0 100% 0 0); filter: drop-shadow(0 0 12px rgb(var(--gold-rgb) / .28)); animation: signature-write .78s cubic-bezier(.65, 0, .35, 1) forwards; }
+.loader-label { color: var(--muted); font: 700 .88rem/1.2 var(--heading); letter-spacing: .06em; opacity: 0; animation: loader-label-in .36s ease .42s forwards; }
 .loader-rail { display: block; width: min(10rem, 40vw); height: 2px; overflow: hidden; background: var(--line); }
 .loader-rail > span { display: block; width: 38%; height: 100%; background: var(--gold); animation: rail-run .72s ease-in-out infinite; }
 @keyframes signature-write { to { clip-path: inset(0 0 0 0); } }
 @keyframes mark-cross { to { left: 100%; opacity: 0; } }
+@keyframes particle-from-left { 0% { left: -2%; opacity: 0; transform: scale(.55); } 18% { opacity: .9; } 82% { opacity: .82; } 100% { left: 48%; opacity: 0; transform: scale(1.15); } }
+@keyframes particle-from-right { 0% { right: -2%; opacity: 0; transform: scale(.55); } 18% { opacity: .9; } 82% { opacity: .82; } 100% { right: 48%; opacity: 0; transform: scale(1.15); } }
+@keyframes loader-label-in { to { opacity: 1; } }
 @keyframes rail-run { to { transform: translateX(270%); } }
 @keyframes loader-away { to { opacity: 0; visibility: hidden; } }
 
@@ -249,6 +256,7 @@ h1 span { color: var(--gold); }
 .drive-home span { font-size: .8rem; }
 .drive-jump { display: inline-flex; min-width: 52px; min-height: 30px; align-items: center; justify-content: center; gap: .22rem; padding: .2rem .48rem; border: 1px solid var(--gold-line); border-radius: 8px; background: var(--gold-wash); color: var(--gold-light); font: 800 .61rem var(--heading); cursor: pointer; touch-action: manipulation; }
 .drive-jump span { font-size: .82rem; }
+@media (pointer: coarse) { .drive-jump { min-width: 64px; min-height: 42px; padding-inline: .62rem; } }
 @keyframes drive-road { to { background-position-x: -27px; } }
 @keyframes drive-hit { 50% { opacity: .2; } }
 @keyframes drive-world-fade { from { opacity: .24; filter: brightness(1.35); } to { opacity: 1; filter: brightness(1); } }
@@ -508,7 +516,7 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .loader-signature { clip-path: none; }
-  .loader-mark, .loader-rail { display: none; }
+  .loader-mark, .loader-particles, .loader-rail { display: none; }
   .ambient::before, .hero-art::before { animation: none; }
   .wallpaper-card { transform: none; }
 }

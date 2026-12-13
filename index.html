@@ -34,8 +34,25 @@
 </head>
 <body>
 <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-atomic="true">
-  <div class="loader-stage" aria-hidden="true"><span class="loader-mark"></span><img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="" loading="lazy" fetchpriority="low" decoding="async"></div>
-  <p class="loader-label">The signature comes first</p>
+  <div class="loader-stage" aria-hidden="true">
+    <span class="loader-particles">
+      <i class="loader-particle loader-particle--left" style="--particle-y:22%;--particle-delay:0ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:30%;--particle-delay:90ms"></i>
+      <i class="loader-particle loader-particle--left" style="--particle-y:38%;--particle-delay:150ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:43%;--particle-delay:40ms"></i>
+      <i class="loader-particle loader-particle--left" style="--particle-y:49%;--particle-delay:220ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:55%;--particle-delay:130ms"></i>
+      <i class="loader-particle loader-particle--left" style="--particle-y:62%;--particle-delay:70ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:68%;--particle-delay:250ms"></i>
+      <i class="loader-particle loader-particle--left" style="--particle-y:76%;--particle-delay:190ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:82%;--particle-delay:20ms"></i>
+      <i class="loader-particle loader-particle--left" style="--particle-y:34%;--particle-delay:310ms"></i>
+      <i class="loader-particle loader-particle--right" style="--particle-y:72%;--particle-delay:340ms"></i>
+    </span>
+    <span class="loader-mark"></span>
+    <img class="loader-signature" id="loaderSignature" src="assets/signature-gold.png" alt="" loading="eager" fetchpriority="high" decoding="async">
+  </div>
+  <p class="loader-label">Signature of Shahul</p>
   <span class="loader-rail" aria-hidden="true"><span></span></span>
 </div>
 
@@ -180,7 +197,7 @@
                     </div>
                   </div>
                   <div class="drive-controls">
-                    <p class="drive-message" id="driveMessage" aria-live="polite">Choose a car, lock the plaque, then Start. Space or ↑ to jump.</p>
+                    <p class="drive-message" id="driveMessage" aria-live="polite">Choose a car, lock the plaque, then Start. Desktop: Space / ↑ · Mobile: tap Jump.</p>
                     <button class="drive-home" id="driveHome" type="button" aria-label="Home: return to car selection" title="Home" disabled><span aria-hidden="true">⌂</span> Home</button>
                     <button class="drive-jump" id="driveJump" type="button" aria-label="Jump" disabled><span aria-hidden="true">↑</span> Jump</button>
                   </div>

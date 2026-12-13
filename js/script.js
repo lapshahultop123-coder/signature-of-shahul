@@ -862,11 +862,16 @@
     const delta = Math.min(40, lastGameFrame ? now - lastGameFrame : 16);
     lastGameFrame = now;
     if (jumpStartedAt) {
-      const progress = (now - jumpStartedAt) / 590;
+      const progress = (now - jumpStartedAt) / 640;
       if (progress >= 1) {
         jumpStartedAt = 0;
         paintJump(0);
-      } else paintJump(Math.sin(progress * Math.PI) * 48);
+      } else {
+        const arc = progress < .38
+          ? Math.pow(progress / .38, .72)
+          : Math.pow(Math.max(0, 1 - (progress - .38) / .62), .72);
+        paintJump(arc * 56);
+      }
     }
     if (spawnDelay > 0) {
       spawnDelay -= delta;
@@ -930,6 +935,7 @@
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
     updateGameState();
+    driveScene.focus({ preventScroll: true });
     gameFrame = requestAnimationFrame(driveTick);
   };
   function pauseDrive() {
@@ -970,7 +976,7 @@
     updateCarChoice();
     updateDriveLives();
     driveScore.textContent = `Score ${score}`;
-    if (gameState === "running") setDriveMessage("Jump over spikes and wrecks. Space / ↑ or tap Jump.");
+    if (gameState === "running") setDriveMessage("Jump over spikes and wrecks. Desktop: Space / ↑ · Mobile: tap Jump.");
     else if (gameState === "paused") setDriveMessage("Paused. ▶ resumes · ↻ restarts · Home selects car.");
     else if (gameState === "over") setDriveMessage(`GAME OVER · Score ${score}. ↻ restarts · Home selects car.`);
     else if (!backFacing) setDriveMessage("Turn the plaque around to open Mini Drive.");
@@ -1013,6 +1019,7 @@
     driveScene.classList.remove("is-paused", "is-game-over");
     updateGameState();
   });
+  driveJump.addEventListener("pointerdown", jumpDriveCar);
   driveJump.addEventListener("click", jumpDriveCar);
   const selectCar = (direction) => {
     if (!canPlayDrive() || gameState === "running") return;
@@ -1025,9 +1032,10 @@
     button.addEventListener("pointerdown", (event) => event.stopPropagation());
     button.addEventListener("click", (event) => event.stopPropagation());
   });
-  driveScene.addEventListener("keydown", (event) => {
+  document.addEventListener("keydown", (event) => {
     if (gameState !== "running" || !canPlayDrive()) return;
     if (event.code === "Space" || event.key === "ArrowUp") {
+      if (event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, a, [contenteditable='true']")) return;
       event.preventDefault();
       jumpDriveCar();
     }
