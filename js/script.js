@@ -1154,8 +1154,10 @@
     let frame = 0;
     let pointerX = -1000;
     let pointerY = -1000;
+    let scrollPhase = 0;
+    let scrollFrame = 0;
     let gold = [212, 175, 55];
-    const rows = 9;
+    const rows = 12;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const readGold = () => {
       const values = getComputedStyle(panel).getPropertyValue("--gold-rgb").trim().split(/\s+/).map(Number);
@@ -1171,16 +1173,17 @@
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       readGold();
+      updateScrollPhase();
       if (motion.matches) draw(0);
     };
     const draw = (time) => {
       if (!width || !height) return;
       context.clearRect(0, 0, width, height);
-      const columns = Math.min(48, Math.max(18, Math.round(width / 24)));
+      const columns = Math.min(56, Math.max(20, Math.round(width / 21)));
       const stepX = width / columns;
       const stepY = Math.min(16, height / (rows + 2));
-      const phase = motion.matches ? 0 : time * .00046;
-      const pointerRadius = Math.min(145, width * .23);
+      const phase = motion.matches ? 0 : time * .0004 + scrollPhase * 3.1;
+      const pointerRadius = Math.min(165, width * .24);
 
       for (let row = 0; row < rows; row += 1) {
         for (let column = 0; column <= columns; column += 1) {
@@ -1189,21 +1192,22 @@
           const seed = column * 13.17 + row * 27.41;
           const wave = Math.sin(progress * 9.5 + phase * 2.1 + row * .32 + Math.sin(phase + row) * .28);
           let x = column * stepX + Math.sin(phase * .8 + row * .54 + column * .17) * 1.7;
-          let y = height * .98 - row * stepY - edge * height * .39 + wave * (5 + edge * 8);
+          let y = height * .99 - row * stepY - edge * height * .46 + wave * (7 + edge * 12);
           const dx = x - pointerX;
           const dy = y - pointerY;
           const distance = Math.hypot(dx, dy);
           let pointerLift = 0;
           if (distance < pointerRadius) {
             const influence = 1 - distance / pointerRadius;
-            pointerLift = influence * influence * 13;
+            pointerLift = influence * influence * 16;
             y -= pointerLift;
-            x += dx / (distance || 1) * influence * 5;
+            x += dx / (distance || 1) * influence * 7;
           }
 
-          const pulse = .24 + ((Math.sin(phase * 2.6 + seed) + 1) * .19);
-          const alpha = Math.min(.78, pulse + pointerLift * .018);
-          const size = 1.05 + ((Math.sin(seed) + 1) * .72);
+          y = Math.max(height * .045, y);
+          const pulse = .27 + ((Math.sin(phase * 2.6 + seed) + 1) * .22);
+          const alpha = Math.min(.84, pulse + pointerLift * .015);
+          const size = 1.2 + ((Math.sin(seed) + 1) * .95);
           context.fillStyle = `rgba(${gold[0]}, ${gold[1]}, ${gold[2]}, ${alpha})`;
           context.strokeStyle = context.fillStyle;
           const shape = (column + row * 3) % 11;
@@ -1252,13 +1256,26 @@
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
     };
+    const updateScrollPhase = () => {
+      if (motion.matches || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const rect = panel.getBoundingClientRect();
+        scrollPhase = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
+      });
+    };
 
     resize();
     if ("ResizeObserver" in window) new ResizeObserver(resize).observe(panel);
     else window.addEventListener("resize", resize, { passive: true });
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => entry.isIntersecting ? start() : stop(), { rootMargin: "80px 0px" }).observe(panel);
+      new IntersectionObserver(([entry]) => {
+        updateScrollPhase();
+        if (entry.isIntersecting) start();
+        else stop();
+      }, { rootMargin: "120px 0px" }).observe(panel);
     } else start();
+    window.addEventListener("scroll", updateScrollPhase, { passive: true });
     panel.addEventListener("pointermove", (event) => {
       const rect = panel.getBoundingClientRect();
       pointerX = event.clientX - rect.left;
