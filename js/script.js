@@ -951,9 +951,7 @@
       const carLeft = driveCar.offsetLeft;
       const carRight = carLeft + driveCar.getBoundingClientRect().width;
       const overlaps = obstacleX < carRight - 7 && obstacleX + obstacleWidth > carLeft + 7;
-      const jumpClearsHazard = jumpHeight >= 6
-        || (jumpStartedAt > 0 && now - jumpStartedAt <= 140)
-        || now <= jumpLandingGraceUntil;
+      const jumpClearsHazard = jumpStartedAt > 0 || now <= jumpLandingGraceUntil;
       if (overlaps && !jumpClearsHazard) {
         lives = Math.max(0, lives - 1);
         updateDriveLives();
