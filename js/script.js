@@ -802,8 +802,11 @@
   let obstacleX = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
-  let gameSpeed = 145;
+  let gameSpeed = 120;
   let jumpStartedAt = 0;
+  let jumpQueued = false;
+  let jumpLandingGraceUntil = 0;
+  let lastJumpInputAt = 0;
   let jumpHeight = 0;
   let pointerId = null;
   let lastX = 0;
@@ -882,8 +885,16 @@
     driveCar.style.transform = `translateY(${-Math.round(height)}px)`;
   };
   const jumpDriveCar = () => {
-    if (gameState !== "running" || !canPlayDrive() || jumpStartedAt) return;
-    jumpStartedAt = performance.now();
+    if (gameState !== "running" || !canPlayDrive()) return;
+    const now = performance.now();
+    if (now - lastJumpInputAt < 90) return;
+    lastJumpInputAt = now;
+    if (jumpStartedAt) {
+      jumpQueued = true;
+      return;
+    }
+    jumpStartedAt = now;
+    jumpLandingGraceUntil = 0;
   };
   const stopDriveAnimation = () => {
     if (gameFrame) cancelAnimationFrame(gameFrame);
@@ -903,14 +914,22 @@
     const delta = Math.min(40, lastGameFrame ? now - lastGameFrame : 16);
     lastGameFrame = now;
     if (jumpStartedAt) {
-      const progress = (now - jumpStartedAt) / 640;
+      const progress = (now - jumpStartedAt) / 560;
       if (progress >= 1) {
-        jumpStartedAt = 0;
-        paintJump(0);
+        if (jumpQueued) {
+          jumpStartedAt = now;
+          jumpQueued = false;
+          jumpLandingGraceUntil = 0;
+          paintJump(0);
+        } else {
+          jumpStartedAt = 0;
+          jumpLandingGraceUntil = now + 140;
+          paintJump(0);
+        }
       } else {
-        const arc = progress < .38
-          ? Math.pow(progress / .38, .72)
-          : Math.pow(Math.max(0, 1 - (progress - .38) / .62), .72);
+        const arc = progress < .32
+          ? Math.pow(progress / .32, .58)
+          : Math.pow(Math.max(0, 1 - (progress - .32) / .68), .72);
         paintJump(arc * 56);
       }
     }
@@ -932,7 +951,9 @@
       const carLeft = driveCar.offsetLeft;
       const carRight = carLeft + driveCar.getBoundingClientRect().width;
       const overlaps = obstacleX < carRight - 7 && obstacleX + obstacleWidth > carLeft + 7;
-      const jumpClearsHazard = jumpHeight >= (obstacleType === "wreck" ? 29 : 19);
+      const jumpClearsHazard = jumpHeight >= (obstacleType === "wreck" ? 23 : 14)
+        || (jumpStartedAt > 0 && now - jumpStartedAt <= 140)
+        || now <= jumpLandingGraceUntil;
       if (overlaps && !jumpClearsHazard) {
         lives = Math.max(0, lives - 1);
         updateDriveLives();
@@ -941,31 +962,35 @@
         driveCar.classList.add("is-hit");
         window.setTimeout(() => driveCar.classList.remove("is-hit"), 550);
         driveObstacle.hidden = true;
-        spawnDelay = 850;
+        spawnDelay = 1100;
         if (lives === 0) {
           finishDrive();
           return;
         }
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
-        gameSpeed = Math.min(245, 145 + score * 5);
+        gameSpeed = Math.min(210, 120 + score * 4);
         driveScore.textContent = `Score ${score}`;
         driveObstacle.hidden = true;
-        spawnDelay = Math.max(650, 1050 - score * 14) + Math.random() * 280;
+        spawnDelay = Math.max(900, 1350 - score * 10) + Math.random() * 250;
       }
     }
     gameFrame = requestAnimationFrame(driveTick);
   };
   const startDrive = () => {
     if (!canPlayDrive()) return;
+    stopDriveAnimation();
     score = 0;
     lives = 4;
     obstaclesSpawned = 0;
-    gameSpeed = 145;
-    spawnDelay = 700;
+    gameSpeed = 120;
+    spawnDelay = 1000;
     obstacleX = driveScene.clientWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
+    jumpQueued = false;
+    jumpLandingGraceUntil = 0;
+    lastJumpInputAt = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveCar.classList.remove("is-hit");
@@ -989,7 +1014,9 @@
   }
   const resumeDrive = () => {
     if (gameState !== "paused" || !canPlayDrive()) return;
-    if (jumpStartedAt) jumpStartedAt += performance.now() - pausedAt;
+    const pauseDuration = performance.now() - pausedAt;
+    if (jumpStartedAt) jumpStartedAt += pauseDuration;
+    if (jumpLandingGraceUntil > pausedAt) jumpLandingGraceUntil += pauseDuration;
     gameState = "running";
     lastGameFrame = 0;
     driveScene.classList.remove("is-paused");
@@ -1053,6 +1080,9 @@
     obstaclesSpawned = 0;
     spawnDelay = 0;
     jumpStartedAt = 0;
+    jumpQueued = false;
+    jumpLandingGraceUntil = 0;
+    lastJumpInputAt = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveGameOver.hidden = true;
@@ -1182,159 +1212,6 @@
     if (!remote) return;
     if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
     render(remote.social || SITE.social);
-  });
-
-  const initArtwork = (canvas, draw) => {
-    const panel = canvas?.parentElement;
-    const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
-    if (!canvas || !panel || !context) return;
-
-    let width = 0;
-    let height = 0;
-    let pixelRatio = 1;
-    let inView = false;
-    let frame = 0;
-    let pointerX = -1000;
-    let pointerY = -1000;
-    let scrollPhase = 0;
-    let scrollFrame = 0;
-    let gold = [212, 175, 55];
-    const readGold = () => {
-      const values = getComputedStyle(panel).getPropertyValue("--gold-rgb").trim().split(/\s+/).map(Number);
-      if (values.length === 3 && values.every(Number.isFinite)) gold = values;
-      if (motion.matches) paint(0);
-    };
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      width = rect.width;
-      height = rect.height;
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      readGold();
-      updateScrollPhase();
-    };
-    const paint = (time) => {
-      if (!width || !height) return;
-      context.clearRect(0, 0, width, height);
-      context.save();
-      draw({ context, width, height, gold, time, scrollPhase, pointerX, pointerY });
-      context.restore();
-    };
-    const tick = (time) => {
-      frame = 0;
-      if (!inView || document.hidden || motion.matches) return;
-      paint(time);
-      frame = requestAnimationFrame(tick);
-    };
-    const updateScrollPhase = () => {
-      if (!inView || motion.matches || scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        const rect = canvas.getBoundingClientRect();
-        scrollPhase = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
-      });
-    };
-    const resetPointer = () => {
-      pointerX = pointerY = -1000;
-    };
-    const syncPlayback = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      if (motion.matches) {
-        resetPointer();
-        scrollPhase = 0;
-        paint(0);
-      } else if (inView && !document.hidden) {
-        updateScrollPhase();
-        frame = requestAnimationFrame(tick);
-      }
-    };
-    resize();
-    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
-    else window.addEventListener("resize", resize, { passive: true });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        syncPlayback();
-      }).observe(canvas);
-    } else {
-      inView = true;
-      syncPlayback();
-    }
-    window.addEventListener("scroll", updateScrollPhase, { passive: true });
-    panel.addEventListener("pointermove", (event) => {
-      if (motion.matches) return;
-      const rect = canvas.getBoundingClientRect();
-      pointerX = event.clientX - rect.left;
-      pointerY = event.clientY - rect.top;
-    }, { passive: true });
-    panel.addEventListener("pointerleave", resetPointer);
-    document.addEventListener("visibilitychange", syncPlayback);
-    if ("MutationObserver" in window) {
-      new MutationObserver(readGold).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    }
-    motion.addEventListener?.("change", syncPlayback);
-  };
-
-  initArtwork($("particleWave"), ({ context, width, height, gold, time, scrollPhase, pointerX, pointerY }) => {
-      const rows = 12;
-      const columns = Math.min(56, Math.max(20, Math.round(width / 21)));
-      const stepX = width / columns;
-      const stepY = Math.min(16, height / (rows + 2));
-      const phase = motion.matches ? 0 : time * .0009 + scrollPhase * 3.1;
-      const pointerRadius = Math.min(165, width * .24);
-
-      for (let row = 0; row < rows; row += 1) {
-        for (let column = 0; column <= columns; column += 1) {
-          const progress = column / columns;
-          const edge = Math.pow(Math.abs(progress - .5) * 2, 1.65);
-          const seed = column * 13.17 + row * 27.41;
-          const wave = Math.sin(progress * 9.5 + phase * 2.1 + row * .32 + Math.sin(phase + row) * .28);
-          const secondaryWave = Math.sin(progress * 15 - phase * 1.45 + row * .57 + Math.sin(progress * 7 + phase) * .45);
-          const scatterX = Math.sin(seed * .173) * stepX * .18 + Math.cos(seed * .071) * stepX * .08;
-          const scatterY = Math.cos(seed * .119) * stepY * .24;
-          const current = Math.sin(phase * 1.2 + row * .42 + progress * 8) * 4.5;
-          let x = column * stepX + scatterX + Math.sin(phase * .8 + row * .54 + column * .17) * 2.4 + current;
-          let y = height * .99 - row * stepY - edge * height * .46 + wave * (10 + edge * 22) + secondaryWave * (4 + edge * 8) + scatterY;
-          const dx = x - pointerX;
-          const dy = y - pointerY;
-          const distance = Math.hypot(dx, dy);
-          let pointerLift = 0;
-          if (distance < pointerRadius) {
-            const influence = 1 - distance / pointerRadius;
-            pointerLift = influence * influence * 16;
-            y -= pointerLift;
-            x += dx / (distance || 1) * influence * 7;
-          }
-
-          y = Math.max(height * .045, y);
-          const shimmer = Math.max(0, Math.sin(phase * 2.6 + seed)) * .62;
-          const alpha = Math.min(.92, .2 + shimmer * .68 + pointerLift * .015);
-          const size = .8 + ((Math.sin(seed * 1.37) + 1) * .78);
-          const r = Math.round(gold[0] + (245 - gold[0]) * shimmer);
-          const g = Math.round(gold[1] + (230 - gold[1]) * shimmer);
-          const b = Math.round(gold[2] + (184 - gold[2]) * shimmer);
-          context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          context.strokeStyle = context.fillStyle;
-          const sparkle = Math.sin(seed * 1.79) > .965;
-          if (sparkle) {
-            context.lineWidth = .65;
-            context.beginPath();
-            context.moveTo(x - size * 1.2, y);
-            context.lineTo(x + size * 1.2, y);
-            context.moveTo(x, y - size * 1.2);
-            context.lineTo(x, y + size * 1.2);
-            context.stroke();
-          } else {
-            context.beginPath();
-            context.arc(x, y, size * .68, 0, Math.PI * 2);
-            context.fill();
-          }
-        }
-      }
   });
 
   const revealPage = async () => {
