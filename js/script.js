@@ -1141,6 +1141,147 @@
     render(remote.social || SITE.social);
   });
 
+  const initParticleWave = () => {
+    const canvas = $("particleWave");
+    const panel = canvas?.closest(".follow-panel");
+    const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
+    if (!canvas || !panel || !context) return;
+
+    let width = 0;
+    let height = 0;
+    let pixelRatio = 1;
+    let inView = false;
+    let frame = 0;
+    let pointerX = -1000;
+    let pointerY = -1000;
+    let gold = [212, 175, 55];
+    const rows = 9;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const readGold = () => {
+      const values = getComputedStyle(panel).getPropertyValue("--gold-rgb").trim().split(/\s+/).map(Number);
+      if (values.length === 3 && values.every(Number.isFinite)) gold = values;
+    };
+    const resize = () => {
+      const rect = panel.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      width = rect.width;
+      height = rect.height;
+      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      readGold();
+      if (motion.matches) draw(0);
+    };
+    const draw = (time) => {
+      if (!width || !height) return;
+      context.clearRect(0, 0, width, height);
+      const columns = Math.min(48, Math.max(18, Math.round(width / 24)));
+      const stepX = width / columns;
+      const stepY = Math.min(16, height / (rows + 2));
+      const phase = motion.matches ? 0 : time * .00046;
+      const pointerRadius = Math.min(145, width * .23);
+
+      for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column <= columns; column += 1) {
+          const progress = column / columns;
+          const edge = Math.pow(Math.abs(progress - .5) * 2, 1.65);
+          const seed = column * 13.17 + row * 27.41;
+          const wave = Math.sin(progress * 9.5 + phase * 2.1 + row * .32 + Math.sin(phase + row) * .28);
+          let x = column * stepX + Math.sin(phase * .8 + row * .54 + column * .17) * 1.7;
+          let y = height * .98 - row * stepY - edge * height * .39 + wave * (5 + edge * 8);
+          const dx = x - pointerX;
+          const dy = y - pointerY;
+          const distance = Math.hypot(dx, dy);
+          let pointerLift = 0;
+          if (distance < pointerRadius) {
+            const influence = 1 - distance / pointerRadius;
+            pointerLift = influence * influence * 13;
+            y -= pointerLift;
+            x += dx / (distance || 1) * influence * 5;
+          }
+
+          const pulse = .24 + ((Math.sin(phase * 2.6 + seed) + 1) * .19);
+          const alpha = Math.min(.78, pulse + pointerLift * .018);
+          const size = 1.05 + ((Math.sin(seed) + 1) * .72);
+          context.fillStyle = `rgba(${gold[0]}, ${gold[1]}, ${gold[2]}, ${alpha})`;
+          context.strokeStyle = context.fillStyle;
+          const shape = (column + row * 3) % 11;
+          if (shape === 0 || shape === 6) {
+            context.beginPath();
+            context.arc(x, y, size * .7, 0, Math.PI * 2);
+            context.fill();
+          } else if (shape === 2 || shape === 8) {
+            context.fillRect(x - size * .6, y - size * .6, size * 1.2, size * 1.2);
+          } else if (shape === 4) {
+            context.lineWidth = .8;
+            context.beginPath();
+            context.moveTo(x - size, y);
+            context.lineTo(x + size, y);
+            context.moveTo(x, y - size);
+            context.lineTo(x, y + size);
+            context.stroke();
+          } else {
+            context.beginPath();
+            context.moveTo(x, y - size);
+            context.lineTo(x + size, y);
+            context.lineTo(x, y + size);
+            context.lineTo(x - size, y);
+            context.closePath();
+            context.fill();
+          }
+        }
+      }
+    };
+    const tick = (time) => {
+      frame = 0;
+      if (!inView || document.hidden || motion.matches) return;
+      draw(time);
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => {
+      inView = true;
+      if (motion.matches) {
+        draw(0);
+        return;
+      }
+      if (!document.hidden && !frame) frame = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      inView = false;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    resize();
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(panel);
+    else window.addEventListener("resize", resize, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => entry.isIntersecting ? start() : stop(), { rootMargin: "80px 0px" }).observe(panel);
+    } else start();
+    panel.addEventListener("pointermove", (event) => {
+      const rect = panel.getBoundingClientRect();
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
+    }, { passive: true });
+    panel.addEventListener("pointerleave", () => {
+      pointerX = -1000;
+      pointerY = -1000;
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      else if (inView) start();
+    });
+    if ("MutationObserver" in window) {
+      new MutationObserver(readGold).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    if (motion.addEventListener) motion.addEventListener("change", () => motion.matches ? (stop(), draw(0)) : start());
+  };
+  initParticleWave();
+
   const revealPage = async () => {
     if (siteContent) {
       siteContent.inert = true;
