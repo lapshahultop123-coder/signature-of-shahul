@@ -806,7 +806,6 @@
   let jumpStartedAt = 0;
   let jumpQueued = false;
   let jumpLandingGraceUntil = 0;
-  let lastJumpInputAt = 0;
   let jumpHeight = 0;
   let pointerId = null;
   let lastX = 0;
@@ -887,8 +886,6 @@
   const jumpDriveCar = () => {
     if (gameState !== "running" || !canPlayDrive()) return;
     const now = performance.now();
-    if (now - lastJumpInputAt < 90) return;
-    lastJumpInputAt = now;
     if (jumpStartedAt) {
       jumpQueued = true;
       return;
@@ -988,7 +985,6 @@
     jumpStartedAt = 0;
     jumpQueued = false;
     jumpLandingGraceUntil = 0;
-    lastJumpInputAt = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveCar.classList.remove("is-hit");
@@ -1080,7 +1076,6 @@
     jumpStartedAt = 0;
     jumpQueued = false;
     jumpLandingGraceUntil = 0;
-    lastJumpInputAt = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveGameOver.hidden = true;
@@ -1089,7 +1084,9 @@
     updateGameState();
   });
   driveJump.addEventListener("pointerdown", jumpDriveCar);
-  driveJump.addEventListener("click", jumpDriveCar);
+  driveJump.addEventListener("click", (event) => {
+    if (event.detail === 0) jumpDriveCar();
+  });
   const selectCar = (direction) => {
     if (!canPlayDrive() || gameState === "running") return;
     selectedCar = (selectedCar + direction + cars.length) % cars.length;
