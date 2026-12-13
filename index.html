@@ -285,6 +285,19 @@
   <script src="js/supabase-config.js"></script>
   <script src="projects.js"></script>
   <script src="js/script.js"></script>
+  <script>
+    // Keep the site visible if the main script or its loader animation stalls.
+    window.setTimeout(() => {
+      if (document.body.classList.contains("is-ready")) return;
+      const content = document.getElementById("siteContent");
+      if (content) {
+        content.inert = false;
+        content.removeAttribute("aria-hidden");
+      }
+      document.body.classList.add("is-ready");
+      document.getElementById("pageLoader")?.remove();
+    }, 2200);
+  </script>
 </div>
 </body>
 </html>

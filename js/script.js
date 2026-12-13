@@ -1140,24 +1140,27 @@
     }
     const signature = $("loaderSignature");
     const firstPaint = new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    if (!reduceMotion) {
-      const signatureReady = signature?.decode
-        ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
-        : Promise.resolve();
-      const introAnimation = signature?.getAnimations?.().find((animation) => animation.animationName === "signature-write");
-      const introReady = introAnimation
-        ? introAnimation.finished.catch(() => {})
-        : new Promise((resolve) => window.setTimeout(resolve, 300));
-      await Promise.all([firstPaint, signatureReady, introReady]);
-    } else {
-      await firstPaint;
+    try {
+      if (!reduceMotion) {
+        const signatureReady = signature?.decode
+          ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
+          : Promise.resolve();
+        const introAnimation = signature?.getAnimations?.().find((animation) => animation.animationName === "signature-write");
+        const introReady = introAnimation
+          ? Promise.race([introAnimation.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 900))])
+          : Promise.resolve();
+        await Promise.all([firstPaint, signatureReady, introReady]);
+      } else {
+        await firstPaint;
+      }
+    } finally {
+      if (siteContent) {
+        siteContent.inert = false;
+        siteContent.removeAttribute("aria-hidden");
+      }
+      document.body.classList.add("is-ready");
+      if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 320);
     }
-    if (siteContent) {
-      siteContent.inert = false;
-      siteContent.removeAttribute("aria-hidden");
-    }
-    document.body.classList.add("is-ready");
-    if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 320);
   };
   void revealPage();
 
