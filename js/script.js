@@ -1279,56 +1279,12 @@
     motion.addEventListener?.("change", syncPlayback);
   };
 
-  initArtwork($("signatureOrbits"), ({ context, width, height, gold, time, scrollPhase, pointerX, pointerY }) => {
-    const phase = time * .00032 + scrollPhase * 4;
-    const tilt = pointerX < 0 ? 0 : (pointerX / width - .5) * .42;
-    const lift = pointerY < 0 ? 0 : (pointerY / height - .5) * .1;
-    context.translate(width / 2, height / 2);
-    context.scale(width / 600, height / 400);
-    const metal = context.createLinearGradient(-280, 0, 280, 0);
-    metal.addColorStop(0, "#91601e");
-    metal.addColorStop(.12, "#fff1ad");
-    metal.addColorStop(.36, `rgba(${gold.join(",")}, .4)`);
-    metal.addColorStop(.65, "#a46817");
-    metal.addColorStop(.88, "#ffe6a1");
-    metal.addColorStop(1, "#ab771c");
-    for (let i = 0; i < 3; i++) {
-      context.save();
-      context.rotate((i - 1) * .32 + Math.sin(phase + i) * .1 + tilt);
-      const radius = 278 - i * 9;
-      const depth = 136 + 22 * Math.sin(phase * 1.4 + i * 2) + lift * 200;
-      context.strokeStyle = metal;
-      context.lineWidth = i === 1 ? 3 : 1.4;
-      context.beginPath();
-      context.ellipse(0, 0, radius, depth, 0, 0, Math.PI * 2);
-      context.stroke();
-      for (let j = 0; j < 50; j++) {
-        const angle = phase * (i === 1 ? -.8 : 1.2) + j * Math.PI / 25 + i;
-        const x = Math.cos(angle) * (radius + 7);
-        const y = Math.sin(angle) * (depth + 7);
-        const size = j % 10 === 0 ? 6 + 3 * Math.cos(angle + phase) : 1.35;
-        if (size > 2) {
-          const shine = context.createRadialGradient(x - size * .3, y - size * .4, 0, x, y, size);
-          shine.addColorStop(0, "#fffbe7");
-          shine.addColorStop(.45, "#f8cc62");
-          shine.addColorStop(.85, "#7e4a0c");
-          shine.addColorStop(1, "#e8b140");
-          context.fillStyle = shine;
-        } else context.fillStyle = `rgba(${gold.join(",")}, .72)`;
-        context.beginPath();
-        context.arc(x, y, size, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.restore();
-    }
-  });
-
   initArtwork($("particleWave"), ({ context, width, height, gold, time, scrollPhase, pointerX, pointerY }) => {
       const rows = 12;
       const columns = Math.min(56, Math.max(20, Math.round(width / 21)));
       const stepX = width / columns;
       const stepY = Math.min(16, height / (rows + 2));
-      const phase = motion.matches ? 0 : time * .0004 + scrollPhase * 3.1;
+      const phase = motion.matches ? 0 : time * .0009 + scrollPhase * 3.1;
       const pointerRadius = Math.min(165, width * .24);
 
       for (let row = 0; row < rows; row += 1) {
@@ -1340,8 +1296,9 @@
           const secondaryWave = Math.sin(progress * 15 - phase * 1.45 + row * .57 + Math.sin(progress * 7 + phase) * .45);
           const scatterX = Math.sin(seed * .173) * stepX * .18 + Math.cos(seed * .071) * stepX * .08;
           const scatterY = Math.cos(seed * .119) * stepY * .24;
-          let x = column * stepX + scatterX + Math.sin(phase * .8 + row * .54 + column * .17) * 2.4;
-          let y = height * .99 - row * stepY - edge * height * .46 + wave * (6 + edge * 13) + secondaryWave * (2 + edge * 4) + scatterY;
+          const current = Math.sin(phase * 1.2 + row * .42 + progress * 8) * 4.5;
+          let x = column * stepX + scatterX + Math.sin(phase * .8 + row * .54 + column * .17) * 2.4 + current;
+          let y = height * .99 - row * stepY - edge * height * .46 + wave * (10 + edge * 22) + secondaryWave * (4 + edge * 8) + scatterY;
           const dx = x - pointerX;
           const dy = y - pointerY;
           const distance = Math.hypot(dx, dy);

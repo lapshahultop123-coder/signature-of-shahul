@@ -184,7 +184,6 @@ h1 span { color: var(--gold); }
 .hero-art { position: relative; display: grid; width: 100%; min-width: 0; min-height: 390px; place-items: center; gap: 1.1rem; perspective: 1100px; isolation: isolate; }
 .hero-art::before { position: absolute; z-index: -1; width: min(86%, 32rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(var(--gold-rgb) / .11), rgb(var(--gold-rgb) / .035) 37%, transparent 68%); filter: blur(20px); content: ""; }
 .signature-object { position: relative; z-index: 1; display: block; width: min(75%, 410px); min-height: 232px; aspect-ratio: 1.55; border: 0; border-radius: 30px; background: transparent; color: var(--text); cursor: grab; perspective: 1000px; touch-action: pan-y pinch-zoom; user-select: none; -webkit-tap-highlight-color: transparent; }
-#signatureOrbits { position: absolute; width: 136%; height: 142%; top: -21%; left: -18%; pointer-events: none; }
 .turn-touch { display: none; }
 @media (pointer: coarse), (max-width: 680px) {
   .turn-desktop { display: none; }
