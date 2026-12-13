@@ -1,5 +1,5 @@
 (() => {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const themeToggle = $("themeToggle");
@@ -245,10 +245,53 @@
     return counts;
   }, {});
 
+  const collectionCovers = {
+    Cars: "cars/car-06",
+    Desktop: "desktop/desktop-47",
+    iOS: "ios/ios-04",
+    Patterns: "patterns/pattern-09"
+  };
+  const renderCollections = () => {
+    const counts = categoryCounts();
+    const grid = $("collectionGrid");
+    grid.replaceChildren();
+    Object.entries(collectionCovers).forEach(([name, cover]) => {
+      if (!counts[name]) return;
+      const button = el("button", "collection-cover");
+      button.type = "button";
+      button.dataset.collection = name;
+      const image = el("img");
+      image.alt = "";
+      image.src = `downloads/wallpapers/previews/${cover}.webp`;
+      const arrow = el("span", "collection-arrow", "↗");
+      arrow.setAttribute("aria-hidden", "true");
+      button.append(image, arrow, el("strong", "", name), el("span", "", `${counts[name]} wallpapers`));
+      grid.append(button);
+    });
+  };
+  document.querySelector(".collections").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-collection]");
+    if (!button) return;
+    search.value = searchQuery = "";
+    selectCategory(button.dataset.collection);
+    document.querySelector(".library-toolbar").scrollIntoView({ block: "start" });
+  });
+
+  const selectCategory = (category) => {
+    activeCategory = category;
+    const chips = $("chips");
+    for (const button of chips.children) {
+      button.setAttribute("aria-pressed", String(button.dataset.category === category));
+    }
+    const selected = chips.querySelector('[aria-pressed="true"]');
+    selected.focus({ preventScroll: true });
+    chips.scrollLeft = selected.offsetLeft - (chips.clientWidth - selected.offsetWidth) / 2;
+    renderGallery(true);
+  };
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = ["Cars", "Desktop", "iOS", "Patterns", "Heroes", "Nature", "Travel", "Space", "Abstract", "Tech"]
+    const categories = [...Object.keys(collectionCovers), "Heroes", "Nature", "Travel", "Space", "Abstract", "Tech"]
       .filter((category) => counts[category]);
     categories.push("Apps", "Games", "More");
     chips.replaceChildren();
@@ -256,14 +299,11 @@
       const label = category === "More" ? "Content" : category;
       const button = el("button", "", label);
       button.type = "button";
+      button.dataset.category = category;
       button.setAttribute("aria-pressed", String(category === activeCategory));
       const count = el("span", "", String(category === "All" ? projects.length : counts[category] || 0));
       button.append(count);
-      button.addEventListener("click", () => {
-        activeCategory = category;
-        renderFilters();
-        renderGallery(true);
-      });
+      button.addEventListener("click", () => selectCategory(category));
       chips.append(button);
     });
   };
@@ -450,11 +490,12 @@
     body.append(actions);
     article.append(media, body);
 
-    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
       let tiltFrame = 0;
       let pointerX = 0;
       let pointerY = 0;
       article.addEventListener("pointermove", (event) => {
+        if (motion.matches) return;
         pointerX = event.clientX;
         pointerY = event.clientY;
         if (tiltFrame) return;
@@ -512,7 +553,7 @@
     }
     updateResults();
     grid.setAttribute("aria-busy", "false");
-    if (animate && !reduceMotion && visibleProjects.length) {
+    if (animate && !motion.matches && visibleProjects.length) {
       filterFrame = requestAnimationFrame(() => {
         filterFrame = 0;
         grid.classList.add("is-refreshing");
@@ -1074,11 +1115,12 @@
     if (isLocked || event.pointerId !== pointerId) return;
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
+    if (event.pointerType === "touch" && !moved && (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy))) return;
     lastX = event.clientX;
     lastY = event.clientY;
     if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
     rotateY += dx * .52;
-    rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
+    if (event.pointerType !== "touch") rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
     scheduleRotationPaint();
   });
   const finishPointer = (event) => {
@@ -1130,6 +1172,7 @@
 
   const render = (social) => {
     renderSocial(social);
+    renderCollections();
     renderFilters();
     renderGallery();
   };
@@ -1141,9 +1184,8 @@
     render(remote.social || SITE.social);
   });
 
-  const initParticleWave = () => {
-    const canvas = $("particleWave");
-    const panel = canvas?.closest(".follow-panel");
+  const initArtwork = (canvas, draw) => {
+    const panel = canvas?.parentElement;
     const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
     if (!canvas || !panel || !context) return;
 
@@ -1157,14 +1199,13 @@
     let scrollPhase = 0;
     let scrollFrame = 0;
     let gold = [212, 175, 55];
-    const rows = 12;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const readGold = () => {
       const values = getComputedStyle(panel).getPropertyValue("--gold-rgb").trim().split(/\s+/).map(Number);
       if (values.length === 3 && values.every(Number.isFinite)) gold = values;
+      if (motion.matches) paint(0);
     };
     const resize = () => {
-      const rect = panel.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       width = rect.width;
       height = rect.height;
@@ -1174,11 +1215,116 @@
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       readGold();
       updateScrollPhase();
-      if (motion.matches) draw(0);
     };
-    const draw = (time) => {
+    const paint = (time) => {
       if (!width || !height) return;
       context.clearRect(0, 0, width, height);
+      context.save();
+      draw({ context, width, height, gold, time, scrollPhase, pointerX, pointerY });
+      context.restore();
+    };
+    const tick = (time) => {
+      frame = 0;
+      if (!inView || document.hidden || motion.matches) return;
+      paint(time);
+      frame = requestAnimationFrame(tick);
+    };
+    const updateScrollPhase = () => {
+      if (!inView || motion.matches || scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const rect = canvas.getBoundingClientRect();
+        scrollPhase = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
+      });
+    };
+    const resetPointer = () => {
+      pointerX = pointerY = -1000;
+    };
+    const syncPlayback = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (motion.matches) {
+        resetPointer();
+        scrollPhase = 0;
+        paint(0);
+      } else if (inView && !document.hidden) {
+        updateScrollPhase();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+    resize();
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+    else window.addEventListener("resize", resize, { passive: true });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncPlayback();
+      }).observe(canvas);
+    } else {
+      inView = true;
+      syncPlayback();
+    }
+    window.addEventListener("scroll", updateScrollPhase, { passive: true });
+    panel.addEventListener("pointermove", (event) => {
+      if (motion.matches) return;
+      const rect = canvas.getBoundingClientRect();
+      pointerX = event.clientX - rect.left;
+      pointerY = event.clientY - rect.top;
+    }, { passive: true });
+    panel.addEventListener("pointerleave", resetPointer);
+    document.addEventListener("visibilitychange", syncPlayback);
+    if ("MutationObserver" in window) {
+      new MutationObserver(readGold).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    motion.addEventListener?.("change", syncPlayback);
+  };
+
+  initArtwork($("signatureOrbits"), ({ context, width, height, gold, time, scrollPhase, pointerX, pointerY }) => {
+    const phase = time * .00032 + scrollPhase * 4;
+    const tilt = pointerX < 0 ? 0 : (pointerX / width - .5) * .42;
+    const lift = pointerY < 0 ? 0 : (pointerY / height - .5) * .1;
+    context.translate(width / 2, height / 2);
+    context.scale(width / 600, height / 400);
+    const metal = context.createLinearGradient(-280, 0, 280, 0);
+    metal.addColorStop(0, "#91601e");
+    metal.addColorStop(.12, "#fff1ad");
+    metal.addColorStop(.36, `rgba(${gold.join(",")}, .4)`);
+    metal.addColorStop(.65, "#a46817");
+    metal.addColorStop(.88, "#ffe6a1");
+    metal.addColorStop(1, "#ab771c");
+    for (let i = 0; i < 3; i++) {
+      context.save();
+      context.rotate((i - 1) * .32 + Math.sin(phase + i) * .1 + tilt);
+      const radius = 278 - i * 9;
+      const depth = 136 + 22 * Math.sin(phase * 1.4 + i * 2) + lift * 200;
+      context.strokeStyle = metal;
+      context.lineWidth = i === 1 ? 3 : 1.4;
+      context.beginPath();
+      context.ellipse(0, 0, radius, depth, 0, 0, Math.PI * 2);
+      context.stroke();
+      for (let j = 0; j < 50; j++) {
+        const angle = phase * (i === 1 ? -.8 : 1.2) + j * Math.PI / 25 + i;
+        const x = Math.cos(angle) * (radius + 7);
+        const y = Math.sin(angle) * (depth + 7);
+        const size = j % 10 === 0 ? 6 + 3 * Math.cos(angle + phase) : 1.35;
+        if (size > 2) {
+          const shine = context.createRadialGradient(x - size * .3, y - size * .4, 0, x, y, size);
+          shine.addColorStop(0, "#fffbe7");
+          shine.addColorStop(.45, "#f8cc62");
+          shine.addColorStop(.85, "#7e4a0c");
+          shine.addColorStop(1, "#e8b140");
+          context.fillStyle = shine;
+        } else context.fillStyle = `rgba(${gold.join(",")}, .72)`;
+        context.beginPath();
+        context.arc(x, y, size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.restore();
+    }
+  });
+
+  initArtwork($("particleWave"), ({ context, width, height, gold, time, scrollPhase, pointerX, pointerY }) => {
+      const rows = 12;
       const columns = Math.min(56, Math.max(20, Math.round(width / 21)));
       const stepX = width / columns;
       const stepY = Math.min(16, height / (rows + 2));
@@ -1236,68 +1382,7 @@
           }
         }
       }
-    };
-    const tick = (time) => {
-      frame = 0;
-      if (!inView || document.hidden || motion.matches) return;
-      draw(time);
-      frame = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      inView = true;
-      if (motion.matches) {
-        draw(0);
-        return;
-      }
-      if (!document.hidden && !frame) frame = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      inView = false;
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    const updateScrollPhase = () => {
-      if (motion.matches || scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        const rect = panel.getBoundingClientRect();
-        scrollPhase = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
-      });
-    };
-
-    resize();
-    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(panel);
-    else window.addEventListener("resize", resize, { passive: true });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        updateScrollPhase();
-        if (entry.isIntersecting) start();
-        else stop();
-      }, { rootMargin: "120px 0px" }).observe(panel);
-    } else start();
-    window.addEventListener("scroll", updateScrollPhase, { passive: true });
-    panel.addEventListener("pointermove", (event) => {
-      const rect = panel.getBoundingClientRect();
-      pointerX = event.clientX - rect.left;
-      pointerY = event.clientY - rect.top;
-    }, { passive: true });
-    panel.addEventListener("pointerleave", () => {
-      pointerX = -1000;
-      pointerY = -1000;
-    }, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-      }
-      else if (inView) start();
-    });
-    if ("MutationObserver" in window) {
-      new MutationObserver(readGold).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    }
-    if (motion.addEventListener) motion.addEventListener("change", () => motion.matches ? (stop(), draw(0)) : start());
-  };
-  initParticleWave();
+  });
 
   const revealPage = async () => {
     if (siteContent) {
@@ -1307,7 +1392,7 @@
     const signature = $("loaderSignature");
     const firstPaint = new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     try {
-      if (!reduceMotion) {
+      if (!motion.matches) {
         const signatureReady = signature?.decode
           ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
           : Promise.resolve();
@@ -1325,7 +1410,7 @@
         siteContent.removeAttribute("aria-hidden");
       }
       document.body.classList.add("is-ready");
-      if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 320);
+      if (loader) window.setTimeout(() => loader.remove(), motion.matches ? 0 : 320);
     }
   };
   void revealPage();
@@ -1344,7 +1429,7 @@
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: motion.matches ? "auto" : "smooth" }));
   $("year").textContent = new Date().getFullYear();
 
   const bulkDownload = document.querySelector(".bulk-download");

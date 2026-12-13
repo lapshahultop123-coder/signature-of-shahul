@@ -93,6 +93,7 @@
         </div>
         <figure class="hero-art">
           <div class="signature-object" id="signatureObject" tabindex="0" role="group" aria-label="Interactive 3D signature plaque" aria-describedby="turnInstructions">
+            <canvas id="signatureOrbits" aria-hidden="true"></canvas>
             <span class="object-rotator" id="signatureRotator">
               <span class="object-depth object-depth--1"></span><span class="object-depth object-depth--2"></span><span class="object-depth object-depth--3"></span><span class="object-depth object-depth--4"></span><span class="object-depth object-depth--5"></span><span class="object-depth object-depth--6"></span><span class="object-depth object-depth--7"></span>
               <span class="object-face object-face--front"><span class="object-label">Signature of Shahul</span><img src="assets/signature-gold.png" width="1600" height="556" alt="" draggable="false" loading="eager" fetchpriority="high" decoding="async"><span class="object-caption">A personal collection of ideas</span></span>
@@ -210,9 +211,17 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8"></rect><path class="lock-shackle-closed" d="M7 9V6.5a3 3 0 0 1 6 0V9"></path><path class="lock-shackle-open" d="M7 9V6.5a3 3 0 0 1 5.9-.7"></path></svg>
               <span id="objectLockLabel">Lock</span>
             </button>
-            <span id="turnInstructions">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</span>
+            <span id="turnInstructions"><span class="turn-desktop">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</span><span class="turn-touch">Swipe sideways to turn · Tap to flip</span></span>
           </figcaption>
         </figure>
+      </section>
+
+      <section class="collections" aria-labelledby="collectionsTitle">
+        <div class="collections-heading">
+          <h2 id="collectionsTitle">Browse collections</h2>
+          <button type="button" data-collection="All">View all <span aria-hidden="true">↘</span></button>
+        </div>
+        <div class="collection-grid" id="collectionGrid"></div>
       </section>
 
       <div class="hero-stats bento-stats bento-tile" aria-label="Wallpaper collection summary">
