@@ -1191,8 +1191,11 @@
           const edge = Math.pow(Math.abs(progress - .5) * 2, 1.65);
           const seed = column * 13.17 + row * 27.41;
           const wave = Math.sin(progress * 9.5 + phase * 2.1 + row * .32 + Math.sin(phase + row) * .28);
-          let x = column * stepX + Math.sin(phase * .8 + row * .54 + column * .17) * 1.7;
-          let y = height * .99 - row * stepY - edge * height * .46 + wave * (7 + edge * 12);
+          const secondaryWave = Math.sin(progress * 15 - phase * 1.45 + row * .57 + Math.sin(progress * 7 + phase) * .45);
+          const scatterX = Math.sin(seed * .173) * stepX * .18 + Math.cos(seed * .071) * stepX * .08;
+          const scatterY = Math.cos(seed * .119) * stepY * .24;
+          let x = column * stepX + scatterX + Math.sin(phase * .8 + row * .54 + column * .17) * 2.4;
+          let y = height * .99 - row * stepY - edge * height * .46 + wave * (6 + edge * 13) + secondaryWave * (2 + edge * 4) + scatterY;
           const dx = x - pointerX;
           const dy = y - pointerY;
           const distance = Math.hypot(dx, dy);
@@ -1205,33 +1208,26 @@
           }
 
           y = Math.max(height * .045, y);
-          const pulse = .27 + ((Math.sin(phase * 2.6 + seed) + 1) * .22);
-          const alpha = Math.min(.84, pulse + pointerLift * .015);
-          const size = 1.2 + ((Math.sin(seed) + 1) * .95);
-          context.fillStyle = `rgba(${gold[0]}, ${gold[1]}, ${gold[2]}, ${alpha})`;
+          const shimmer = Math.max(0, Math.sin(phase * 2.6 + seed)) * .62;
+          const alpha = Math.min(.92, .2 + shimmer * .68 + pointerLift * .015);
+          const size = .8 + ((Math.sin(seed * 1.37) + 1) * .78);
+          const r = Math.round(gold[0] + (245 - gold[0]) * shimmer);
+          const g = Math.round(gold[1] + (230 - gold[1]) * shimmer);
+          const b = Math.round(gold[2] + (184 - gold[2]) * shimmer);
+          context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
           context.strokeStyle = context.fillStyle;
-          const shape = (column + row * 3) % 11;
-          if (shape === 0 || shape === 6) {
+          const sparkle = Math.sin(seed * 1.79) > .965;
+          if (sparkle) {
+            context.lineWidth = .65;
             context.beginPath();
-            context.arc(x, y, size * .7, 0, Math.PI * 2);
-            context.fill();
-          } else if (shape === 2 || shape === 8) {
-            context.fillRect(x - size * .6, y - size * .6, size * 1.2, size * 1.2);
-          } else if (shape === 4) {
-            context.lineWidth = .8;
-            context.beginPath();
-            context.moveTo(x - size, y);
-            context.lineTo(x + size, y);
-            context.moveTo(x, y - size);
-            context.lineTo(x, y + size);
+            context.moveTo(x - size * 1.2, y);
+            context.lineTo(x + size * 1.2, y);
+            context.moveTo(x, y - size * 1.2);
+            context.lineTo(x, y + size * 1.2);
             context.stroke();
           } else {
             context.beginPath();
-            context.moveTo(x, y - size);
-            context.lineTo(x + size, y);
-            context.lineTo(x, y + size);
-            context.lineTo(x - size, y);
-            context.closePath();
+            context.arc(x, y, size * .68, 0, Math.PI * 2);
             context.fill();
           }
         }
