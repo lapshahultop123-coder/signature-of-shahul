@@ -42,7 +42,7 @@ const SITE = {
   {
     "title": "Batman wallpaper",
     "type": "Wallpaper",
-    "category": "Heroes",
+    "category": "Characters",
     "description": "A dark Batman-themed wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-04.webp",
@@ -112,7 +112,7 @@ const SITE = {
   {
     "title": "Iron Man wallpaper",
     "type": "Wallpaper",
-    "category": "Heroes",
+    "category": "Characters",
     "description": "A bold Iron Man-themed wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-11.webp",
@@ -182,7 +182,7 @@ const SITE = {
   {
     "title": "Spider-Man emblem wallpaper",
     "type": "Wallpaper",
-    "category": "Heroes",
+    "category": "Characters",
     "description": "A monochrome Spider-Man emblem wallpaper.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-18.webp",
@@ -193,7 +193,7 @@ const SITE = {
     "title": "Car wallpaper 19",
     "type": "Wallpaper",
     "category": "Cars",
-    "description": "Car wallpaper for your desktop.",
+    "description": "A moonlit mountain lake wallpaper for your desktop.",
     "link": "",
     "download": "downloads/wallpapers/cars/car-19.webp",
     "size": "WEBP, 0.1 MB",

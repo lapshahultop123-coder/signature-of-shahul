@@ -12,6 +12,7 @@
   const followPanel = $("followPanel");
   const followCanvas = $("followParticles");
   const followContext = followCanvas?.getContext("2d", { alpha: true });
+  let redrawStaticParticles = () => {};
   if (followPanel && followCanvas && followContext) {
     let width = 0;
     let height = 0;
@@ -44,6 +45,9 @@
     const drawParticles = (time, staticFrame = false) => {
       followContext.clearRect(0, 0, width, height);
       const seconds = staticFrame ? 0 : time / 1000;
+      const lightTheme = root.dataset.theme === "light";
+      const particleColor = lightTheme ? "95, 68, 16" : "245, 223, 164";
+      const connectorColor = lightTheme ? "119, 82, 12" : "226, 188, 88";
       const points = particles.map((particle) => {
         let x = particle.x + Math.sin(seconds * particle.speed + particle.phase) * 7;
         let y = particle.y + Math.cos(seconds * particle.speed * .8 + particle.phase) * 5;
@@ -65,27 +69,32 @@
         if (pointer && !motion.matches) {
           const distance = Math.hypot(point.x - pointer.x, point.y - pointer.y);
           if (distance < 125) {
-            followContext.strokeStyle = `rgba(226, 188, 88, ${(1 - distance / 125) * .2})`;
+            followContext.strokeStyle = `rgba(${connectorColor}, ${(1 - distance / 125) * (lightTheme ? .34 : .2)})`;
             followContext.beginPath();
             followContext.moveTo(point.x, point.y);
             followContext.lineTo(pointer.x, pointer.y);
             followContext.stroke();
           }
         }
-        const twinkle = staticFrame ? .2 : .13 + (Math.sin(seconds * 1.4 + point.phase) + 1) * .09;
-        followContext.fillStyle = `rgba(245, 223, 164, ${twinkle})`;
+        const twinkle = staticFrame
+          ? (lightTheme ? .38 : .2)
+          : (lightTheme ? .24 : .13) + (Math.sin(seconds * 1.4 + point.phase) + 1) * (lightTheme ? .13 : .09);
+        followContext.fillStyle = `rgba(${particleColor}, ${twinkle})`;
         followContext.beginPath();
         followContext.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
         followContext.fill();
       }
       if (pointer && !motion.matches) {
         const glow = followContext.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 145);
-        glow.addColorStop(0, pointer.pressed ? "rgba(212, 175, 55, .14)" : "rgba(212, 175, 55, .09)");
+        glow.addColorStop(0, pointer.pressed
+          ? `rgba(212, 175, 55, ${lightTheme ? .2 : .14})`
+          : `rgba(212, 175, 55, ${lightTheme ? .14 : .09})`);
         glow.addColorStop(1, "rgba(212, 175, 55, 0)");
         followContext.fillStyle = glow;
         followContext.fillRect(0, 0, width, height);
       }
     };
+    redrawStaticParticles = () => { if (motion.matches) drawParticles(0, true); };
     const animateParticles = (time) => {
       frame = 0;
       if (!visible || document.hidden || motion.matches) return;
@@ -129,6 +138,7 @@
   const applyTheme = (theme, persist = false) => {
     const isLight = theme === "light";
     root.dataset.theme = isLight ? "light" : "dark";
+    redrawStaticParticles();
     themeToggle?.setAttribute("aria-pressed", String(isLight));
     themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
     const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
@@ -166,9 +176,9 @@
     return safeWebUrl(value);
   };
   const subjectGroups = {
-    cars: { Heroes: [4, 11, 18], Nature: [19] },
+    cars: { Characters: [4, 11, 18], Nature: [19] },
     desktop: {
-      Nature: [8, 12, 19, 25, 26, 49],
+      Nature: [8, 19, 25, 49],
       Space: [4, 17, 20, 21],
       Tech: [18, 30, 31, 32, 33, 34, 35]
     },
@@ -183,6 +193,9 @@
   const collectionFor = (project) => {
     const imagePath = String(project.image || project.download || "").split(/[?#]/)[0].toLowerCase();
     const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|ios|patterns)\//);
+    const filename = imagePath.split("/").at(-1) || "";
+    if (match?.[1] === "cars" && /^car-(?:04|11|18)\.webp$/.test(filename)) return "Characters";
+    if (match?.[1] === "cars" && filename === "car-19.webp") return "Nature";
     return ({ cars: "Cars", desktop: "Desktop", ios: "iOS", patterns: "Patterns" })[match?.[1]] || "";
   };
   const categoryFor = (project) => {
@@ -208,7 +221,7 @@
     if (folder === "patterns" && /^pattern-\d+\.webp$/.test(filename)) return "Patterns";
     if (project.category && !["Cars", "Desktop", "iOS"].includes(project.category)) return project.category;
     if (collectionFor(project) === "Patterns") return "Patterns";
-    if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Heroes";
+    if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Characters";
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
     if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Abstract";
     return "Other";
@@ -218,7 +231,7 @@
     const title = String(project.title || "Wallpaper");
     const match = title.match(/^(?:Car|Desktop|iOS) wallpaper\s+(\d+)$/i);
     if (!match) return title;
-    const label = ({ Cars: "Car", Heroes: "Hero", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
+    const label = ({ Cars: "Car", Characters: "Character", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
     return `${label} wallpaper ${match[1]}`;
   };
   const imageAltText = (project) => {
@@ -364,10 +377,11 @@
 
   const collectionCovers = {
     Cars: "cars/car-06",
+    Characters: "cars/car-11",
     Desktop: "desktop/desktop-47",
-    iOS: "ios/ios-04",
     Patterns: "patterns/pattern-09"
   };
+  const filterCollections = [...Object.keys(collectionCovers), "iOS"];
   const renderCollections = () => {
     const counts = categoryCounts();
     const grid = $("collectionGrid");
@@ -408,7 +422,7 @@
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = [...Object.keys(collectionCovers), "Heroes", "Nature", "Travel", "Space", "Abstract", "Tech"]
+    const categories = [...new Set([...filterCollections, "Nature", "Travel", "Space", "Abstract", "Tech"])]
       .filter((category) => counts[category]);
     categories.push("Apps", "Games", "More");
     chips.replaceChildren();
@@ -638,9 +652,9 @@
   const updateResults = () => {
     const total = visibleProjects.length;
     const visible = Math.min(renderedCount, total);
-    const resultLabels = { All: "download", Cars: "car", Heroes: "hero", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
+    const resultLabels = { All: "download", Cars: "car", Characters: "character", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
     const singular = resultLabels[activeCategory] || "download";
-    const plural = ({ Cars: "cars", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Heroes: "heroes", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
+    const plural = ({ Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
     $("resultsCount").textContent = total
       ? `Showing ${visible} of ${total} ${total === 1 ? singular : plural}`
       : `No ${plural} found`;
