@@ -150,8 +150,17 @@ body.is-ready .page-loader { pointer-events: none; animation: loader-away .28s e
 .overview-bento::before { position: absolute; z-index: -1; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / .4) 74%, transparent 100%); content: ""; pointer-events: none; }
 .bento-stats, .bento-about { min-width: 0; border: 1px solid var(--soft-line); border-radius: 22px; background: var(--panel-gradient); box-shadow: 0 18px 50px rgb(0 0 0 / .08); }
 .bento-hero { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(15rem, .95fr); align-items: center; gap: clamp(.6rem, 2vw, 1.7rem); min-height: 430px; padding: clamp(1.25rem, 2.5vw, 2.25rem); border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.ufo-flight { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: .66; mix-blend-mode: lighten; pointer-events: none; }
-.ufo-flight iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; }
+.ufo-flight { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: .88; mix-blend-mode: screen; pointer-events: none; isolation: isolate; }
+.ufo-flight::before { position: absolute; z-index: 2; top: 35%; left: 39%; width: clamp(8rem, 18vw, 17rem); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(var(--gold-rgb) / .2), rgb(var(--gold-rgb) / .075) 34%, transparent 72%); filter: blur(12px); animation: ufo-aura-drift 8s ease-in-out infinite; content: ""; mix-blend-mode: screen; }
+.ufo-flight iframe { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border: 0; background: transparent; filter: brightness(1.24) contrast(1.12) saturate(1.38); pointer-events: none; transform-origin: 50% 50%; animation: ufo-scene-glide 8s ease-in-out infinite; will-change: transform, filter; }
+@keyframes ufo-scene-glide {
+  0%, 100% { transform: translate3d(-5.5%, 1.2%, 0) rotate(-1.5deg); }
+  50% { transform: translate3d(5.5%, -1.2%, 0) rotate(1.5deg); }
+}
+@keyframes ufo-aura-drift {
+  0%, 100% { transform: translate3d(-27%, 3%, 0) scale(.88); opacity: .58; }
+  50% { transform: translate3d(30%, -3%, 0) scale(1.12); opacity: 1; }
+}
 .bento-hero .hero-copy, .bento-hero .hero-art { position: relative; z-index: 1; }
 .bento-hero .hero-copy { min-width: 0; max-width: 36rem; }
 .bento-hero .hero-art { min-height: 320px; padding-top: 2.8rem; gap: 3.4rem; }
@@ -479,7 +488,7 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
   .overview-bento { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding-block: .7rem 1.5rem; }
   .bento-hero, .bento-stats, .bento-about { grid-column: 1 / -1; }
   .hero.bento-hero { gap: .5rem; min-height: auto; padding: .25rem 0; }
-  .ufo-flight { opacity: .36; }
+  .ufo-flight { opacity: .48; }
   .bento-about { min-height: auto; }
   .bento-hero .hero-art { grid-row: 1; min-height: 0; gap: 2.5rem; padding-top: 2.3rem; }
   .signature-object { width: min(78%, 350px); min-width: 0; min-height: 222px; }
