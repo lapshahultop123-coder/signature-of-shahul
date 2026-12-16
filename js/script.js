@@ -9,26 +9,6 @@
   const pageSize = 18;
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-  const bentoHero = document.querySelector(".bento-hero");
-  const heroUfo = $("heroUfo");
-  if (bentoHero && heroUfo) {
-    const moveUfoWithPointer = (event) => {
-      if (motion.matches) return;
-      const bounds = bentoHero.getBoundingClientRect();
-      const x = ((event.clientX - bounds.left) / bounds.width - .5) * 30;
-      const y = ((event.clientY - bounds.top) / bounds.height - .5) * 18;
-      heroUfo.style.setProperty("--ufo-pointer-x", `${x.toFixed(1)}px`);
-      heroUfo.style.setProperty("--ufo-pointer-y", `${y.toFixed(1)}px`);
-    };
-    const resetUfoPointer = () => {
-      heroUfo.style.setProperty("--ufo-pointer-x", "0px");
-      heroUfo.style.setProperty("--ufo-pointer-y", "0px");
-    };
-    bentoHero.addEventListener("pointermove", moveUfoWithPointer, { passive: true });
-    bentoHero.addEventListener("pointerleave", resetUfoPointer, { passive: true });
-    bentoHero.addEventListener("pointercancel", resetUfoPointer, { passive: true });
-  }
-
   const followPanel = $("followPanel");
   const followCanvas = $("followParticles");
   const followContext = followCanvas?.getContext("2d", { alpha: true });
