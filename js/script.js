@@ -493,8 +493,10 @@
       if (label) label.textContent = "Checking file…";
       else link.textContent = "Checking file…";
       link.setAttribute("aria-label", "Checking file availability");
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(target.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" });
+        const response = await fetch(target.href, { method: "HEAD", credentials: "same-origin", signal: controller.signal });
         if (!response.ok) throw new Error(`File returned ${response.status}`);
         const transfer = document.createElement("a");
         transfer.href = target.href;
@@ -518,6 +520,7 @@
         else link.textContent = "File unavailable";
         link.setAttribute("aria-label", "File unavailable; activate to try again");
       } finally {
+        window.clearTimeout(timeout);
         link.removeAttribute("aria-busy");
         delete link.dataset.checking;
       }
