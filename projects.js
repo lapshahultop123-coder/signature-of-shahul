@@ -190,7 +190,7 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-18.webp"
   },
   {
-    "title": "Moonlit mountain lake",
+    "title": "Moonlit Mountain Lake Serenity",
     "type": "Wallpaper",
     "category": "Nature",
     "description": "A moonlit mountain lake wallpaper for your desktop.",
