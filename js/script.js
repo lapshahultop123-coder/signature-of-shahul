@@ -9,6 +9,143 @@
   const pageSize = 18;
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
+  const bentoHero = document.querySelector(".bento-hero");
+  const heroUfo = $("heroUfo");
+  if (bentoHero && heroUfo) {
+    const moveUfoWithPointer = (event) => {
+      if (motion.matches) return;
+      const bounds = bentoHero.getBoundingClientRect();
+      const x = ((event.clientX - bounds.left) / bounds.width - .5) * 30;
+      const y = ((event.clientY - bounds.top) / bounds.height - .5) * 18;
+      heroUfo.style.setProperty("--ufo-pointer-x", `${x.toFixed(1)}px`);
+      heroUfo.style.setProperty("--ufo-pointer-y", `${y.toFixed(1)}px`);
+    };
+    const resetUfoPointer = () => {
+      heroUfo.style.setProperty("--ufo-pointer-x", "0px");
+      heroUfo.style.setProperty("--ufo-pointer-y", "0px");
+    };
+    bentoHero.addEventListener("pointermove", moveUfoWithPointer, { passive: true });
+    bentoHero.addEventListener("pointerleave", resetUfoPointer, { passive: true });
+    bentoHero.addEventListener("pointercancel", resetUfoPointer, { passive: true });
+  }
+
+  const followPanel = $("followPanel");
+  const followCanvas = $("followParticles");
+  const followContext = followCanvas?.getContext("2d", { alpha: true });
+  if (followPanel && followCanvas && followContext) {
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let particles = [];
+    let pointer = null;
+    let visible = !document.hidden;
+    let frame = 0;
+    let lastFrame = 0;
+    let elapsed = 0;
+    const resizeParticles = () => {
+      const bounds = followPanel.getBoundingClientRect();
+      width = bounds.width;
+      height = bounds.height;
+      ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      followCanvas.width = Math.round(width * ratio);
+      followCanvas.height = Math.round(height * ratio);
+      followContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.max(16, Math.min(38, Math.round(width / 34)));
+      particles = Array.from({ length: count }, (_, index) => ({
+        x: ((index * 67.7 + 19) % 997) / 997 * width,
+        y: ((index * 137.5 + 31) % 991) / 991 * height,
+        radius: .8 + (index % 4) * .35,
+        phase: index * 1.91,
+        speed: .16 + (index % 5) * .035
+      }));
+      if (motion.matches) drawParticles(0, true);
+      else startParticles();
+    };
+    const drawParticles = (time, staticFrame = false) => {
+      followContext.clearRect(0, 0, width, height);
+      const seconds = staticFrame ? 0 : time / 1000;
+      const points = particles.map((particle) => {
+        let x = particle.x + Math.sin(seconds * particle.speed + particle.phase) * 7;
+        let y = particle.y + Math.cos(seconds * particle.speed * .8 + particle.phase) * 5;
+        if (pointer && !motion.matches) {
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 105 && distance > 0) {
+            const force = (1 - distance / 105) * (pointer.pressed ? 34 : 20);
+            x += dx / distance * force;
+            y += dy / distance * force;
+          }
+        }
+        return { x, y, radius: particle.radius, phase: particle.phase };
+      });
+      followContext.lineWidth = 1;
+      for (let i = 0; i < points.length; i += 1) {
+        const point = points[i];
+        if (pointer && !motion.matches) {
+          const distance = Math.hypot(point.x - pointer.x, point.y - pointer.y);
+          if (distance < 125) {
+            followContext.strokeStyle = `rgba(226, 188, 88, ${(1 - distance / 125) * .2})`;
+            followContext.beginPath();
+            followContext.moveTo(point.x, point.y);
+            followContext.lineTo(pointer.x, pointer.y);
+            followContext.stroke();
+          }
+        }
+        const twinkle = staticFrame ? .2 : .13 + (Math.sin(seconds * 1.4 + point.phase) + 1) * .09;
+        followContext.fillStyle = `rgba(245, 223, 164, ${twinkle})`;
+        followContext.beginPath();
+        followContext.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
+        followContext.fill();
+      }
+      if (pointer && !motion.matches) {
+        const glow = followContext.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 145);
+        glow.addColorStop(0, pointer.pressed ? "rgba(212, 175, 55, .14)" : "rgba(212, 175, 55, .09)");
+        glow.addColorStop(1, "rgba(212, 175, 55, 0)");
+        followContext.fillStyle = glow;
+        followContext.fillRect(0, 0, width, height);
+      }
+    };
+    const animateParticles = (time) => {
+      frame = 0;
+      if (!visible || document.hidden || motion.matches) return;
+      if (time - lastFrame < 30) { frame = requestAnimationFrame(animateParticles); return; }
+      elapsed += Math.min(time - lastFrame, 50);
+      lastFrame = time;
+      drawParticles(elapsed);
+      frame = requestAnimationFrame(animateParticles);
+    };
+    const startParticles = () => {
+      if (visible && !document.hidden && !motion.matches && !frame) frame = requestAnimationFrame(animateParticles);
+    };
+    const updatePointer = (event, pressed = false) => {
+      const bounds = followPanel.getBoundingClientRect();
+      pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top, pressed };
+      if (motion.matches) drawParticles(0, true);
+      else startParticles();
+    };
+    followPanel.addEventListener("pointermove", (event) => updatePointer(event, event.buttons > 0), { passive: true });
+    followPanel.addEventListener("pointerdown", (event) => updatePointer(event, true), { passive: true });
+    followPanel.addEventListener("pointerup", (event) => updatePointer(event, false), { passive: true });
+    followPanel.addEventListener("pointerleave", () => { pointer = null; if (motion.matches) drawParticles(0, true); }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      visible = !document.hidden;
+      if (visible) startParticles();
+      else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) startParticles();
+        else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      }, { threshold: .05 });
+      observer.observe(followPanel);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(resizeParticles).observe(followPanel);
+    else window.addEventListener("resize", resizeParticles, { passive: true });
+    resizeParticles();
+  }
+
   const applyTheme = (theme, persist = false) => {
     const isLight = theme === "light";
     root.dataset.theme = isLight ? "light" : "dark";
