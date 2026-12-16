@@ -8,6 +8,20 @@
   const grid = $("grid");
   const pageSize = 18;
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const wallpaperUtils = window.WallpaperUtils;
+  const wallpaperMetadata = window.WALLPAPER_METADATA || {};
+  const favoritesStorageKey = "signature-of-shahul-favorites";
+  const readFavorites = () => {
+    try { return wallpaperUtils.readFavoriteKeys(localStorage.getItem(favoritesStorageKey) || "[]"); }
+    catch { return new Set(); }
+  };
+  let favoriteKeys = readFavorites();
+  const favoriteKeyFor = (project) => wallpaperUtils.projectKey(project);
+  const isFavorite = (project) => favoriteKeys.has(favoriteKeyFor(project));
+  const persistFavorites = () => {
+    try { localStorage.setItem(favoritesStorageKey, JSON.stringify([...favoriteKeys])); }
+    catch { /* Favorites remain available for this visit if browser storage is full or disabled. */ }
+  };
 
   const followPanel = $("followPanel");
   const followCanvas = $("followParticles");
@@ -362,6 +376,8 @@
   let activeCategory = "All";
   let searchQuery = "";
   let sortMode = "featured";
+  let orientationMode = "all";
+  let resolutionMode = "any";
   let visibleProjects = [];
   let renderedCount = 0;
   let previewIndex = 0;
@@ -415,8 +431,8 @@
       button.setAttribute("aria-pressed", String(button.dataset.category === category));
     }
     const selected = chips.querySelector('[aria-pressed="true"]');
-    selected.focus({ preventScroll: true });
-    chips.scrollLeft = selected.offsetLeft - (chips.clientWidth - selected.offsetWidth) / 2;
+    selected?.focus({ preventScroll: true });
+    if (selected) chips.scrollLeft = selected.offsetLeft - (chips.clientWidth - selected.offsetWidth) / 2;
     renderGallery(true);
   };
   const renderFilters = () => {
@@ -426,13 +442,13 @@
       .filter((category) => counts[category]);
     categories.push("Apps", "Games", "More");
     chips.replaceChildren();
-    ["All", ...categories].forEach((category) => {
-      const label = category === "More" ? "Content" : category;
+    ["All", "Favorites", ...categories].forEach((category) => {
+      const label = category === "More" ? "Content" : category === "Favorites" ? "Saved" : category;
       const button = el("button", "", label);
       button.type = "button";
       button.dataset.category = category;
       button.setAttribute("aria-pressed", String(category === activeCategory));
-      const count = el("span", "", String(category === "All" ? projects.length : counts[category] || 0));
+      const count = el("span", "", String(category === "All" ? projects.length : category === "Favorites" ? favoriteKeys.size : counts[category] || 0));
       button.append(count);
       button.addEventListener("click", () => selectCategory(category));
       chips.append(button);
@@ -441,16 +457,45 @@
 
   const filteredProjects = () => {
     const query = searchQuery.trim().toLocaleLowerCase();
-    const list = projects.filter((project) => {
+    const categoryResults = projects.filter((project) => {
       const categories = categoriesFor(project);
-      const categoryMatch = activeCategory === "All" || categories.includes(activeCategory) || collectionFor(project) === activeCategory;
+      const categoryMatch = activeCategory === "All" || activeCategory === "Favorites" || categories.includes(activeCategory) || collectionFor(project) === activeCategory;
       const text = `${project.title || ""} ${project.description || ""} ${categories.join(" ")} ${collectionFor(project)}`.toLocaleLowerCase();
-      return categoryMatch && (!query || text.includes(query));
+      return categoryMatch && (activeCategory !== "Favorites" || isFavorite(project)) && (!query || text.includes(query));
+    });
+    const list = wallpaperUtils.filterByDimensions(categoryResults, {
+      metadata: wallpaperMetadata,
+      orientation: orientationMode,
+      resolution: resolutionMode
     });
     if (sortMode === "name-asc") list.sort((a, b) => collator.compare(displayTitle(a), displayTitle(b)));
     if (sortMode === "name-desc") list.sort((a, b) => collator.compare(displayTitle(b), displayTitle(a)));
     if (sortMode === "recent") list.sort((a, b) => addedTime(b) - addedTime(a) || collator.compare(displayTitle(a), displayTitle(b)));
     return list;
+  };
+
+  const paintFavoriteControl = (button, project) => {
+    const saved = isFavorite(project);
+    button.textContent = saved ? "★" : "☆";
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", `${saved ? "Remove from" : "Save to"} favorites: ${displayTitle(project)}`);
+    button.title = saved ? "Remove from saved wallpapers" : "Save wallpaper";
+  };
+  const toggleFavorite = (project) => {
+    const key = favoriteKeyFor(project);
+    if (!key) return;
+    if (favoriteKeys.has(key)) favoriteKeys.delete(key);
+    else favoriteKeys.add(key);
+    persistFavorites();
+    document.querySelectorAll("[data-favorite-key]").forEach((button) => {
+      if (button.dataset.favoriteKey === key) paintFavoriteControl(button, project);
+    });
+    const favoritesChip = document.querySelector('#chips [data-category="Favorites"] span');
+    if (favoritesChip) favoritesChip.textContent = String(favoriteKeys.size);
+    const previewProject = visibleProjects[previewIndex];
+    if (dialog?.open && previewProject && favoriteKeyFor(previewProject) === key) paintFavoriteControl($("previewFavorite"), previewProject);
+    if (activeCategory === "Favorites") renderGallery();
+    else updateResults();
   };
 
   const flashDownload = (link, originalText, duration = 1900) => {
@@ -595,7 +640,12 @@
     previewButton.append(el("span", "preview-cue", "View preview "));
     previewButton.querySelector(".preview-cue").append(el("span", "", "↗"));
     previewButton.addEventListener("click", () => openPreview(index));
-    media.append(previewButton);
+    const favoriteButton = el("button", "card-favorite");
+    favoriteButton.type = "button";
+    favoriteButton.dataset.favoriteKey = favoriteKeyFor(project);
+    paintFavoriteControl(favoriteButton, project);
+    favoriteButton.addEventListener("click", () => toggleFavorite(project));
+    media.append(previewButton, favoriteButton);
 
     const body = el("div", "card-body");
     const meta = el("div", "card-meta");
@@ -655,9 +705,9 @@
   const updateResults = () => {
     const total = visibleProjects.length;
     const visible = Math.min(renderedCount, total);
-    const resultLabels = { All: "download", Cars: "car", Characters: "character", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
+    const resultLabels = { All: "download", Favorites: "saved wallpaper", Cars: "car", Characters: "character", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
     const singular = resultLabels[activeCategory] || "download";
-    const plural = ({ Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
+    const plural = ({ Favorites: "saved wallpapers", Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
     $("resultsCount").textContent = total
       ? `Showing ${visible} of ${total} ${total === 1 ? singular : plural}`
       : `No ${plural} found`;
@@ -680,6 +730,7 @@
         More: ["More content is coming soon.", "This space is ready for your next downloads."]
       }[activeCategory];
       if (upcoming) empty.append(el("strong", "", upcoming[0]), el("p", "", upcoming[1]));
+      else if (activeCategory === "Favorites") empty.append(el("strong", "", "No saved wallpapers yet."), el("p", "", "Use the star on a wallpaper card or preview to save one here."));
       else empty.append(el("strong", "", "No wallpapers match that search."), el("p", "", "Try a different name or collection."));
       grid.append(empty);
     } else {
@@ -706,9 +757,18 @@
   });
 
   const dialog = $("previewDialog");
+  const previewImageWrap = $("previewImageWrap");
+  const setWallpaperQuery = (project) => {
+    const url = new URL(location.href);
+    const key = favoriteKeyFor(project);
+    if (key) url.searchParams.set("wallpaper", key);
+    else url.searchParams.delete("wallpaper");
+    history.replaceState(history.state, "", url);
+  };
   const updatePreview = () => {
     const project = visibleProjects[previewIndex];
     if (!project) return;
+    setWallpaperQuery(project);
     const image = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
     const download = safeAsset(project.download, "downloads/");
     const externalLink = safeWebUrl(project.link);
@@ -726,6 +786,18 @@
       previewImage.removeAttribute("src");
       previewImage.parentElement.classList.add("is-missing");
     }
+    const dimensions = wallpaperUtils.dimensionsFor(project, wallpaperMetadata);
+    $("previewResolution").textContent = dimensions ? `${dimensions.width} × ${dimensions.height} px` : "Resolution unavailable";
+    $("previewAspectRatio").textContent = dimensions ? `${wallpaperUtils.formatAspectRatio(dimensions.width, dimensions.height)} aspect ratio` : "Aspect ratio unavailable";
+    const imageUrl = project.image || project.download || "";
+    const extension = imageUrl.match(/\.([a-z0-9]+)(?:[?#]|$)/i)?.[1]?.toUpperCase() || "Image";
+    $("previewFileFormat").textContent = extension;
+    const sizeLabel = String(project.size || "").replace(/^(?:WEBP|PNG|JPG|JPEG|AVIF|GIF)\s*,?\s*/i, "").trim();
+    $("previewFileSize").textContent = sizeLabel || "File size unavailable";
+    previewImageWrap.dataset.fit = "contain";
+    $("previewFit").textContent = "Fill preview";
+    $("previewFit").setAttribute("aria-pressed", "false");
+    paintFavoriteControl($("previewFavorite"), project);
     $("previewTitle").textContent = displayTitle(project);
     $("previewCategory").textContent = `${categoryFor(project)} · ${project.size || "Wallpaper"}`;
     $("previewDescription").textContent = project.description || "Wallpaper from this collection.";
@@ -757,7 +829,22 @@
     updatePreview();
     if (!dialog.open) dialog.showModal();
   }
-  $("previewClose").addEventListener("click", () => dialog.close());
+  const closePreview = () => {
+    dialog.close();
+    const url = new URL(location.href);
+    if (url.searchParams.has("wallpaper")) {
+      url.searchParams.delete("wallpaper");
+      history.replaceState(history.state, "", url);
+    }
+  };
+  $("previewClose").addEventListener("click", closePreview);
+  dialog.addEventListener("close", () => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("wallpaper")) {
+      url.searchParams.delete("wallpaper");
+      history.replaceState(history.state, "", url);
+    }
+  });
   $("previewImage").addEventListener("error", () => {
     $("previewImage").hidden = true;
     $("previewFallback").hidden = false;
@@ -774,10 +861,70 @@
   $("previewNext").addEventListener("click", () => {
     if (previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
   });
+  $("previewFavorite").addEventListener("click", () => {
+    const project = visibleProjects[previewIndex];
+    if (project) toggleFavorite(project);
+  });
+  $("previewFit").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const fill = previewImageWrap.dataset.fit !== "cover";
+    previewImageWrap.dataset.fit = fill ? "cover" : "contain";
+    button.textContent = fill ? "Show full image" : "Fill preview";
+    button.setAttribute("aria-pressed", String(fill));
+  });
+  $("previewShare").addEventListener("click", async () => {
+    const project = visibleProjects[previewIndex];
+    if (!project) return;
+    const url = new URL(location.href);
+    url.searchParams.set("wallpaper", favoriteKeyFor(project));
+    const shareData = { title: displayTitle(project), text: project.description || "View this wallpaper.", url: url.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.href);
+        $("previewShareStatus").textContent = "Wallpaper link copied.";
+      } else throw new Error("Clipboard sharing is unavailable");
+    } catch (error) {
+      if (error?.name === "AbortError") $("previewShareStatus").textContent = "Share canceled.";
+      else {
+        try {
+          const helper = document.createElement("textarea");
+          helper.value = url.href;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.append(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          $("previewShareStatus").textContent = copied ? "Wallpaper link copied." : "Copy this link from your address bar.";
+        } catch { $("previewShareStatus").textContent = "Copy this link from your address bar."; }
+      }
+    }
+  });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
   bindDownloadCheck($("previewDownload"), "Download");
+  const openSharedWallpaper = () => {
+    const key = new URL(location.href).searchParams.get("wallpaper");
+    if (!key) return;
+    const normalizedKey = wallpaperUtils.normalizeWallpaperPath(key);
+    let index = visibleProjects.findIndex((project) => favoriteKeyFor(project) === normalizedKey);
+    if (index < 0) {
+      activeCategory = "All";
+      searchQuery = "";
+      orientationMode = "all";
+      resolutionMode = "any";
+      search.value = "";
+      $("orientationFilter").value = orientationMode;
+      $("resolutionFilter").value = resolutionMode;
+      renderFilters();
+      renderGallery();
+      index = visibleProjects.findIndex((project) => favoriteKeyFor(project) === normalizedKey);
+    }
+    if (index >= 0) openPreview(index);
+  };
   document.addEventListener("keydown", (event) => {
     if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       event.preventDefault();
@@ -790,6 +937,14 @@
   const search = $("wallpaperSearch");
   search.addEventListener("input", () => {
     searchQuery = search.value;
+    renderGallery();
+  });
+  $("orientationFilter").addEventListener("change", (event) => {
+    orientationMode = event.currentTarget.value;
+    renderGallery();
+  });
+  $("resolutionFilter").addEventListener("change", (event) => {
+    resolutionMode = event.currentTarget.value;
     renderGallery();
   });
   const sortPicker = $("sortPicker");
@@ -908,6 +1063,7 @@
   const driveStart = $("driveStart");
   const drivePause = $("drivePause");
   const driveReplay = $("driveReplay");
+  const driveSound = $("driveSound");
   const driveHome = $("driveHome");
   const driveJump = $("driveJump");
   const driveCarName = $("driveCarName");
@@ -928,6 +1084,16 @@
   let gameState = "ready";
   let score = 0;
   let globalHighScore = null;
+  const localBestStorageKey = "signature-of-shahul-mini-drive-best";
+  const driveSoundStorageKey = "signature-of-shahul-mini-drive-sound";
+  let localHighScore = 0;
+  let driveSoundEnabled = false;
+  try {
+    localHighScore = Math.max(0, Number.parseInt(localStorage.getItem(localBestStorageKey) || "0", 10) || 0);
+    driveSoundEnabled = localStorage.getItem(driveSoundStorageKey) === "true";
+  } catch { /* The game stays playable when browser storage is unavailable. */ }
+  let audioContext = null;
+  let activeRunPromise = Promise.resolve(null);
   let lives = 4;
   let gameFrame = 0;
   let lastGameFrame = 0;
@@ -948,43 +1114,111 @@
   let suppressClick = false;
   let suppressTimer = 0;
   let rotateFrame = 0;
+  const paintSoundToggle = () => {
+    driveSound.textContent = driveSoundEnabled ? "🔊" : "🔇";
+    driveSound.setAttribute("aria-pressed", String(driveSoundEnabled));
+    driveSound.setAttribute("aria-label", `${driveSoundEnabled ? "Disable" : "Enable"} game sounds`);
+    driveSound.title = driveSoundEnabled ? "Turn game sounds off" : "Turn game sounds on";
+  };
+  const playDriveSound = (frequency, duration = .075, type = "sine") => {
+    if (!driveSoundEnabled || document.hidden) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") void audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.055, now + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + .01);
+    } catch { /* Audio is optional; gameplay does not depend on it. */ }
+  };
+  paintSoundToggle();
+  driveSound.addEventListener("click", () => {
+    driveSoundEnabled = !driveSoundEnabled;
+    try { localStorage.setItem(driveSoundStorageKey, String(driveSoundEnabled)); } catch { /* Ignore storage restrictions. */ }
+    paintSoundToggle();
+    if (driveSoundEnabled) playDriveSound(660, .09);
+  });
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
   const canPlayDrive = () => isLocked && isBackFacing();
+  const updateBestLabel = () => {
+    if (globalHighScore !== null) {
+      driveGlobalBest.textContent = `Best ${globalHighScore}`;
+      driveGlobalBest.title = "Shared high score across all players";
+    } else if (localHighScore > 0) {
+      driveGlobalBest.textContent = `Best local ${localHighScore}`;
+      driveGlobalBest.title = "Your saved best score. Shared high score is offline.";
+    } else {
+      driveGlobalBest.textContent = "Best —";
+      driveGlobalBest.title = "Shared high score";
+    }
+  };
+  const saveLocalBest = (value) => {
+    if (!Number.isSafeInteger(value) || value <= localHighScore) return;
+    localHighScore = value;
+    try { localStorage.setItem(localBestStorageKey, String(value)); } catch { /* Keep the score for this visit. */ }
+    updateBestLabel();
+  };
   const syncGlobalHighScore = async (scoreToSubmit) => {
+    const submitting = Number.isInteger(scoreToSubmit);
+    if (submitting && scoreToSubmit > 0) saveLocalBest(scoreToSubmit);
     const config = window.SUPABASE_CONFIG;
     if (!config?.url || !config?.publishableKey || location.protocol === "file:") {
-      if (globalHighScore === null) {
-        driveGlobalBest.textContent = "Best offline";
-        driveGlobalBest.title = "Shared high score is unavailable offline";
-      }
       return false;
     }
-    const submitting = Number.isInteger(scoreToSubmit);
-    const endpoint = submitting ? "record_mini_drive_score" : "get_mini_drive_high_score";
+    if (submitting && scoreToSubmit <= 0) return false;
+    const runId = submitting ? await activeRunPromise : null;
+    if (submitting && !runId) return false;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 5000);
     try {
-      const response = await fetch(`${config.url.replace(/\/+$/, "")}/rest/v1/rpc/${endpoint}`, {
+      const response = await fetch(`${config.url.replace(/\/+$/, "")}/functions/v1/mini-drive-scores`, {
         method: "POST",
         headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
-        body: JSON.stringify(submitting ? { p_score: scoreToSubmit } : {}),
+        body: JSON.stringify(submitting ? { action: "submit", run_id: runId, score: scoreToSubmit } : { action: "get" }),
         cache: "no-store",
         signal: controller.signal
       });
       if (!response.ok) throw new Error(`High score returned ${response.status}`);
       const value = await response.json();
-      if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid high score response");
-      globalHighScore = Math.max(globalHighScore ?? 0, value);
-      driveGlobalBest.textContent = `Best ${globalHighScore}`;
-      driveGlobalBest.title = "Shared high score across all players";
+      if (!Number.isSafeInteger(value?.high_score) || value.high_score < 0) throw new Error("Invalid high score response");
+      globalHighScore = Math.max(globalHighScore ?? 0, value.high_score);
+      updateBestLabel();
       return true;
     } catch (error) {
       console.info("Shared high score is temporarily unavailable.", error);
-      if (globalHighScore === null) {
-        driveGlobalBest.textContent = "Best offline";
-        driveGlobalBest.title = "Shared high score could not be reached";
-      }
       return false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  };
+  const requestDriveRun = async () => {
+    const config = window.SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey || location.protocol === "file:") return null;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(`${config.url.replace(/\/+$/, "")}/functions/v1/mini-drive-scores`, {
+        method: "POST",
+        headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "start" }),
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`Could not start score run (${response.status})`);
+      const value = await response.json();
+      return typeof value?.run_id === "string" ? value.run_id : null;
+    } catch (error) {
+      console.info("Shared score ticket is temporarily unavailable.", error);
+      return null;
     } finally {
       window.clearTimeout(timeout);
     }
@@ -1026,6 +1260,7 @@
     }
     jumpStartedAt = now;
     jumpLandingGraceUntil = 0;
+    playDriveSound(570, .085, "triangle");
   };
   const stopDriveAnimation = () => {
     if (gameFrame) cancelAnimationFrame(gameFrame);
@@ -1093,13 +1328,15 @@
         driveObstacle.hidden = true;
         spawnDelay = 1100;
         if (lives === 0) {
+          playDriveSound(145, .22, "sawtooth");
           finishDrive();
           return;
-        }
+        } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
         gameSpeed = Math.min(210, 120 + score * 4);
         driveScore.textContent = `Score ${score}`;
+        playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
         spawnDelay = Math.max(900, 1350 - score * 10) + Math.random() * 250;
       }
@@ -1128,6 +1365,7 @@
     lastGameFrame = 0;
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
+    activeRunPromise = requestDriveRun();
     updateGameState();
     driveScene.focus({ preventScroll: true });
     gameFrame = requestAnimationFrame(driveTick);
@@ -1247,6 +1485,7 @@
     updateGameState();
   };
   updateGameState();
+  updateBestLabel();
   void syncGlobalHighScore();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) void syncGlobalHighScore();
@@ -1338,9 +1577,11 @@
   render(SITE.social);
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
-    if (!remote) return;
-    if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
-    render(remote.social || SITE.social);
+    if (remote) {
+      if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
+      render(remote.social || SITE.social);
+    }
+    openSharedWallpaper();
   });
 
   const revealPage = async () => {
