@@ -119,6 +119,7 @@
                     <button class="drive-start" id="driveStart" type="button" disabled>Start</button>
                     <button class="drive-icon-button" id="drivePause" type="button" aria-label="Pause game" title="Pause" disabled>⏸</button>
                     <button class="drive-icon-button" id="driveReplay" type="button" aria-label="Restart game" title="Restart" disabled>↻</button>
+                    <button class="drive-icon-button drive-sound" id="driveSound" type="button" aria-label="Enable game sounds" aria-pressed="false" title="Turn game sounds on">🔇</button>
                   </div>
                   <div class="drive-scene" id="driveScene" data-world="city" role="group" aria-label="2D car game. Press Space or Arrow Up to jump." aria-describedby="driveMessage" tabindex="0">
                     <span class="drive-world-name" id="driveWorldName" aria-hidden="true">City</span>
@@ -210,15 +211,23 @@
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8"></rect><path class="lock-shackle-closed" d="M7 9V6.5a3 3 0 0 1 6 0V9"></path><path class="lock-shackle-open" d="M7 9V6.5a3 3 0 0 1 5.9-.7"></path></svg>
               <span id="objectLockLabel">Lock</span>
             </button>
-            <span id="turnInstructions">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</span>
+            <span id="turnInstructions"><span class="turn-desktop">Drag to turn · Arrow keys to adjust · Enter to flip · Home to reset</span><span class="turn-touch">Swipe sideways to turn · Tap to flip</span></span>
           </figcaption>
         </figure>
+      </section>
+
+      <section class="collections" aria-labelledby="collectionsTitle">
+        <div class="collections-heading">
+          <h2 id="collectionsTitle">Browse collections</h2>
+          <button type="button" data-collection="All">View all <span aria-hidden="true">↘</span></button>
+        </div>
+        <div class="collection-grid" id="collectionGrid"></div>
       </section>
 
       <div class="hero-stats bento-stats bento-tile" aria-label="Wallpaper collection summary">
         <div><strong id="wallpaperCount">0</strong><span>wallpapers</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
-        <div><strong>4</strong><span>collections</span></div>
+        <div><strong>4</strong><span>featured collections</span></div>
         <span class="stat-divider" aria-hidden="true"></span>
         <div><strong>Free</strong><span>to download</span></div>
       </div>
@@ -246,6 +255,7 @@
         <div class="collection-downloads-heading"><span>Download a collection</span><span>Full-quality ZIP</span></div>
         <div class="collection-downloads-list">
           <a href="downloads/collections/cars-wallpapers.zip" download><span class="download-label">Cars</span><span>ZIP ↓</span></a>
+          <a href="downloads/collections/characters-wallpapers.zip" download><span class="download-label">Characters</span><span>ZIP ↓</span></a>
           <a href="downloads/collections/desktop-wallpapers.zip" download><span class="download-label">Desktop</span><span>ZIP ↓</span></a>
           <a href="downloads/collections/ios-wallpapers.zip" download><span class="download-label">iOS</span><span>ZIP ↓</span></a>
           <a href="downloads/collections/patterns-wallpapers.zip" download><span class="download-label">Patterns</span><span>ZIP ↓</span></a>
@@ -258,21 +268,41 @@
           <input id="wallpaperSearch" type="search" placeholder="Search wallpapers" autocomplete="off" spellcheck="false">
           <kbd aria-hidden="true">/</kbd>
         </label>
-        <div class="filter-row">
-          <div class="chips" id="chips" role="group" aria-label="Filter wallpapers"></div>
-          <div class="sort-control">
-            <span class="sort-label" id="sortLabel">Sort by</span>
-            <div class="sort-picker" id="sortPicker">
-              <button class="sort-trigger" id="sortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu" aria-labelledby="sortLabel sortCurrent">
-                <span id="sortCurrent">Featured</span><span class="sort-chevron" aria-hidden="true"></span>
-              </button>
-              <div class="sort-menu" id="sortMenu" role="listbox" aria-labelledby="sortLabel" tabindex="-1" hidden>
-                <button class="sort-option" type="button" role="option" data-sort="featured" aria-selected="true"><span class="sort-option-label">Featured</span><span class="sort-check" aria-hidden="true">✓</span></button>
-                <button class="sort-option" type="button" role="option" data-sort="name-asc" aria-selected="false"><span class="sort-option-label">Name A–Z</span><span class="sort-check" aria-hidden="true">✓</span></button>
-                <button class="sort-option" type="button" role="option" data-sort="name-desc" aria-selected="false"><span class="sort-option-label">Name Z–A</span><span class="sort-check" aria-hidden="true">✓</span></button>
-                <button class="sort-option" type="button" role="option" data-sort="recent" aria-selected="false"><span class="sort-option-label">Recently added</span><span class="sort-check" aria-hidden="true">✓</span></button>
+        <div class="filter-tools">
+          <div class="filter-row">
+            <div class="chips" id="chips" role="group" aria-label="Filter wallpapers"></div>
+            <div class="sort-control">
+              <span class="sort-label" id="sortLabel">Sort by</span>
+              <div class="sort-picker" id="sortPicker">
+                <button class="sort-trigger" id="sortTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu" aria-labelledby="sortLabel sortCurrent">
+                  <span id="sortCurrent">Featured</span><span class="sort-chevron" aria-hidden="true"></span>
+                </button>
+                <div class="sort-menu" id="sortMenu" role="listbox" aria-labelledby="sortLabel" tabindex="-1" hidden>
+                  <button class="sort-option" type="button" role="option" data-sort="featured" aria-selected="true"><span class="sort-option-label">Featured</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                  <button class="sort-option" type="button" role="option" data-sort="name-asc" aria-selected="false"><span class="sort-option-label">Name A–Z</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                  <button class="sort-option" type="button" role="option" data-sort="name-desc" aria-selected="false"><span class="sort-option-label">Name Z–A</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                  <button class="sort-option" type="button" role="option" data-sort="recent" aria-selected="false"><span class="sort-option-label">Recently added</span><span class="sort-check" aria-hidden="true">✓</span></button>
+                </div>
               </div>
             </div>
+          </div>
+          <div class="visual-filters" aria-label="Filter by wallpaper shape and resolution">
+            <label class="visual-filter" for="orientationFilter">Shape
+              <select id="orientationFilter">
+                <option value="all">All shapes</option>
+                <option value="landscape">Landscape</option>
+                <option value="portrait">Portrait</option>
+                <option value="square">Square</option>
+              </select>
+            </label>
+            <label class="visual-filter" for="resolutionFilter">Minimum resolution
+              <select id="resolutionFilter">
+                <option value="any">Any size</option>
+                <option value="hd">HD · 1280 px+</option>
+                <option value="full-hd">Full HD · 1920 px+</option>
+                <option value="2k">2K+ · 2560 px+</option>
+              </select>
+            </label>
           </div>
         </div>
       </div>
@@ -283,8 +313,8 @@
     </section>
 
     <section class="wrap lower" aria-label="Follow Shahul">
-      <div class="follow-panel">
-        <canvas class="particle-wave" id="particleWave" aria-hidden="true"></canvas>
+      <div class="follow-panel" id="followPanel">
+        <canvas class="follow-particles" id="followParticles" aria-hidden="true"></canvas>
         <div class="follow-content">
           <p class="section-kicker">More from me</p>
           <h2>Follow along.</h2>
@@ -296,19 +326,22 @@
 
   </main>
 
-  <footer class="wrap footer"><a class="footer-brand" href="#home">Signature of Shahul</a><p>Made with the help of AI. <span>© <span id="year"></span> Shahul Ibrahim</span></p></footer>
+  <footer class="wrap footer"><a class="footer-brand" href="#home">Signature of Shahul</a><p>© <span id="year"></span> Shahul Ibrahim</p></footer>
   <button class="totop" id="totop" type="button" aria-label="Back to top">↑</button>
 
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
     <div class="preview-shell">
       <div class="preview-topline"><div><p class="section-kicker" id="previewCategory">Wallpaper preview</p><h2 id="previewTitle">Wallpaper</h2></div><button class="preview-close" id="previewClose" type="button" aria-label="Close preview">×</button></div>
-      <div class="preview-image-wrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" alt="" loading="lazy" decoding="async"><p class="preview-fallback" id="previewFallback" role="status" hidden>Wallpaper preview is unavailable. The download button can check whether the original file is available.</p><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
-      <div class="preview-bottom"><p id="previewDescription"></p><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a><span class="download-unavailable" id="previewDownloadUnavailable" role="status" hidden>Download is unavailable for this wallpaper.</span></div>
+      <div class="preview-image-wrap" id="previewImageWrap"><button class="preview-step preview-prev" id="previewPrev" type="button" aria-label="Previous wallpaper">←</button><img id="previewImage" alt="" data-fit="contain" loading="lazy" decoding="async"><p class="preview-fallback" id="previewFallback" role="status" hidden>Wallpaper preview is unavailable. The download button can check whether the original file is available.</p><button class="preview-step preview-next" id="previewNext" type="button" aria-label="Next wallpaper">→</button></div>
+      <div class="preview-details" aria-label="Wallpaper details"><span id="previewResolution">Resolution unavailable</span><span id="previewAspectRatio">Aspect ratio unavailable</span><span id="previewFileFormat">File format</span><span id="previewFileSize">File size unavailable</span></div>
+      <div class="preview-bottom"><p id="previewDescription"></p><div class="preview-actions"><button class="button button-outline preview-favorite" id="previewFavorite" type="button" aria-pressed="false">☆ Save</button><button class="button button-outline" id="previewFit" type="button" aria-pressed="false">Fill preview</button><button class="button button-outline" id="previewShare" type="button">Share</button><a class="button button-gold" id="previewDownload" href="#" download aria-label="Download"><span class="download-label">Download</span></a><span class="download-unavailable" id="previewDownloadUnavailable" role="status" hidden>Download is unavailable for this wallpaper.</span><span class="preview-share-status" id="previewShareStatus" role="status" aria-live="polite"></span></div></div>
     </div>
   </dialog>
 
   <script src="js/supabase-config.js"></script>
   <script src="projects.js"></script>
+  <script src="js/wallpaper-metadata.js"></script>
+  <script src="js/wallpaper-utils.js"></script>
   <script src="js/script.js"></script>
   <script>
     // Keep the site visible if the main script or its loader animation stalls.

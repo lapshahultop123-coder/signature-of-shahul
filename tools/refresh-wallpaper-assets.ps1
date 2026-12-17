@@ -36,7 +36,7 @@ foreach ($wallpaper in $wallpapers) {
   }
 }
 
-function New-UniqueWallpaperZip($files, $relativeRoot, $destination) {
+function New-UniqueWallpaperZip($files, $relativeRoot, $destination, $entryNameMap = @{}) {
   $temporaryZip = "$destination.rebuilding.zip"
   if (Test-Path -LiteralPath $temporaryZip) {
     Remove-Item -LiteralPath $temporaryZip -Force
@@ -49,7 +49,11 @@ function New-UniqueWallpaperZip($files, $relativeRoot, $destination) {
       $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
       if ($seen.ContainsKey($hash)) { continue }
       $seen[$hash] = $true
-      $entryName = $file.FullName.Substring($relativeRoot.TrimEnd('\').Length + 1).Replace('\', '/')
+      $entryName = if ($entryNameMap.ContainsKey($file.Name)) {
+        $entryNameMap[$file.Name]
+      } else {
+        $file.FullName.Substring($relativeRoot.TrimEnd('\').Length + 1).Replace('\', '/')
+      }
       $entry = $archive.CreateEntry($entryName, [System.IO.Compression.CompressionLevel]::Optimal)
       $inputStream = [System.IO.File]::OpenRead($file.FullName)
       $entryStream = $entry.Open()
@@ -71,14 +75,35 @@ if ($collections.Count -eq 0) {
 $collectionZipRoot = Join-Path $downloadsRoot "collections"
 New-Item -ItemType Directory -Path $collectionZipRoot -Force | Out-Null
 $allWallpaperFiles = @()
+$carFolder = Join-Path $wallpaperRoot "cars"
+$characterFileNames = @("car-04.webp", "car-11.webp", "car-18.webp")
+$characterFiles = @()
+if (Test-Path -LiteralPath $carFolder) {
+  $characterFiles = @(Get-ChildItem -LiteralPath $carFolder -File -Filter "*.webp" |
+    Where-Object { $_.Name -in $characterFileNames })
+}
+$characterZipNames = @{
+  "car-04.webp" = "Batman-wallpaper.webp"
+  "car-11.webp" = "Iron-Man-wallpaper.webp"
+  "car-18.webp" = "Spider-Man-emblem-wallpaper.webp"
+}
 foreach ($collectionPath in $collections) {
   $collectionName = Split-Path -Leaf $collectionPath
-  $wallpaperFiles = @(Get-ChildItem -LiteralPath $collectionPath -Recurse -File -Filter "*.webp")
+  $sourceFiles = @(Get-ChildItem -LiteralPath $collectionPath -Recurse -File -Filter "*.webp")
+  $allWallpaperFiles += $sourceFiles
+  $wallpaperFiles = $sourceFiles
+  if ($collectionName -eq "cars") {
+    $wallpaperFiles = @($sourceFiles | Where-Object {
+      $_.Name -notin $characterFileNames -and $_.Name -ne "car-19.webp"
+    })
+  }
   New-UniqueWallpaperZip $wallpaperFiles $collectionPath (Join-Path $collectionZipRoot "$collectionName-wallpapers.zip")
-  $allWallpaperFiles += $wallpaperFiles
+}
+if ($characterFiles.Count -gt 0) {
+  New-UniqueWallpaperZip $characterFiles $carFolder (Join-Path $collectionZipRoot "characters-wallpapers.zip") $characterZipNames
 }
 New-UniqueWallpaperZip $allWallpaperFiles $wallpaperRoot $zipPath
 
 $previewSize = (Get-ChildItem -LiteralPath $previewRoot -Recurse -File | Measure-Object Length -Sum).Sum
 Write-Host "Created $($wallpapers.Count) fast previews ($([math]::Round($previewSize / 1MB, 2)) MB total)."
-Write-Host "Updated downloads\all-wallpapers.zip and downloads\collections\*-wallpapers.zip with unique full-quality files."
+Write-Host "Updated the all-wallpapers ZIP and Cars, Characters, Desktop, iOS, and Patterns collection ZIPs with full-quality files."

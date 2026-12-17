@@ -17,8 +17,11 @@ Supabase data and the web fonts need an internet connection.
 2. Give it the next number in that collection, for example `car-26.webp`,
    `desktop-50.webp`, `ios-31.webp`, or `pattern-12.webp`.
 3. Double-click `tools/Refresh wallpaper assets.cmd`. It creates small previews
-   for the gallery, `downloads/all-wallpapers.zip`, and a separate ZIP for each
-   collection in `downloads/collections/`. Existing unchanged previews are kept.
+   for the gallery, `downloads/all-wallpapers.zip`, and separate Cars,
+   Characters, Desktop, iOS, and Patterns ZIPs in `downloads/collections/`.
+   The three character files are currently `car-04.webp`, `car-11.webp`, and
+   `car-18.webp`; update the mapping in the helper when this set changes.
+   Existing unchanged previews are kept.
    The original file stays in place for full-quality single downloads and ZIPs.
 4. In `projects.js`, copy one wallpaper object and change its details. Example:
 
@@ -37,8 +40,8 @@ Supabase data and the web fonts need an internet connection.
 
    For phone images, use a title such as `iOS wallpaper 31`, category `iOS`,
    and the `ios/ios-31.webp` path. Pattern images go in the Patterns collection.
-   Subject filters such as Heroes, Nature, Travel, Space, Abstract, and Tech are
-   selected from the images and their titles.
+   Subject filters such as Characters, Nature, Travel, Space, Abstract, and Tech
+   are mapped in `js/script.js` and project tags.
 5. To show it on the live website, push the original image, its generated
    preview, the updated ZIPs, and `projects.js` to GitHub. If the live Supabase
    table is enabled, also add a row under `portfolio_projects`. Set
@@ -52,13 +55,10 @@ show a New badge for 14 days. Use the `YYYY-MM-DD` date format.
 The image folder decides the Cars, Desktop, iOS, or Patterns collection. Subject
 filters are based on the image mapping in `js/script.js` and project tags.
 
-## Usage terms and creator credits
+## Image permissions and credits
 
-The project does not currently contain verified usage permissions or creator
-credits for every wallpaper. The `Usage terms & creator credits` section in
-`index.html` deliberately contains editable placeholders. Replace them with
-verified collection-specific terms and sources before publishing; do not infer
-commercial permission, attribution requirements, or image ownership.
+The website does not display usage-term or creator-credit placeholders. Verify
+permission and credit details for each image before publishing or sharing it.
 
 ## Update social links
 
