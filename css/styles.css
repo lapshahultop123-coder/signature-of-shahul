@@ -1,12 +1,12 @@
 :root {
   --background: #000000;
   --background-rgb: 0 0 0;
-  --surface: #1C1C24;
-  --surface-rgb: 28 28 36;
-  --surface-soft: #14141A;
-  --surface-soft-rgb: 20 20 26;
-  --surface-raised: #24242D;
-  --surface-deep-rgb: 17 17 23;
+  --surface: #18181F;
+  --surface-rgb: 24 24 31;
+  --surface-soft: #101014;
+  --surface-soft-rgb: 16 16 20;
+  --surface-raised: #22222B;
+  --surface-deep-rgb: 12 12 16;
   --gold: #D4AF37;
   --gold-rgb: 212 175 55;
   --gold-light: #F2D36F;
@@ -24,12 +24,12 @@
   --gold-wash: rgb(var(--gold-rgb) / .1);
   --surface-wash: rgb(var(--surface-rgb) / .64);
   --header-surface: rgb(var(--background-rgb) / .88);
-  --field-surface: #111116;
-  --media-surface: #101015;
-  --image-shimmer: linear-gradient(105deg, #15151b 22%, #272630 38%, #15151b 56%);
+  --field-surface: #101014;
+  --media-surface: #0C0C10;
+  --image-shimmer: linear-gradient(105deg, #101014 22%, #22222B 38%, #101014 56%);
   --panel-gradient: linear-gradient(145deg, rgb(var(--surface-rgb) / .95), rgb(var(--surface-deep-rgb) / .95));
-  --object-front: linear-gradient(145deg, rgb(33 32 38 / .98), rgb(13 13 17 / .99));
-  --object-back: linear-gradient(145deg, #292830, #15151B);
+  --object-front: linear-gradient(145deg, #18181F, #0C0C10);
+  --object-back: linear-gradient(145deg, #22222B, #101014);
   --cue-surface: rgb(var(--background-rgb) / .9);
   --cue-text: #FAFAFA;
   --cue-accent: #F2D36F;
