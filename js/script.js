@@ -157,7 +157,7 @@
     themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
     const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
     if (themeLabel) themeLabel.textContent = isLight ? "Dark theme" : "Light theme";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#F4F0E7" : "#0B0B0F");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#F5F5F7" : "#000000");
     if (persist) {
       try { localStorage.setItem("signature-of-shahul-theme", isLight ? "light" : "dark"); } catch {}
     }
@@ -297,10 +297,13 @@
     });
     const socialParams = new URLSearchParams({ select: "instagram,youtube,github", id: "eq.main", limit: "1" });
     try {
-      const [rows, socialRows] = await Promise.all([
+      const [projectResult, socialResult] = await Promise.allSettled([
         readTable("portfolio_projects", projectParams),
         readTable("portfolio_settings", socialParams)
       ]);
+      if (projectResult.status === "rejected") throw projectResult.reason;
+      const rows = projectResult.value;
+      const socialRows = socialResult.status === "fulfilled" ? socialResult.value : [];
       const projects = rows.map((row) => ({
         title: row.title,
         type: ({ wallpaper: "Wallpaper", app: "Apps", game: "Games", content: /\bgame\b/i.test(row.title || "") ? "Games" : "More", other: "More" })[String(row.project_type || "").toLowerCase()] || "",
@@ -900,12 +903,12 @@
     if (index >= 0) openPreview(index);
   };
   document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if (!dialog.open && event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       event.preventDefault();
       $("wallpaperSearch").focus();
     }
-    if (dialog.open && event.key === "ArrowLeft" && previewIndex > 0) { previewIndex -= 1; updatePreview(); }
-    if (dialog.open && event.key === "ArrowRight" && previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
+    if (dialog.open && event.key === "ArrowLeft" && previewIndex > 0) { event.preventDefault(); previewIndex -= 1; updatePreview(); }
+    if (dialog.open && event.key === "ArrowRight" && previewIndex < visibleProjects.length - 1) { event.preventDefault(); previewIndex += 1; updatePreview(); }
   });
 
   const search = $("wallpaperSearch");
