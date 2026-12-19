@@ -611,7 +611,7 @@
       image.height = isPortrait ? 640 : 400;
       image.loading = "lazy";
       image.decoding = "async";
-      image.fetchPriority = "low";
+      image.fetchPriority = index < 3 ? "auto" : "low";
       image.addEventListener("load", () => {
         media.classList.remove("media--loading");
         media.setAttribute("aria-busy", "false");
@@ -674,31 +674,6 @@
     body.append(actions);
     article.append(media, body);
 
-    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      let tiltFrame = 0;
-      let pointerX = 0;
-      let pointerY = 0;
-      article.addEventListener("pointermove", (event) => {
-        if (motion.matches) return;
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        if (tiltFrame) return;
-        tiltFrame = requestAnimationFrame(() => {
-          tiltFrame = 0;
-          const bounds = article.getBoundingClientRect();
-          const x = (pointerX - bounds.left) / bounds.width - .5;
-          const y = (pointerY - bounds.top) / bounds.height - .5;
-          article.style.setProperty("--card-x", `${(-y * 1.4).toFixed(2)}deg`);
-          article.style.setProperty("--card-y", `${(x * 1.4).toFixed(2)}deg`);
-        });
-      }, { passive: true });
-      article.addEventListener("pointerleave", () => {
-        if (tiltFrame) cancelAnimationFrame(tiltFrame);
-        tiltFrame = 0;
-        article.style.setProperty("--card-x", "0deg");
-        article.style.setProperty("--card-y", "0deg");
-      }, { passive: true });
-    }
     return article;
   };
 
@@ -713,7 +688,6 @@
       : `No ${plural} found`;
     $("loadMoreWrap").hidden = visible >= total;
     $("loadMore").textContent = `Show ${Math.min(pageSize, total - visible)} more wallpapers ↓`;
-    $("wallpaperCount").textContent = String(projects.filter((project) => String(project.type || project.project_type || "").toLowerCase() === "wallpaper").length);
   };
 
   const renderGallery = (animate = false) => {
@@ -1594,11 +1568,11 @@
     try {
       if (!motion.matches) {
         const signatureReady = signature?.decode
-          ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
+          ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 120))])
           : Promise.resolve();
         const introAnimation = signature?.getAnimations?.().find((animation) => animation.animationName === "signature-write");
         const introReady = introAnimation
-          ? Promise.race([introAnimation.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 900))])
+          ? Promise.race([introAnimation.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 180))])
           : Promise.resolve();
         await Promise.all([firstPaint, signatureReady, introReady]);
       } else {
@@ -1610,7 +1584,7 @@
         siteContent.removeAttribute("aria-hidden");
       }
       document.body.classList.add("is-ready");
-      if (loader) window.setTimeout(() => loader.remove(), motion.matches ? 0 : 320);
+      if (loader) window.setTimeout(() => loader.remove(), motion.matches ? 0 : 160);
     }
   };
   void revealPage();
