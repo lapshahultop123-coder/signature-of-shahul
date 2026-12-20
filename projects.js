@@ -7,6 +7,21 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Azure Steam Citadel",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi",
+        "Architecture"
+      ],
+      "description": "A teal and copper sky ark carries glass-domed cities over a vast canyon beneath a blue planetary sky.",
+      "size": "WEBP, 2.6 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/azure-steam-citadel.webp",
+      "image": "downloads/wallpapers/desktop/azure-steam-citadel.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Helios Orbital Forge",
       "description": "An immense orbital shipyard glows in the sunrise above a blue planet, with a starship docked among the platforms.",
       "category": "Space",
