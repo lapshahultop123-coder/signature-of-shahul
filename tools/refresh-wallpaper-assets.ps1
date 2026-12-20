@@ -67,7 +67,7 @@ function New-UniqueWallpaperZip($files, $relativeRoot, $destination, $entryNameM
 
 $collections = @("cars", "desktop", "ios", "patterns") |
   ForEach-Object { Join-Path $wallpaperRoot $_ } |
-  Where-Object { Test-Path -LiteralPath $_ }
+  Where-Object { (Test-Path -LiteralPath $_) -and @(Get-ChildItem -LiteralPath $_ -File -Filter "*.webp").Count -gt 0 }
 if ($collections.Count -eq 0) {
   throw "No wallpaper collections were found in downloads\wallpapers."
 }

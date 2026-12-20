@@ -233,7 +233,7 @@
       return folder === "ios" ? "Nature" : "Abstract";
     }
     if (folder === "patterns" && /^pattern-\d+\.webp$/.test(filename)) return "Patterns";
-    if (project.category && !["Cars", "Desktop", "iOS"].includes(project.category)) return project.category;
+    if (project.category) return project.category;
     if (collectionFor(project) === "Patterns") return "Patterns";
     if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Characters";
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
@@ -403,11 +403,11 @@
   }, {});
 
   const collectionCovers = {
-    Cars: "cars/car-06",
-    Desktop: "desktop/desktop-47",
-    Patterns: "patterns/pattern-09"
+    Cars: "cars/rainy-neon-hypercar-in-the-city",
+    Desktop: "desktop/lanternlit-sakura-street-and-pagoda",
+    iOS: "ios/rainy-sakura-lantern-street-to-the-pagoda"
   };
-  const filterCollections = [...Object.keys(collectionCovers), "iOS"];
+  const filterCollections = Object.keys(collectionCovers);
   const renderCollections = () => {
     const counts = categoryCounts();
     const grid = $("collectionGrid");
@@ -1556,7 +1556,10 @@
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
     if (remote) {
-      if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
+      // Publish only the owner's curated local wallpapers. Remote non-wallpaper
+      // content can still appear when it is added later.
+      const otherContent = remote.projects.filter((project) => project.type !== "Wallpaper");
+      projects = uniqueProjects([...SITE.projects, ...otherContent]);
       render(remote.social || SITE.social);
     }
     openSharedWallpaper();
