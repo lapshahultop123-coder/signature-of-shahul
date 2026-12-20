@@ -1482,7 +1482,7 @@
         ], { duration: 450, easing: "ease-out" });
         driveObstacle.hidden = true;
         obstacleWidth = 0;
-        spawnDelay = 1250;
+        spawnDelay = 750;
         if (lives === 0) {
           playDriveSound(145, .22, "sawtooth");
           finishDrive();
@@ -1491,12 +1491,12 @@
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
         if (score % 7 === 0) cycleDriveWorld();
-        gameSpeed = Math.min(300, 190 + score * 3);
+        gameSpeed = Math.min(360, 250 + score * 4);
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
         obstacleWidth = 0;
-        spawnDelay = Math.max(980, 1400 - score * 8) + Math.random() * 320;
+        spawnDelay = Math.max(620, 900 - score * 8) + Math.random() * 180;
       }
     }
     gameFrame = requestAnimationFrame(driveTick);
@@ -1510,8 +1510,8 @@
     refreshDriveMetrics();
     obstacleWidth = 0;
     setDriveWorld(0);
-    gameSpeed = 190;
-    spawnDelay = 1000;
+    gameSpeed = 250;
+    spawnDelay = 350;
     obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
