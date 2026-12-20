@@ -7,6 +7,48 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Emerald Tide Armada",
+      "description": "A sleek fleet floats above emerald waters and rocky islands in the golden evening light.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.4 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/emerald-tide-armada.webp",
+      "image": "downloads/wallpapers/desktop/emerald-tide-armada.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Aurum Sky Citadel",
+      "description": "A golden floating city rises above desert dunes beneath a sunlit sky and distant moons.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.1 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/aurum-sky-citadel.webp",
+      "image": "downloads/wallpapers/desktop/aurum-sky-citadel.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Inferno Leviathan",
+      "description": "A dark mothership glows red above a canyon filled with lava falls and volcanic clouds.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.1 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/inferno-leviathan.webp",
+      "image": "downloads/wallpapers/desktop/inferno-leviathan.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Aetherfall — Leviathans of the Crimson Wastes",
       "description": "A colossal alien fleet drifts above a red rocky planet under a blazing orange sky.",
       "size": "WEBP, 2.2 MB",
