@@ -7,6 +7,28 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Epic Gas Giant Over Alien Moonscape",
+      "category": "Space",
+      "description": "A vast ringed gas giant hangs above a rocky alien landscape in warm golden light.",
+      "size": "WEBP, 2.0 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/epic-gas-giant-over-alien-moonscape.webp",
+      "image": "downloads/wallpapers/desktop/epic-gas-giant-over-alien-moonscape.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Moonlit Mountain Lake Serenity",
+      "category": "Nature",
+      "description": "A moonlit mountain lake with a silhouetted tree and misty peaks reflected in the water.",
+      "size": "WEBP, 1.3 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/moonlit-mountain-lake-serenity.webp",
+      "image": "downloads/wallpapers/desktop/moonlit-mountain-lake-serenity.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Lanternlit Sakura Street and Pagoda",
       "type": "Wallpaper",
       "category": "Travel",
