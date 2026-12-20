@@ -19,14 +19,17 @@ test("only low jumps intersect a hazard", () => {
   assert.equal(hitsObstacle({ ...geometry, obstacleLeft: 150, height: 0 }), false);
 });
 
-test("a correctly timed jump clears each obstacle at the starting speed", () => {
-  for (const type of ["spikes", "wreck"]) {
-    const width = type === "wreck" ? 54 : 42;
-    let collisions = 0;
-    for (let elapsed = 0; elapsed <= jumpDuration; elapsed += 8) {
-      const obstacleLeft = 85 + 230 * (jumpDuration / 2 - elapsed) / 1000 - width / 2;
-      if (hitsObstacle({ carLeft: 50, carWidth: 70, obstacleLeft, obstacleWidth: width, height: jumpHeightAt(elapsed), type })) collisions++;
+test("a correctly timed jump clears each obstacle throughout the speed range", () => {
+  for (const speed of [230, 275, 320]) {
+    for (const type of ["spikes", "wreck"]) {
+      const width = type === "wreck" ? 54 : 42;
+      let collisions = 0;
+      for (let elapsed = 0; elapsed <= jumpDuration; elapsed += 8) {
+        const obstacleLeft = 85 + speed * (jumpDuration / 2 - elapsed) / 1000 - width / 2;
+        if (hitsObstacle({ carLeft: 50, carWidth: 70, obstacleLeft, obstacleWidth: width, height: jumpHeightAt(elapsed), type })) collisions++;
+      }
+      assert.equal(collisions, 0, `${type} at ${speed}px/s`);
     }
-    assert.equal(collisions, 0, type);
   }
 });
+
