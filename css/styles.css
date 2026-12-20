@@ -45,14 +45,14 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --background: #E5E5E3;
-  --background-rgb: 229 229 227;
-  --surface: #EEEEEC;
-  --surface-rgb: 238 238 236;
-  --surface-soft: #DEDEDC;
-  --surface-soft-rgb: 222 222 220;
-  --surface-raised: #D8D8D6;
-  --surface-deep-rgb: 226 226 224;
+  --background: #D4D4D1;
+  --background-rgb: 212 212 209;
+  --surface: #DEDEDB;
+  --surface-rgb: 222 222 219;
+  --surface-soft: #CDCDCA;
+  --surface-soft-rgb: 205 205 202;
+  --surface-raised: #C8C8C5;
+  --surface-deep-rgb: 212 212 209;
   --gold: #805C0D;
   --gold-rgb: 128 92 13;
   --gold-light: #694A08;
@@ -68,14 +68,14 @@ html[data-theme="light"] {
   --white-line: rgb(35 35 48 / .1);
   --gold-line: rgb(var(--gold-rgb) / .42);
   --gold-wash: rgb(var(--gold-rgb) / .09);
-  --surface-wash: rgb(255 255 255 / .84);
-  --header-surface: #E8E8E6;
-  --field-surface: #EEEEEC;
-  --media-surface: #DADAD8;
+  --surface-wash: rgb(222 222 219 / .88);
+  --header-surface: #D8D8D5;
+  --field-surface: #D2D2CF;
+  --media-surface: #C6C6C3;
   --image-shimmer: linear-gradient(105deg, #F3F1EB 22%, #E7E2D6 38%, #F3F1EB 56%);
-  --panel-gradient: linear-gradient(145deg, #EEEEEC, #E4E4E2);
-  --object-front: linear-gradient(145deg, #EAEAE8, #DEDEDC);
-  --object-back: linear-gradient(145deg, #D8D8D6, #E6E6E4);
+  --panel-gradient: linear-gradient(145deg, #DEDEDB, #D4D4D1);
+  --object-front: linear-gradient(145deg, #DADAD7, #CECECB);
+  --object-back: linear-gradient(145deg, #C8C8C5, #D6D6D3);
   --cue-surface: rgb(33 29 22 / .92);
   --cue-text: #FFFCF5;
   --cue-accent: #F2D36F;
@@ -403,23 +403,23 @@ kbd { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: cen
 .follow-panel .social { justify-content: center; margin-top: 1.25rem; }
 html[data-theme="light"] .follow-panel { border-color: var(--line); border-top-color: var(--gold); background: var(--panel-gradient); box-shadow: 0 6px 20px rgb(35 35 48 / .045); }
 html[data-theme="light"] .follow-panel .section-kicker { color: var(--gold-light); }
-html[data-theme="light"] .follow-panel .social a { border-color: rgb(var(--gold-rgb) / .42); background: rgb(255 255 255 / .86); color: var(--text); }
+html[data-theme="light"] .follow-panel .social a { border-color: rgb(var(--gold-rgb) / .32); background: var(--surface); color: var(--text); }
 html[data-theme="light"] .top { backdrop-filter: none; -webkit-backdrop-filter: none; }
 html[data-theme="light"] .ambient::before,
 html[data-theme="light"] .hero-art::before { display: none; }
 html[data-theme="light"] .object-face { box-shadow: inset 0 1px rgb(255 255 255 / .2), 0 8px 24px rgb(35 35 35 / .12); }
 html[data-theme="light"] .social a,
-html[data-theme="light"] .follow-panel .social a { background: #E6E6E4; border-color: #C9C9C5; }
+html[data-theme="light"] .follow-panel .social a { background: #D6D6D3; border-color: #BDBDB9; }
 html[data-theme="light"] .bento-stats,
 html[data-theme="light"] .bento-about,
 html[data-theme="light"] .wallpaper-card { box-shadow: 0 5px 16px rgb(35 35 48 / .055); }
 html[data-theme="light"] .button-gold { background: #D6B958; border-color: #B79B42; color: #211A09; box-shadow: 0 3px 12px rgb(70 55 15 / .1); }
-html[data-theme="light"] .button-gold:hover { background: #F0D477; border-color: #B28A2D; color: #211A09; }
+html[data-theme="light"] .button-gold:hover { background: #DEC46C; border-color: #A58A38; color: #211A09; }
 html[data-theme="light"] .preview-dialog { border-color: var(--line); box-shadow: 0 18px 60px rgb(35 35 48 / .18); }
 html[data-theme="light"] .preview-dialog::backdrop { background: rgb(35 35 48 / .48); backdrop-filter: none; }
 html[data-theme="light"] .preview-cue,
 html[data-theme="light"] .card-favorite,
-html[data-theme="light"] .preview-step { background: #FFFFFF; color: #24242B; border-color: #DEDEE3; backdrop-filter: none; }
+html[data-theme="light"] .preview-step { background: #D8D8D5; color: #24242B; border-color: #BDBDB9; backdrop-filter: none; }
 html[data-theme="light"] .preview-cue span { color: var(--gold); }
 .lower h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
 .lower p:not(.section-kicker) { max-width: 38rem; margin-top: .6rem; color: var(--muted); font-size: .88rem; }

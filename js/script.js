@@ -157,7 +157,7 @@
     themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
     const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
     if (themeLabel) themeLabel.textContent = isLight ? "Dark theme" : "Light theme";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#F5F5F7" : "#000000");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#D4D4D1" : "#000000");
     if (persist) {
       try { localStorage.setItem("signature-of-shahul-theme", isLight ? "light" : "dark"); } catch {}
     }
