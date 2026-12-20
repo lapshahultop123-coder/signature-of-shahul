@@ -1165,6 +1165,7 @@
   const plaqueGame = $("plaqueGame");
   const plaqueGameFace = plaqueGame.closest(".object-face--back");
   const driveScene = $("driveScene");
+  const driveOpen = $("driveOpen");
   const driveCar = $("driveCar");
   const driveObstacle = $("driveObstacle");
   const driveScore = $("driveScore");
@@ -1190,6 +1191,8 @@
   const driveWorlds = ["city", "summer", "rainy", "spring", "desert", "forest", "winter", "ice", "bridge"];
   const driveWorldLabels = ["City", "Summer", "Rainy", "Spring", "Desert", "Forest", "Winter", "Ice", "Long Bridge"];
   const driveWorldName = $("driveWorldName");
+  const driveWorldLayers = new Map(driveWorlds.map((world) => [world, driveScene.querySelector(`.drive-world--${world}`)]));
+  let worldTransitionTimer = 0;
   let selectedCar = 0;
   let worldIndex = 0;
   let gameState = "ready";
@@ -1276,7 +1279,9 @@
     if (driveSoundEnabled) playDriveSound(660, .09);
   });
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
-  const canPlayDrive = () => isLocked && isBackFacing();
+  // Locking the plaque is optional. The game controls are ready as soon as its
+  // back is visible; the lock remains available to prevent accidental turns.
+  const canPlayDrive = () => isBackFacing();
   const updateBestLabel = () => {
     if (globalHighScore !== null) {
       driveGlobalBest.textContent = `Best ${globalHighScore}`;
@@ -1354,13 +1359,32 @@
   const setDriveMessage = (message) => {
     if (driveMessage.textContent !== message) driveMessage.textContent = message;
   };
-  const cycleDriveWorld = () => {
-    worldIndex = (worldIndex + 1) % driveWorlds.length;
-    driveScene.dataset.world = driveWorlds[worldIndex];
-    driveWorldName.textContent = driveWorldLabels[worldIndex];
-    driveScene.classList.add("is-world-shifting");
-    window.setTimeout(() => driveScene.classList.remove("is-world-shifting"), 700);
+  const setDriveWorld = (index, animate = false) => {
+    const currentLayer = driveScene.querySelector(".drive-world.is-current");
+    const nextIndex = (index + driveWorlds.length) % driveWorlds.length;
+    const nextWorld = driveWorlds[nextIndex];
+    const nextLayer = driveWorldLayers.get(nextWorld);
+    if (worldTransitionTimer) window.clearTimeout(worldTransitionTimer);
+    driveWorldLayers.forEach((layer) => layer?.classList.remove("is-current", "is-exiting"));
+    if (animate && currentLayer && currentLayer !== nextLayer) currentLayer.classList.add("is-exiting");
+    nextLayer?.classList.add("is-current");
+    worldIndex = nextIndex;
+    driveScene.dataset.world = nextWorld;
+    driveWorldName.textContent = driveWorldLabels[nextIndex];
+    const shouldFade = Boolean(animate && currentLayer && currentLayer !== nextLayer);
+    driveScene.classList.toggle("is-world-shifting", shouldFade);
+    if (shouldFade) {
+      worldTransitionTimer = window.setTimeout(() => {
+        currentLayer.classList.remove("is-exiting");
+        driveScene.classList.remove("is-world-shifting");
+        worldTransitionTimer = 0;
+      }, 760);
+    }
   };
+  const cycleDriveWorld = () => {
+    setDriveWorld(worldIndex + 1, true);
+  };
+  setDriveWorld(0);
   const updateDriveLives = () => {
     lifeWheels.forEach((wheel, index) => wheel.classList.toggle("is-lost", index >= lives));
     driveLives.setAttribute("aria-label", `${lives} of 4 wheel lives remaining`);
@@ -1424,7 +1448,7 @@
     if (spawnDelay > 0) {
       spawnDelay -= delta;
       if (spawnDelay <= 0) {
-        obstacleType = obstaclesSpawned % 2 === 0 ? "spikes" : "wreck";
+        obstacleType = ["spikes", "cone", "wreck", "barrier"][obstaclesSpawned % 4];
         obstaclesSpawned += 1;
         driveObstacle.dataset.type = obstacleType;
         driveObstacle.hidden = false;
@@ -1455,7 +1479,7 @@
         ], { duration: 450, easing: "ease-out" });
         driveObstacle.hidden = true;
         obstacleWidth = 0;
-        spawnDelay = 1100;
+        spawnDelay = 1250;
         if (lives === 0) {
           playDriveSound(145, .22, "sawtooth");
           finishDrive();
@@ -1463,13 +1487,13 @@
         } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
-        if (score % 4 === 0) cycleDriveWorld();
-        gameSpeed = Math.min(320, 230 + score * 4);
+        if (score % 7 === 0) cycleDriveWorld();
+        gameSpeed = Math.min(300, 190 + score * 3);
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
         obstacleWidth = 0;
-        spawnDelay = Math.max(900, 1350 - score * 10) + Math.random() * 250;
+        spawnDelay = Math.max(980, 1400 - score * 8) + Math.random() * 320;
       }
     }
     gameFrame = requestAnimationFrame(driveTick);
@@ -1482,12 +1506,9 @@
     obstaclesSpawned = 0;
     refreshDriveMetrics();
     obstacleWidth = 0;
-    worldIndex = 0;
-    driveScene.dataset.world = driveWorlds[worldIndex];
-    driveWorldName.textContent = driveWorldLabels[worldIndex];
-    driveScene.classList.remove("is-world-shifting");
-    gameSpeed = 230;
-    spawnDelay = 700;
+    setDriveWorld(0);
+    gameSpeed = 190;
+    spawnDelay = 1000;
     obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
@@ -1528,8 +1549,8 @@
   };
   const updateGameState = () => {
     const backFacing = isBackFacing();
-    const canPlay = isLocked && backFacing;
-    if ((!backFacing || !isLocked) && gameState === "running") pauseDrive();
+    const canPlay = backFacing;
+    if (!backFacing && gameState === "running") pauseDrive();
     plaqueGameFace.inert = !backFacing;
     plaqueGameFace.setAttribute("aria-hidden", String(!backFacing));
     driveStart.disabled = !canPlay || gameState !== "ready";
@@ -1550,9 +1571,15 @@
     else if (gameState === "paused") setDriveMessage("Paused. ▶ resumes · ↻ restarts · Home selects car.");
     else if (gameState === "over") setDriveMessage(`GAME OVER · Score ${score}. ↻ restarts · Home selects car.`);
     else if (!backFacing) setDriveMessage("Turn the plaque around to open Mini Drive.");
-    else if (!isLocked) setDriveMessage("Lock the plaque to choose a car and play.");
-    else setDriveMessage("Choose a car, Start, and jump. Scenery changes as you drive.");
+    else setDriveMessage("Choose a car, Start, and jump. Worlds change every 7 clean passes.");
+    driveOpen.textContent = backFacing ? "Show signature" : "Play Mini Drive";
+    driveOpen.setAttribute("aria-label", backFacing ? "Show signature" : "Play Mini Drive");
   };
+  driveOpen.addEventListener("click", () => {
+    rotateY = ((rotateY + 180) % 360 + 360) % 360;
+    rotateX = -8;
+    paintRotation();
+  });
   objectLock.addEventListener("click", () => {
     if (isLocked && gameState === "running") pauseDrive();
     isLocked = !isLocked;
