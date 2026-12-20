@@ -619,6 +619,35 @@ html[data-theme="light"] .preview-cue span { color: var(--gold); }
   .card-meta { font-size: .65rem; }
   .card-download { min-height: 44px; padding-inline: .82rem; font-size: .73rem; }
 }
+.downloads .section-top { align-items: end; padding-bottom: 1rem; }
+.downloads .collection-downloads { margin-top: 0; padding: .65rem 0; border: 0; border-block: 1px solid var(--soft-line); border-radius: 0; background: transparent; }
+.downloads .collection-downloads-list a { border-radius: 8px; border-color: var(--line); background: var(--surface-wash); }
+.downloads .library-toolbar { display: grid; grid-template-columns: minmax(12rem, 1fr) auto auto; align-items: center; gap: .8rem 1rem; margin-top: 1.25rem; padding: .9rem; border: 1px solid var(--soft-line); border-radius: 12px; background: var(--surface-wash); }
+.downloads .filter-tools, .downloads .filter-row { display: contents; }
+.downloads .search-box { grid-column: 1; grid-row: 1; border-radius: 8px; }
+.downloads .sort-control { grid-column: 2; grid-row: 1; margin: 0; }
+.downloads .visual-filters { grid-column: 3; grid-row: 1; }
+.downloads .chips { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: .3rem; padding: .25rem 0 .1rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.downloads .chips button { flex: 0 0 auto; min-height: 40px; border-radius: 8px; padding-inline: .7rem; }
+.downloads .chips button[aria-pressed="true"] { background: var(--gold-wash); border-color: var(--gold-line); }
+.downloads .sort-trigger, .downloads .visual-filter select { border-radius: 8px; }
+.downloads .sort-picker { min-width: 8rem; }
+.downloads .visual-filter { gap: .3rem; }
+@media (max-width: 1050px) {
+  .downloads .library-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .downloads .visual-filters { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .downloads .library-toolbar { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: .7rem; }
+  .downloads .search-box, .downloads .sort-control, .downloads .chips, .downloads .visual-filters { grid-column: 1; grid-row: auto; }
+  .downloads .search-box { order: 0; }
+  .downloads .chips { order: 1; }
+  .downloads .sort-control { order: 2; justify-content: space-between; }
+  .downloads .visual-filters { order: 3; justify-content: stretch; }
+  .downloads .visual-filter { flex: 1 1 8rem; }
+  .downloads .chips button { min-height: 44px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
