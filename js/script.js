@@ -1088,10 +1088,10 @@
   let obstacleX = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
-  let gameSpeed = 120;
+  const { jumpDuration, jumpHeightAt, hitsObstacle } = DrivePhysics;
+  let gameSpeed = 230;
   let jumpStartedAt = 0;
   let jumpQueued = false;
-  let jumpLandingGraceUntil = 0;
   let jumpHeight = 0;
   let pointerId = null;
   let lastX = 0;
@@ -1241,11 +1241,10 @@
     if (gameState !== "running" || !canPlayDrive()) return;
     const now = performance.now();
     if (jumpStartedAt) {
-      jumpQueued = true;
+      if (now - jumpStartedAt >= jumpDuration - 100) jumpQueued = true;
       return;
     }
     jumpStartedAt = now;
-    jumpLandingGraceUntil = 0;
     playDriveSound(570, .085, "triangle");
   };
   const stopDriveAnimation = () => {
@@ -1263,26 +1262,23 @@
   };
   const driveTick = (now) => {
     if (gameState !== "running") return;
-    const delta = Math.min(40, lastGameFrame ? now - lastGameFrame : 16);
+    const frameTime = lastGameFrame ? Math.max(0, now - lastGameFrame) : 16;
+    const delta = Math.min(40, frameTime);
+    if (jumpStartedAt && frameTime > delta) jumpStartedAt += frameTime - delta;
     lastGameFrame = now;
     if (jumpStartedAt) {
-      const progress = (now - jumpStartedAt) / 560;
+      const progress = (now - jumpStartedAt) / jumpDuration;
       if (progress >= 1) {
         if (jumpQueued) {
           jumpStartedAt = now;
           jumpQueued = false;
-          jumpLandingGraceUntil = 0;
           paintJump(0);
         } else {
           jumpStartedAt = 0;
-          jumpLandingGraceUntil = now + 140;
           paintJump(0);
         }
       } else {
-        const arc = progress < .32
-          ? Math.pow(progress / .32, .58)
-          : Math.pow(Math.max(0, 1 - (progress - .32) / .68), .72);
-        paintJump(arc * 56);
+        paintJump(jumpHeightAt(now - jumpStartedAt));
       }
     }
     if (spawnDelay > 0) {
@@ -1299,12 +1295,10 @@
     } else {
       obstacleX -= gameSpeed * delta / 1000;
       driveObstacle.style.left = `${obstacleX}px`;
-      const obstacleWidth = driveObstacle.getBoundingClientRect().width;
+      const obstacleWidth = driveObstacle.offsetWidth;
       const carLeft = driveCar.offsetLeft;
-      const carRight = carLeft + driveCar.getBoundingClientRect().width;
-      const overlaps = obstacleX < carRight - 7 && obstacleX + obstacleWidth > carLeft + 7;
-      const jumpClearsHazard = jumpStartedAt > 0 || now <= jumpLandingGraceUntil;
-      if (overlaps && !jumpClearsHazard) {
+      const carWidth = driveCar.offsetWidth;
+      if (hitsObstacle({ carLeft, carWidth, obstacleLeft: obstacleX, obstacleWidth, height: jumpHeight, type: obstacleType })) {
         lives = Math.max(0, lives - 1);
         updateDriveLives();
         driveCar.classList.remove("is-hit");
@@ -1320,7 +1314,7 @@
         } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
-        gameSpeed = Math.min(210, 120 + score * 4);
+        gameSpeed = Math.min(320, 230 + score * 4);
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
@@ -1335,13 +1329,12 @@
     score = 0;
     lives = 4;
     obstaclesSpawned = 0;
-    gameSpeed = 120;
-    spawnDelay = 1000;
+    gameSpeed = 230;
+    spawnDelay = 700;
     obstacleX = driveScene.clientWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
     jumpQueued = false;
-    jumpLandingGraceUntil = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveCar.classList.remove("is-hit");
@@ -1368,7 +1361,6 @@
     if (gameState !== "paused" || !canPlayDrive()) return;
     const pauseDuration = performance.now() - pausedAt;
     if (jumpStartedAt) jumpStartedAt += pauseDuration;
-    if (jumpLandingGraceUntil > pausedAt) jumpLandingGraceUntil += pauseDuration;
     gameState = "running";
     lastGameFrame = 0;
     driveScene.classList.remove("is-paused");
@@ -1433,7 +1425,6 @@
     spawnDelay = 0;
     jumpStartedAt = 0;
     jumpQueued = false;
-    jumpLandingGraceUntil = 0;
     paintJump(0);
     driveObstacle.hidden = true;
     driveGameOver.hidden = true;
@@ -1458,7 +1449,7 @@
   });
   document.addEventListener("keydown", (event) => {
     if (gameState !== "running" || !canPlayDrive()) return;
-    if (event.code === "Space" || event.key === "ArrowUp") {
+    if (!event.repeat && (event.code === "Space" || event.key === "ArrowUp")) {
       if (event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, a, [contenteditable='true']")) return;
       event.preventDefault();
       jumpDriveCar();
@@ -1474,6 +1465,7 @@
   updateBestLabel();
   void syncGlobalHighScore();
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseDrive();
     if (!document.hidden) void syncGlobalHighScore();
   });
   window.setInterval(() => {
