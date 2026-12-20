@@ -1615,9 +1615,4 @@
 
   const bulkDownload = document.querySelector(".bulk-download");
   bindDownloadCheck(bulkDownload, "Download all");
-  document.querySelectorAll(".collection-downloads-list a[download]").forEach((link) => {
-    const collection = link.querySelector(".download-label")?.textContent || "collection";
-    link.setAttribute("aria-label", `Download ${collection} wallpaper collection ZIP`);
-    bindDownloadCheck(link, collection);
-  });
 })();
