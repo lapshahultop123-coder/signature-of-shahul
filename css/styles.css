@@ -72,7 +72,7 @@ html[data-theme="light"] {
   --header-surface: #D8D8D5;
   --field-surface: #D2D2CF;
   --media-surface: #C6C6C3;
-  --image-shimmer: linear-gradient(105deg, #F3F1EB 22%, #E7E2D6 38%, #F3F1EB 56%);
+  --image-shimmer: linear-gradient(105deg, #CDCDCA 22%, #DEDEDB 38%, #CDCDCA 56%);
   --panel-gradient: linear-gradient(145deg, #DEDEDB, #D4D4D1);
   --object-front: linear-gradient(145deg, #DADAD7, #CECECB);
   --object-back: linear-gradient(145deg, #C8C8C5, #D6D6D3);
@@ -405,6 +405,10 @@ html[data-theme="light"] .follow-panel { border-color: var(--line); border-top-c
 html[data-theme="light"] .follow-panel .section-kicker { color: var(--gold-light); }
 html[data-theme="light"] .follow-panel .social a { border-color: rgb(var(--gold-rgb) / .32); background: var(--surface); color: var(--text); }
 html[data-theme="light"] .top { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="light"] body::before { display: none; }
+html[data-theme="light"] .loader-signature { filter: var(--signature-filter); }
+html[data-theme="light"] .loader-mark,
+html[data-theme="light"] .loader-particle { box-shadow: none; }
 html[data-theme="light"] .ambient::before,
 html[data-theme="light"] .hero-art::before { display: none; }
 html[data-theme="light"] .object-face { box-shadow: inset 0 1px rgb(255 255 255 / .2), 0 8px 24px rgb(35 35 35 / .12); }
