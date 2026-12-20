@@ -663,7 +663,7 @@ html[data-theme="light"] .preview-cue span { color: var(--gold); }
 #resolutionFilterMenu { right: 0; left: auto; width: max(100%, 12rem); }
 .filter-menu .sort-option { min-height: 42px; border-radius: 10px; }
 .filter-menu .sort-option:focus-visible { outline: 2px solid var(--gold-light); outline-offset: -2px; }
-.signature-object { width: min(92%, 480px); min-height: 260px; }
+.signature-object { width: min(98%, 530px); min-height: 280px; }
 .object-face--back { padding: 1.1rem; }
 .drive-scene { min-height: 130px; }
 .drive-game { gap: .45rem; }
@@ -682,7 +682,7 @@ html[data-theme="light"] .preview-cue span { color: var(--gold); }
   .downloads .visual-filters { order: 3; justify-content: stretch; }
   .downloads .visual-filter { flex: 1 1 8rem; }
   .downloads .chips button { min-height: 44px; }
-  .signature-object { width: min(96%, 400px); min-height: 235px; }
+  .signature-object { width: min(98%, 430px); min-height: 250px; }
   .filter-picker { width: 100%; min-width: 0; }
   .filter-picker .filter-trigger { min-height: 44px; }
   .filter-picker .filter-menu { max-width: calc(100vw - 2rem); }
