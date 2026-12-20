@@ -7,6 +7,20 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Obsidian Armada",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "description": "A dark spacecraft and its fleet pass above a glowing blue planet and a fractured moon.",
+      "size": "WEBP, 2.1 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/obsidian-armada.webp",
+      "image": "downloads/wallpapers/desktop/obsidian-armada.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Emerald Tide Armada",
       "description": "A sleek fleet floats above emerald waters and rocky islands in the golden evening light.",
       "category": "Space",
