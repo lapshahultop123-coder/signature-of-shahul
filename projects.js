@@ -7,6 +7,21 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Dune Horizon Ark",
+      "category": "Space",
+      "tags": [
+        "Nature",
+        "Sci-Fi"
+      ],
+      "description": "A massive bronze skyship crosses a dusty desert frontier as rovers travel beneath the amber sunset.",
+      "size": "WEBP, 2.2 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/dune-horizon-ark.webp",
+      "image": "downloads/wallpapers/desktop/dune-horizon-ark.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Verdant Ark",
       "category": "Space",
       "tags": [
