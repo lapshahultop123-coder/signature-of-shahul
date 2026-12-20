@@ -259,6 +259,7 @@
   const uniqueProjects = (items) => {
     const seen = new Set();
     return items.filter((project) => {
+      if (categoryFor(project) === "Characters") return false;
       const key = canonicalImage(project);
       if (seen.has(key)) return false;
       seen.add(key);
@@ -396,7 +397,6 @@
 
   const collectionCovers = {
     Cars: "cars/car-06",
-    Characters: "cars/car-11",
     Desktop: "desktop/desktop-47",
     Patterns: "patterns/pattern-09"
   };

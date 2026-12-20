@@ -40,16 +40,6 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-03.webp"
   },
   {
-    "title": "Batman wallpaper",
-    "type": "Wallpaper",
-    "category": "Characters",
-    "description": "A dark Batman-themed wallpaper.",
-    "link": "",
-    "download": "downloads/wallpapers/cars/car-04.webp",
-    "size": "WEBP, 0.1 MB",
-    "image": "downloads/wallpapers/cars/car-04.webp"
-  },
-  {
     "title": "Car wallpaper 05",
     "type": "Wallpaper",
     "category": "Cars",
@@ -110,16 +100,6 @@ const SITE = {
     "image": "downloads/wallpapers/cars/car-10.webp"
   },
   {
-    "title": "Iron Man wallpaper",
-    "type": "Wallpaper",
-    "category": "Characters",
-    "description": "A bold Iron Man-themed wallpaper.",
-    "link": "",
-    "download": "downloads/wallpapers/cars/car-11.webp",
-    "size": "WEBP, 0.1 MB",
-    "image": "downloads/wallpapers/cars/car-11.webp"
-  },
-  {
     "title": "Car wallpaper 12",
     "type": "Wallpaper",
     "category": "Cars",
@@ -178,16 +158,6 @@ const SITE = {
     "download": "downloads/wallpapers/cars/car-17.webp",
     "size": "WEBP, 0.1 MB",
     "image": "downloads/wallpapers/cars/car-17.webp"
-  },
-  {
-    "title": "Spider-Man emblem wallpaper",
-    "type": "Wallpaper",
-    "category": "Characters",
-    "description": "A monochrome Spider-Man emblem wallpaper.",
-    "link": "",
-    "download": "downloads/wallpapers/cars/car-18.webp",
-    "size": "WEBP, 0.1 MB",
-    "image": "downloads/wallpapers/cars/car-18.webp"
   },
   {
     "title": "Moonlit Mountain Lake Serenity",
