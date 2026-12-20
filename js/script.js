@@ -421,6 +421,16 @@
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
+      let usingOriginal = false;
+      image.addEventListener("error", () => {
+        if (!usingOriginal) {
+          usingOriginal = true;
+          image.src = `downloads/wallpapers/${cover}.webp`;
+          return;
+        }
+        image.remove();
+        button.classList.add("collection-cover--missing");
+      });
       image.src = `downloads/wallpapers/previews/${cover}.webp`;
       const arrow = el("span", "collection-arrow", "↗");
       arrow.setAttribute("aria-hidden", "true");

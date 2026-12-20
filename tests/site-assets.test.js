@@ -39,3 +39,27 @@ test("the mobile wallpaper uses the mobile collection paths", () => {
   assert.equal(fs.existsSync(path.resolve(root, "downloads/collections/ios-wallpapers.zip")), false);
   assert.equal(fs.existsSync(path.resolve(root, "downloads/wallpapers/previews/ios/rainy-sakura-lantern-street-to-the-pagoda.webp")), false);
 });
+
+test("the ten code-generated desktop wallpapers have 2560x1440 metadata", () => {
+  const expected = [
+    "prism-harbor", "moon-garden", "sunfire-dunes", "arcadia-above-the-clouds",
+    "aurora-shard-valley", "biolume-cascade", "rainlight-atrium",
+    "velvet-nebula-gardens", "glass-tide", "cinderworld-basin",
+  ];
+  const registered = site.projects.filter((project) =>
+    expected.some((slug) => project.image === `downloads/wallpapers/desktop/${slug}.webp`)
+  );
+  assert.equal(registered.length, expected.length, "all ten original scenes are in the library");
+
+  const metadataSandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, "js/wallpaper-metadata.js"), "utf8"), metadataSandbox);
+  for (const project of registered) {
+    assert.equal(project.image, project.download, `${project.title} uses one WebP file`);
+    assert.deepEqual(
+      { ...metadataSandbox.window.WALLPAPER_METADATA[project.image] },
+      { width: 2560, height: 1440 },
+      `${project.title} keeps its full-resolution metadata`
+    );
+  }
+  assert.equal(registered.some((project) => /ship|dreadnought|spaceship/i.test(project.title)), false);
+});

@@ -7,6 +7,156 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Prism Harbor",
+      "category": "Abstract",
+      "tags": [
+        "Glass",
+        "Ocean"
+      ],
+      "description": "Layered translucent glass ribbons sweep above a deep indigo sea at a soft rose-gold horizon.",
+      "size": "WEBP, 0.06 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/prism-harbor.webp",
+      "image": "downloads/wallpapers/desktop/prism-harbor.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Moon Garden",
+      "category": "Nature",
+      "tags": [
+        "Night",
+        "Garden"
+      ],
+      "description": "A quiet moonlit garden glows with luminous flowers, sculpted pines, and a still reflecting pool.",
+      "size": "WEBP, 0.04 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/moon-garden.webp",
+      "image": "downloads/wallpapers/desktop/moon-garden.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Sunfire Dunes",
+      "category": "Travel",
+      "tags": [
+        "Desert",
+        "Sunset"
+      ],
+      "description": "Copper dunes roll toward a blazing sunset, crossed by a lone explorer beneath a vast open sky.",
+      "size": "WEBP, 0.04 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/sunfire-dunes.webp",
+      "image": "downloads/wallpapers/desktop/sunfire-dunes.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Arcadia Above the Clouds",
+      "category": "Architecture",
+      "tags": [
+        "Fantasy",
+        "Sky City"
+      ],
+      "description": "A delicate city of warm-lit towers rests on floating islands above a sea of blue and lilac clouds.",
+      "size": "WEBP, 0.03 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/arcadia-above-the-clouds.webp",
+      "image": "downloads/wallpapers/desktop/arcadia-above-the-clouds.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Aurora Shard Valley",
+      "category": "Nature",
+      "tags": [
+        "Aurora",
+        "Mountains"
+      ],
+      "description": "Sculptural ice peaks mirror flowing ribbons of emerald aurora beneath a clear polar night.",
+      "size": "WEBP, 0.05 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/aurora-shard-valley.webp",
+      "image": "downloads/wallpapers/desktop/aurora-shard-valley.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Biolume Cascade",
+      "category": "Nature",
+      "tags": [
+        "Forest",
+        "Waterfall"
+      ],
+      "description": "A hidden forest waterfall spills through glowing blue mushrooms and emerald moss after dark.",
+      "size": "WEBP, 0.03 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/biolume-cascade.webp",
+      "image": "downloads/wallpapers/desktop/biolume-cascade.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Rainlight Atrium",
+      "category": "Architecture",
+      "tags": [
+        "Glass",
+        "Botanical"
+      ],
+      "description": "A monumental glass conservatory shelters a fern garden beside a rain-polished reflecting pool.",
+      "size": "WEBP, 0.04 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/rainlight-atrium.webp",
+      "image": "downloads/wallpapers/desktop/rainlight-atrium.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Velvet Nebula Gardens",
+      "category": "Space",
+      "tags": [
+        "Nebula",
+        "Botanical"
+      ],
+      "description": "A glass botanical sanctuary floats among violet nebula clouds and quiet pinpoints of starlight.",
+      "size": "WEBP, 0.04 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/velvet-nebula-gardens.webp",
+      "image": "downloads/wallpapers/desktop/velvet-nebula-gardens.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Glass Tide",
+      "category": "Abstract",
+      "tags": [
+        "Ocean",
+        "Minimal"
+      ],
+      "description": "Satin-blue and pale-gold glass waves overlap in a calm, luminous abstract seascape.",
+      "size": "WEBP, 0.06 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/glass-tide.webp",
+      "image": "downloads/wallpapers/desktop/glass-tide.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Cinderworld Basin",
+      "category": "Nature",
+      "tags": [
+        "Volcanic",
+        "Geothermal"
+      ],
+      "description": "A quiet volcanic basin is traced by glowing lava seams beneath a smoky rust-red dusk.",
+      "size": "WEBP, 0.04 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/cinderworld-basin.webp",
+      "image": "downloads/wallpapers/desktop/cinderworld-basin.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Golden Mist Valley",
       "category": "Nature",
       "tags": [
