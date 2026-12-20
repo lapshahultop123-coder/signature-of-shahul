@@ -210,7 +210,7 @@
     const filename = imagePath.split("/").at(-1) || "";
     if (match?.[1] === "cars" && /^car-(?:04|11|18)\.webp$/.test(filename)) return "Characters";
     if (match?.[1] === "cars" && filename === "car-19.webp") return "Nature";
-    return ({ cars: "Cars", desktop: "Desktop", ios: "iOS", patterns: "Patterns" })[match?.[1]] || "";
+    return ({ cars: "Cars", desktop: "Desktop", ios: "Mobile", patterns: "Patterns" })[match?.[1]] || "";
   };
   const categoryFor = (project) => {
     const title = String(project.title || "");
@@ -405,7 +405,7 @@
   const collectionCovers = {
     Cars: "cars/rainy-neon-hypercar-in-the-city",
     Desktop: "desktop/lanternlit-sakura-street-and-pagoda",
-    iOS: "ios/rainy-sakura-lantern-street-to-the-pagoda"
+    Mobile: "ios/rainy-sakura-lantern-street-to-the-pagoda"
   };
   const filterCollections = Object.keys(collectionCovers);
   const renderCollections = () => {
@@ -692,7 +692,7 @@
     const visible = Math.min(renderedCount, total);
     const resultLabels = { All: "download", Favorites: "saved wallpaper", Cars: "car", Characters: "character", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
     const singular = resultLabels[activeCategory] || "download";
-    const plural = ({ Favorites: "saved wallpapers", Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
+    const plural = ({ Favorites: "saved wallpapers", Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", Mobile: "mobile wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
     $("resultsCount").textContent = total
       ? `Showing ${visible} of ${total} ${total === 1 ? singular : plural}`
       : `No ${plural} found`;
