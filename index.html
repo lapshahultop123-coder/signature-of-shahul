@@ -272,22 +272,24 @@
             </div>
           </div>
           <div class="visual-filters" aria-label="Filter by wallpaper shape and resolution">
-            <label class="visual-filter" for="orientationFilter">Shape
+            <div class="visual-filter">
+              <label id="orientationLabel" for="orientationFilter">Shape</label>
               <select id="orientationFilter">
                 <option value="all">All shapes</option>
                 <option value="landscape">Landscape</option>
                 <option value="portrait">Portrait</option>
                 <option value="square">Square</option>
               </select>
-            </label>
-            <label class="visual-filter" for="resolutionFilter">Minimum resolution
+            </div>
+            <div class="visual-filter">
+              <label id="resolutionLabel" for="resolutionFilter">Minimum resolution</label>
               <select id="resolutionFilter">
                 <option value="any">Any size</option>
                 <option value="hd">HD · 1280 px+</option>
                 <option value="full-hd">Full HD · 1920 px+</option>
                 <option value="2k">2K+ · 2560 px+</option>
               </select>
-            </label>
+            </div>
           </div>
         </div>
       </div>
@@ -345,3 +347,4 @@
 </div>
 </body>
 </html>
+
