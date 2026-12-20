@@ -32,4 +32,3 @@ test("a correctly timed jump clears each obstacle throughout the speed range", (
     }
   }
 });
-

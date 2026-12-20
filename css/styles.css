@@ -256,7 +256,6 @@ h1 span { color: var(--gold); }
 .drive-car[data-skin="0"] .drive-sprite--gt, .drive-car[data-skin="1"] .drive-sprite--rally, .drive-car[data-skin="2"] .drive-sprite--compact { display: block; }
 .drive-car[data-skin="1"] { color: #df5d52; }
 .drive-car[data-skin="2"] { color: #54b9b0; }
-.drive-car.is-hit { animation: drive-hit .45s ease-out 1; }
 .drive-obstacle { bottom: 8px; left: 100%; width: 42px; height: 28px; color: var(--gold-light); }
 .drive-obstacle[hidden] { display: none; }
 .drive-obstacle[data-type="wreck"] { width: 54px; height: 32px; color: #d75d50; }
@@ -272,7 +271,6 @@ h1 span { color: var(--gold); }
 .drive-jump span { font-size: .82rem; }
 @media (pointer: coarse) { .drive-jump { min-width: 64px; min-height: 42px; padding-inline: .62rem; } }
 @keyframes drive-road { to { background-position-x: -27px; } }
-@keyframes drive-hit { 30% { filter: brightness(1.45) drop-shadow(0 0 4px rgb(255 226 112 / .8)); } }
 @keyframes drive-world-fade { from { opacity: .88; filter: brightness(1.06); } to { opacity: 1; filter: brightness(1); } }
 .object-controls { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; color: var(--quiet); font-size: .66rem; text-align: center; }
 .object-lock { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: .38rem; padding: .35rem .68rem; border: 1px solid var(--medium-line); border-radius: 999px; background: var(--surface-wash); color: var(--text); font: 700 .68rem var(--heading); cursor: pointer; transition: border-color .18s ease, background-color .18s ease, color .18s ease; }
@@ -697,4 +695,3 @@ html[data-theme="light"] .preview-cue span { color: var(--gold); }
   .ambient::before, .hero-art::before { animation: none; }
   .wallpaper-card { transform: none; }
 }
-

@@ -291,9 +291,9 @@ const SITE = {
       ],
       "description": "A portrait view of a rain-soaked sakura street with warm lanterns and a distant pagoda.",
       "link": "",
-      "download": "downloads/wallpapers/ios/rainy-sakura-lantern-street-to-the-pagoda.webp",
+      "download": "downloads/wallpapers/mobile/rainy-sakura-lantern-street-to-the-pagoda.webp",
       "size": "WEBP, 2.5 MB",
-      "image": "downloads/wallpapers/ios/rainy-sakura-lantern-street-to-the-pagoda.webp",
+      "image": "downloads/wallpapers/mobile/rainy-sakura-lantern-street-to-the-pagoda.webp",
       "addedAt": "2026-12-20"
     },
     {

@@ -157,7 +157,7 @@
     themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
     const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
     if (themeLabel) themeLabel.textContent = isLight ? "Dark theme" : "Light theme";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#A84249" : "#000000");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#A84249" : "#080D18");
     if (persist) {
       try { localStorage.setItem("signature-of-shahul-theme", isLight ? "light" : "dark"); } catch {}
     }
@@ -196,7 +196,7 @@
       Space: [4, 17, 20, 21],
       Tech: [18, 30, 31, 32, 33, 34, 35]
     },
-    ios: {
+    mobile: {
       Nature: [4, 5, 8, 13, 14, 15, 16, 17, 18, 21, 22, 24, 30],
       Travel: [1, 2, 10, 11, 12, 20, 27, 28, 29],
       Space: [19],
@@ -206,11 +206,11 @@
   };
   const collectionFor = (project) => {
     const imagePath = String(project.image || project.download || "").split(/[?#]/)[0].toLowerCase();
-    const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|ios|patterns)\//);
+    const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|mobile|patterns)\//);
     const filename = imagePath.split("/").at(-1) || "";
     if (match?.[1] === "cars" && /^car-(?:04|11|18)\.webp$/.test(filename)) return "Characters";
     if (match?.[1] === "cars" && filename === "car-19.webp") return "Nature";
-    return ({ cars: "Cars", desktop: "Desktop", ios: "Mobile", patterns: "Patterns" })[match?.[1]] || "";
+    return ({ cars: "Cars", desktop: "Desktop", mobile: "Mobile", patterns: "Patterns" })[match?.[1]] || "";
   };
   const categoryFor = (project) => {
     const title = String(project.title || "");
@@ -223,27 +223,27 @@
     const parts = imagePath.split("/");
     const folder = parts.at(-2);
     const filename = parts.at(-1) || "";
-    const match = filename.match(/^(?:car|desktop|ios)-(\d+)\.webp$/);
+    const match = filename.match(/^(?:car|desktop|mobile)-(\d+)\.webp$/);
     if (match && subjectGroups[folder]) {
       const index = Number(match[1]);
       const groups = subjectGroups[folder];
       const subject = Object.entries(groups).find(([, ids]) => ids.includes(index));
       if (subject) return subject[0];
       if (folder === "cars") return "Cars";
-      return folder === "ios" ? "Nature" : "Abstract";
+      return folder === "mobile" ? "Nature" : "Abstract";
     }
     if (folder === "patterns" && /^pattern-\d+\.webp$/.test(filename)) return "Patterns";
     if (project.category) return project.category;
     if (collectionFor(project) === "Patterns") return "Patterns";
     if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Characters";
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
-    if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Abstract";
+    if (/^(?:Desktop|Mobile) wallpaper\s+\d+/i.test(title)) return "Abstract";
     return "Other";
   };
   const categoriesFor = (project) => [...new Set([categoryFor(project), ...(Array.isArray(project.tags) ? project.tags : [])])];
   const displayTitle = (project) => {
     const title = String(project.title || "Wallpaper");
-    const match = title.match(/^(?:Car|Desktop|iOS) wallpaper\s+(\d+)$/i);
+    const match = title.match(/^(?:Car|Desktop|Mobile) wallpaper\s+(\d+)$/i);
     if (!match) return title;
     const label = ({ Cars: "Car", Characters: "Character", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
     return `${label} wallpaper ${match[1]}`;
@@ -254,8 +254,8 @@
     return [displayTitle(project), String(project.description || "").trim()].filter(Boolean).join(". ");
   };
   const canonicalImage = (project) => String(project.image || project.download || project.title || "")
-    .replace(/\/ios-07\.webp(?=$|[?#])/i, "/ios-06.webp")
-    .replace(/\/ios-15\.webp(?=$|[?#])/i, "/ios-14.webp");
+    .replace(/\/mobile-07\.webp(?=$|[?#])/i, "/mobile-06.webp")
+    .replace(/\/mobile-15\.webp(?=$|[?#])/i, "/mobile-14.webp");
   const uniqueProjects = (items) => {
     const seen = new Set();
     return items.filter((project) => {
@@ -405,7 +405,7 @@
   const collectionCovers = {
     Cars: "cars/rainy-neon-hypercar-in-the-city",
     Desktop: "desktop/lanternlit-sakura-street-and-pagoda",
-    Mobile: "ios/rainy-sakura-lantern-street-to-the-pagoda"
+    Mobile: "mobile/rainy-sakura-lantern-street-to-the-pagoda"
   };
   const filterCollections = Object.keys(collectionCovers);
   const renderCollections = () => {
@@ -419,6 +419,8 @@
       button.dataset.collection = name;
       const image = el("img");
       image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
       image.src = `downloads/wallpapers/previews/${cover}.webp`;
       const arrow = el("span", "collection-arrow", "↗");
       arrow.setAttribute("aria-hidden", "true");
@@ -593,7 +595,7 @@
     const article = el("article", "wallpaper-card");
     article.dataset.category = category;
 
-    const isPortrait = /(?:^|\/)ios\//i.test(imagePath) || /^iOS wallpaper/i.test(project.title || "");
+    const isPortrait = /(?:^|\/)mobile\//i.test(imagePath) || /^Mobile wallpaper/i.test(project.title || "");
     const media = el("div", `media${isPortrait ? " media--portrait" : ""}`);
     let previewButton;
     const showImageFallback = () => {
@@ -621,7 +623,7 @@
       image.height = isPortrait ? 640 : 400;
       image.loading = "lazy";
       image.decoding = "async";
-      image.fetchPriority = index < 3 ? "auto" : "low";
+      image.fetchPriority = index < 3 ? "high" : "low";
       image.addEventListener("load", () => {
         media.classList.remove("media--loading");
         media.setAttribute("aria-busy", "false");
@@ -1199,8 +1201,23 @@
   let pausedAt = 0;
   let spawnDelay = 0;
   let obstacleX = 0;
+  let obstacleWidth = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
+  const driveMetrics = { sceneWidth: 0, carLeft: 0, carWidth: 0 };
+  const refreshDriveMetrics = () => {
+    driveMetrics.sceneWidth = driveScene.clientWidth;
+    driveMetrics.carLeft = driveCar.offsetLeft;
+    driveMetrics.carWidth = driveCar.offsetWidth;
+  };
+  if ("ResizeObserver" in window) {
+    const driveResizeObserver = new ResizeObserver(refreshDriveMetrics);
+    driveResizeObserver.observe(driveScene);
+    driveResizeObserver.observe(driveCar);
+  } else {
+    window.addEventListener("resize", refreshDriveMetrics, { passive: true });
+  }
+  refreshDriveMetrics();
   const { jumpDuration, jumpHeightAt, hitsObstacle } = DrivePhysics;
   let gameSpeed = 230;
   let jumpStartedAt = 0;
@@ -1213,6 +1230,7 @@
   let suppressClick = false;
   let suppressTimer = 0;
   let rotateFrame = 0;
+  let hitAnimation = null;
   const paintSoundToggle = () => {
     driveSound.textContent = driveSoundEnabled ? "🔊" : "🔇";
     driveSound.setAttribute("aria-pressed", String(driveSoundEnabled));
@@ -1399,23 +1417,31 @@
         obstaclesSpawned += 1;
         driveObstacle.dataset.type = obstacleType;
         driveObstacle.hidden = false;
-        obstacleX = driveScene.clientWidth + 12;
+        obstacleWidth = driveObstacle.offsetWidth;
+        obstacleX = driveMetrics.sceneWidth + 12;
         driveObstacle.style.left = `${obstacleX}px`;
       }
     } else {
       obstacleX -= gameSpeed * delta / 1000;
       driveObstacle.style.left = `${obstacleX}px`;
-      const obstacleWidth = driveObstacle.offsetWidth;
-      const carLeft = driveCar.offsetLeft;
-      const carWidth = driveCar.offsetWidth;
-      if (hitsObstacle({ carLeft, carWidth, obstacleLeft: obstacleX, obstacleWidth, height: jumpHeight, type: obstacleType })) {
+      if (hitsObstacle({
+        carLeft: driveMetrics.carLeft,
+        carWidth: driveMetrics.carWidth,
+        obstacleLeft: obstacleX,
+        obstacleWidth,
+        height: jumpHeight,
+        type: obstacleType
+      })) {
         lives = Math.max(0, lives - 1);
         updateDriveLives();
-        driveCar.classList.remove("is-hit");
-        void driveCar.offsetWidth;
-        driveCar.classList.add("is-hit");
-        window.setTimeout(() => driveCar.classList.remove("is-hit"), 550);
+        hitAnimation?.cancel();
+        hitAnimation = driveCar.animate([
+          { filter: "none", offset: 0 },
+          { filter: "brightness(1.45) drop-shadow(0 0 4px rgb(255 226 112 / .8))", offset: .3 },
+          { filter: "none", offset: 1 }
+        ], { duration: 450, easing: "ease-out" });
         driveObstacle.hidden = true;
+        obstacleWidth = 0;
         spawnDelay = 1100;
         if (lives === 0) {
           playDriveSound(145, .22, "sawtooth");
@@ -1429,6 +1455,7 @@
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
+        obstacleWidth = 0;
         spawnDelay = Math.max(900, 1350 - score * 10) + Math.random() * 250;
       }
     }
@@ -1440,19 +1467,22 @@
     score = 0;
     lives = 4;
     obstaclesSpawned = 0;
+    refreshDriveMetrics();
+    obstacleWidth = 0;
     worldIndex = 0;
     driveScene.dataset.world = driveWorlds[worldIndex];
     driveWorldName.textContent = driveWorldLabels[worldIndex];
     driveScene.classList.remove("is-world-shifting");
     gameSpeed = 230;
     spawnDelay = 700;
-    obstacleX = driveScene.clientWidth + 12;
+    obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
     jumpQueued = false;
     paintJump(0);
     driveObstacle.hidden = true;
-    driveCar.classList.remove("is-hit");
+    hitAnimation?.cancel();
+    hitAnimation = null;
     driveGameOver.hidden = true;
     driveScene.classList.remove("is-game-over");
     gameState = "running";
@@ -1538,12 +1568,14 @@
     lives = 4;
     obstaclesSpawned = 0;
     spawnDelay = 0;
+    obstacleWidth = 0;
     jumpStartedAt = 0;
     jumpQueued = false;
     paintJump(0);
     driveObstacle.hidden = true;
     driveGameOver.hidden = true;
-    driveCar.classList.remove("is-hit");
+    hitAnimation?.cancel();
+    hitAnimation = null;
     driveScene.classList.remove("is-paused", "is-game-over");
     updateGameState();
   });
@@ -1571,10 +1603,15 @@
     }
   });
   plaqueGame.addEventListener("contextmenu", (event) => event.preventDefault());
+  let paintedBackFacing = isBackFacing();
   const paintRotation = () => {
     signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
     signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
-    updateGameState();
+    const backFacing = isBackFacing();
+    if (backFacing !== paintedBackFacing) {
+      paintedBackFacing = backFacing;
+      updateGameState();
+    }
   };
   updateGameState();
   updateBestLabel();
@@ -1731,4 +1768,3 @@
   const bulkDownload = document.querySelector(".bulk-download");
   bindDownloadCheck(bulkDownload, "Download all");
 })();
-

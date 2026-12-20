@@ -17,7 +17,7 @@ test("normalizes a wallpaper path into a stable key across relative and absolute
 
   assert.equal(projectKey(relative), "downloads/wallpapers/cars/car-01.webp");
   assert.equal(projectKey(absolute), projectKey(relative));
-  assert.equal(normalizeWallpaperPath("/downloads//wallpapers/ios/ios-01.webp"), "downloads/wallpapers/ios/ios-01.webp");
+  assert.equal(normalizeWallpaperPath("/downloads//wallpapers/mobile/mobile-01.webp"), "downloads/wallpapers/mobile/mobile-01.webp");
 });
 
 test("reads only unique, non-empty favorite wallpaper keys", () => {

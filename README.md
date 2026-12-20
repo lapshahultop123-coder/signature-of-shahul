@@ -12,13 +12,13 @@ Supabase data and the web fonts need an internet connection.
 1. Put the original full-size `.webp` in the matching folder:
    - `downloads/wallpapers/cars/`
    - `downloads/wallpapers/desktop/`
-   - `downloads/wallpapers/ios/`
+   - `downloads/wallpapers/mobile/`
    - `downloads/wallpapers/patterns/`
 2. Give it the next number in that collection, for example `car-26.webp`,
-   `desktop-50.webp`, `ios-31.webp`, or `pattern-12.webp`.
+   `desktop-50.webp`, `mobile-31.webp`, or `pattern-12.webp`.
 3. Double-click `tools/Refresh wallpaper assets.cmd`. It creates small previews
    for the gallery, `downloads/all-wallpapers.zip`, and separate Cars,
-   Characters, Desktop, iOS, and Patterns ZIPs in `downloads/collections/`.
+   Characters, Desktop, Mobile, and Patterns ZIPs in `downloads/collections/`.
    The three character files are currently `car-04.webp`, `car-11.webp`, and
    `car-18.webp`; update the mapping in the helper when this set changes.
    Existing unchanged previews are kept.
@@ -38,8 +38,9 @@ Supabase data and the web fonts need an internet connection.
    },
    ```
 
-   For phone images, use a title such as `iOS wallpaper 31`, category `iOS`,
-   and the `ios/ios-31.webp` path. Pattern images go in the Patterns collection.
+   For phone images, use a title such as `Mobile wallpaper 31`, category
+   `Mobile`, and the `mobile/mobile-31.webp` path. Pattern images go in the
+   Patterns collection.
    Subject filters such as Characters, Nature, Travel, Space, Abstract, and Tech
    are mapped in `js/script.js` and project tags.
 5. To show it on the live website, push the original image, its generated
@@ -52,7 +53,7 @@ Supabase data and the web fonts need an internet connection.
 New local entries with an `addedAt` date appear in the Recently added sort and
 show a New badge for 14 days. Use the `YYYY-MM-DD` date format.
 
-The image folder decides the Cars, Desktop, iOS, or Patterns collection. Subject
+The image folder decides the Cars, Desktop, Mobile, or Patterns collection. Subject
 filters are based on the image mapping in `js/script.js` and project tags.
 
 ## Image permissions and credits
