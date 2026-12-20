@@ -7,6 +7,21 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Verdant Ark",
+      "category": "Space",
+      "tags": [
+        "Nature",
+        "Sci-Fi"
+      ],
+      "description": "An ancient, overgrown skyship floats above a misty jungle of waterfalls in warm golden sunlight.",
+      "size": "WEBP, 2.4 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/verdant-ark.webp",
+      "image": "downloads/wallpapers/desktop/verdant-ark.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Obsidian Armada",
       "category": "Space",
       "tags": [
