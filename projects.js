@@ -7,6 +7,20 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Aurora Ice Caves",
+      "category": "Nature",
+      "tags": [
+        "Space"
+      ],
+      "description": "A green aurora and bright moon shine above snowy peaks, framed by a blue ice cave and frozen water.",
+      "size": "WEBP, 2.2 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/aurora-ice-caves.webp",
+      "image": "downloads/wallpapers/desktop/aurora-ice-caves.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Frosted Glass Gradient",
       "category": "Abstract",
       "size": "WEBP, 1.3 MB",
