@@ -1329,10 +1329,8 @@
     worldIndex = (worldIndex + 1) % driveWorlds.length;
     driveScene.dataset.world = driveWorlds[worldIndex];
     driveWorldName.textContent = driveWorldLabels[worldIndex];
-    driveScene.classList.remove("is-world-shifting");
-    void driveScene.offsetWidth;
     driveScene.classList.add("is-world-shifting");
-    window.setTimeout(() => driveScene.classList.remove("is-world-shifting"), 520);
+    window.setTimeout(() => driveScene.classList.remove("is-world-shifting"), 700);
   };
   const updateDriveLives = () => {
     lifeWheels.forEach((wheel, index) => wheel.classList.toggle("is-lost", index >= lives));
