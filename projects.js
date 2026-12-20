@@ -7,6 +7,20 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Golden Mist Valley",
+      "category": "Nature",
+      "tags": [
+        "Travel"
+      ],
+      "description": "Golden sunrise spills across a misty forested mountain valley, with a waterfall and river winding through the trees.",
+      "size": "WEBP, 2.0 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/golden-mist-valley.webp",
+      "image": "downloads/wallpapers/desktop/golden-mist-valley.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Azure Steam Citadel",
       "category": "Space",
       "tags": [
