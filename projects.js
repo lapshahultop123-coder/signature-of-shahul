@@ -7,7 +7,54 @@ const SITE = {
   },
   "projects": [
     {
-      "title": "Epic Gas Giant Over Alien Moonscape",
+      "title": "Frosted Glass Gradient",
+      "category": "Abstract",
+      "size": "WEBP, 1.3 MB",
+      "description": "Flowing translucent glass waves in indigo and violet with warm highlights.",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/frosted-glass-gradient.webp",
+      "image": "downloads/wallpapers/desktop/frosted-glass-gradient.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Desert Highway Sunset",
+      "category": "Cars",
+      "size": "WEBP, 1.8 MB",
+      "tags": [
+        "Travel"
+      ],
+      "description": "A muscle car on a desert highway winding toward an orange sunset over Monument Valley.",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/cars/desert-highway-sunset.webp",
+      "image": "downloads/wallpapers/cars/desert-highway-sunset.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Bioluminescent Forest",
+      "category": "Nature",
+      "size": "WEBP, 2.3 MB",
+      "description": "Glowing blue mushrooms and a moonlit stream wind through a lush forest.",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/bioluminescent-forest.webp",
+      "image": "downloads/wallpapers/desktop/bioluminescent-forest.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Midnight Architecture",
+      "category": "Architecture",
+      "size": "WEBP, 1.6 MB",
+      "description": "A gold-lit glass pavilion reflected in still water beneath a moonlit sky.",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/midnight-architecture.webp",
+      "image": "downloads/wallpapers/desktop/midnight-architecture.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Saturn Horizon",
       "category": "Space",
       "description": "A vast ringed gas giant hangs above a rocky alien landscape in warm golden light.",
       "size": "WEBP, 2.0 MB",
@@ -18,7 +65,7 @@ const SITE = {
       "addedAt": "2026-12-20"
     },
     {
-      "title": "Moonlit Mountain Lake Serenity",
+      "title": "Celestial Mountain Lake",
       "category": "Nature",
       "description": "A moonlit mountain lake with a silhouetted tree and misty peaks reflected in the water.",
       "size": "WEBP, 1.3 MB",
@@ -29,7 +76,7 @@ const SITE = {
       "addedAt": "2026-12-20"
     },
     {
-      "title": "Lanternlit Sakura Street and Pagoda",
+      "title": "Sakura Kyoto Evening",
       "type": "Wallpaper",
       "category": "Travel",
       "tags": [
@@ -57,7 +104,7 @@ const SITE = {
       "addedAt": "2026-12-20"
     },
     {
-      "title": "Golden Chrome Infinity Sculpture",
+      "title": "Liquid Chrome Sculpture",
       "type": "Wallpaper",
       "category": "Abstract",
       "description": "A flowing chrome infinity sculpture with warm gold reflections against a dark background.",
@@ -79,7 +126,7 @@ const SITE = {
       "addedAt": "2026-12-20"
     },
     {
-      "title": "Rainy Neon Hypercar in the City",
+      "title": "Midnight Neon Supercar",
       "type": "Wallpaper",
       "category": "Cars",
       "description": "A sleek hypercar on a rain-soaked city street illuminated by blue and red neon lights.",
