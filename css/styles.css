@@ -45,41 +45,41 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --background: #D4D4D1;
-  --background-rgb: 212 212 209;
-  --surface: #DEDEDB;
-  --surface-rgb: 222 222 219;
-  --surface-soft: #CDCDCA;
-  --surface-soft-rgb: 205 205 202;
-  --surface-raised: #C8C8C5;
-  --surface-deep-rgb: 212 212 209;
+  --background: #DCE5EB;
+  --background-rgb: 220 229 235;
+  --surface: #E4EBEF;
+  --surface-rgb: 228 235 239;
+  --surface-soft: #D2DEE5;
+  --surface-soft-rgb: 210 222 229;
+  --surface-raised: #C8D6DF;
+  --surface-deep-rgb: 215 226 233;
   --gold: #805C0D;
   --gold-rgb: 128 92 13;
   --gold-light: #694A08;
   --champagne: #604715;
   --champagne-rgb: 96 71 21;
-  --text: #17171B;
-  --text-rgb: 23 23 27;
-  --muted: #55555F;
-  --quiet: #62626C;
-  --line: #DEDEE3;
+  --text: #202D37;
+  --text-rgb: 32 45 55;
+  --muted: #455561;
+  --quiet: #4C606E;
+  --line: #B9C9D3;
   --soft-line: rgb(35 35 48 / .13);
   --medium-line: rgb(35 35 48 / .21);
   --white-line: rgb(35 35 48 / .1);
   --gold-line: rgb(var(--gold-rgb) / .42);
   --gold-wash: rgb(var(--gold-rgb) / .09);
-  --surface-wash: rgb(222 222 219 / .88);
-  --header-surface: #D8D8D5;
-  --field-surface: #D2D2CF;
-  --media-surface: #C6C6C3;
-  --image-shimmer: linear-gradient(105deg, #CDCDCA 22%, #DEDEDB 38%, #CDCDCA 56%);
-  --panel-gradient: linear-gradient(145deg, #DEDEDB, #D4D4D1);
-  --object-front: linear-gradient(145deg, #DADAD7, #CECECB);
-  --object-back: linear-gradient(145deg, #C8C8C5, #D6D6D3);
+  --surface-wash: rgb(228 235 239 / .88);
+  --header-surface: #D5E0E7;
+  --field-surface: #D5E1E8;
+  --media-surface: #C5D4DE;
+  --image-shimmer: linear-gradient(105deg, #D2DEE5 22%, #E4EBEF 38%, #D2DEE5 56%);
+  --panel-gradient: linear-gradient(145deg, #E4EBEF, #D7E2E9);
+  --object-front: linear-gradient(145deg, #DCE6EC, #CCD9E2);
+  --object-back: linear-gradient(145deg, #C8D6DF, #D7E2E9);
   --cue-surface: rgb(33 29 22 / .92);
   --cue-text: #FFFCF5;
   --cue-accent: #F2D36F;
-  --grid-line: rgb(65 65 60 / .035);
+  --grid-line: rgb(48 75 94 / .045);
   --button-label: #FFFCF5;
   --skip-label: #FFFCF5;
   --signature-filter: brightness(.76) saturate(1.15);
@@ -413,7 +413,7 @@ html[data-theme="light"] .ambient::before,
 html[data-theme="light"] .hero-art::before { display: none; }
 html[data-theme="light"] .object-face { box-shadow: inset 0 1px rgb(255 255 255 / .2), 0 8px 24px rgb(35 35 35 / .12); }
 html[data-theme="light"] .social a,
-html[data-theme="light"] .follow-panel .social a { background: #D6D6D3; border-color: #BDBDB9; }
+html[data-theme="light"] .follow-panel .social a { background: var(--surface-soft); border-color: var(--line); }
 html[data-theme="light"] .bento-stats,
 html[data-theme="light"] .bento-about,
 html[data-theme="light"] .wallpaper-card { box-shadow: 0 5px 16px rgb(35 35 48 / .055); }
@@ -423,7 +423,7 @@ html[data-theme="light"] .preview-dialog { border-color: var(--line); box-shadow
 html[data-theme="light"] .preview-dialog::backdrop { background: rgb(35 35 48 / .48); backdrop-filter: none; }
 html[data-theme="light"] .preview-cue,
 html[data-theme="light"] .card-favorite,
-html[data-theme="light"] .preview-step { background: #D8D8D5; color: #24242B; border-color: #BDBDB9; backdrop-filter: none; }
+html[data-theme="light"] .preview-step { background: var(--surface-soft); color: var(--text); border-color: var(--line); backdrop-filter: none; }
 html[data-theme="light"] .preview-cue span { color: var(--gold); }
 .lower h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); }
 .lower p:not(.section-kicker) { max-width: 38rem; margin-top: .6rem; color: var(--muted); font-size: .88rem; }
