@@ -903,6 +903,7 @@
       search.value = "";
       $("orientationFilter").value = orientationMode;
       $("resolutionFilter").value = resolutionMode;
+      syncVisualFilters();
       renderFilters();
       renderGallery();
       index = visibleProjects.findIndex((project) => favoriteKeyFor(project) === normalizedKey);
@@ -932,6 +933,118 @@
   $("resolutionFilter").addEventListener("change", (event) => {
     resolutionMode = event.currentTarget.value;
     renderGallery();
+  });
+  const visualFilterSync = [];
+  const syncVisualFilters = () => visualFilterSync.forEach((sync) => sync());
+  [
+    ["orientationFilter", "orientationLabel"],
+    ["resolutionFilter", "resolutionLabel"]
+  ].forEach(([selectId, labelId]) => {
+    const select = $(selectId);
+    const label = $(labelId);
+    const picker = document.createElement("div");
+    picker.className = "sort-picker filter-picker";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.id = selectId + "Trigger";
+    trigger.className = "sort-trigger filter-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    const current = document.createElement("span");
+    current.id = selectId + "Current";
+    const chevron = document.createElement("span");
+    chevron.className = "sort-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    trigger.append(current, chevron);
+    trigger.setAttribute("aria-labelledby", labelId + " " + current.id);
+    const menu = document.createElement("div");
+    menu.id = selectId + "Menu";
+    menu.className = "sort-menu filter-menu";
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-labelledby", labelId);
+    menu.hidden = true;
+    trigger.setAttribute("aria-controls", menu.id);
+    const options = [...select.options].map((nativeOption) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "sort-option";
+      option.setAttribute("role", "option");
+      option.tabIndex = -1;
+      option.dataset.value = nativeOption.value;
+      const text = document.createElement("span");
+      text.textContent = nativeOption.textContent;
+      const check = document.createElement("span");
+      check.className = "sort-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+      option.append(text, check);
+      menu.append(option);
+      return option;
+    });
+    const sync = () => {
+      current.textContent = select.selectedOptions[0]?.textContent || "";
+      options.forEach((option) => option.setAttribute("aria-selected", String(option.dataset.value === select.value)));
+    };
+    visualFilterSync.push(sync);
+    const close = (restoreFocus = false) => {
+      menu.hidden = true;
+      picker.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) trigger.focus();
+    };
+    const open = () => {
+      menu.hidden = false;
+      picker.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      (options.find((option) => option.dataset.value === select.value) || options[0]).focus();
+    };
+    trigger.addEventListener("click", () => menu.hidden ? open() : close());
+    trigger.addEventListener("keydown", (event) => {
+      if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        open();
+      }
+    });
+    menu.addEventListener("click", (event) => {
+      const option = event.target.closest('[role="option"]');
+      if (!option) return;
+      if (select.value !== option.dataset.value) {
+        select.value = option.dataset.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      sync();
+      close(true);
+    });
+    menu.addEventListener("keydown", (event) => {
+      const index = options.indexOf(document.activeElement);
+      let next;
+      if (event.key === "ArrowDown") next = (index + 1) % options.length;
+      else if (event.key === "ArrowUp") next = (index - 1 + options.length) % options.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = options.length - 1;
+      else if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+        return;
+      } else if (event.key === "Tab") {
+        close(true);
+        return;
+      } else return;
+      event.preventDefault();
+      options[next].focus();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!picker.contains(event.target)) close();
+    });
+    picker.addEventListener("focusout", (event) => {
+      if (!picker.contains(event.relatedTarget)) close();
+    });
+    select.addEventListener("change", sync);
+    picker.append(trigger, menu);
+    select.after(picker);
+    label.htmlFor = trigger.id;
+    select.hidden = true;
+    sync();
   });
   const sortPicker = $("sortPicker");
   const sortTrigger = $("sortTrigger");
@@ -1616,3 +1729,4 @@
   const bulkDownload = document.querySelector(".bulk-download");
   bindDownloadCheck(bulkDownload, "Download all");
 })();
+
