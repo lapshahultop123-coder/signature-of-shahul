@@ -7,6 +7,28 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Aetherfall — Leviathans of the Crimson Wastes",
+      "description": "A colossal alien fleet drifts above a red rocky planet under a blazing orange sky.",
+      "size": "WEBP, 2.2 MB",
+      "category": "Space",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/aetherfall-crimson-wastes.webp",
+      "image": "downloads/wallpapers/desktop/aetherfall-crimson-wastes.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Voidborne — The Titan Dreadnoughts",
+      "description": "Dark alien vessels hover over a stormy wasteland illuminated by violet lightning and blue lights.",
+      "size": "WEBP, 2.1 MB",
+      "category": "Space",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/voidborne-titan-dreadnoughts.webp",
+      "image": "downloads/wallpapers/desktop/voidborne-titan-dreadnoughts.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Aurora Ice Caves",
       "category": "Nature",
       "tags": [
