@@ -256,7 +256,7 @@ h1 span { color: var(--gold); }
 .drive-car[data-skin="0"] .drive-sprite--gt, .drive-car[data-skin="1"] .drive-sprite--rally, .drive-car[data-skin="2"] .drive-sprite--compact { display: block; }
 .drive-car[data-skin="1"] { color: #df5d52; }
 .drive-car[data-skin="2"] { color: #54b9b0; }
-.drive-obstacle { bottom: 8px; left: 100%; width: 42px; height: 28px; color: var(--gold-light); }
+.drive-obstacle { bottom: 8px; left: 100%; width: 42px; height: 28px; color: var(--gold-light); will-change: transform; }
 .drive-obstacle[hidden] { display: none; }
 .drive-obstacle[data-type="wreck"] { width: 54px; height: 32px; color: #d75d50; }
 .drive-obstacle svg { display: none; width: 100%; height: 100%; }

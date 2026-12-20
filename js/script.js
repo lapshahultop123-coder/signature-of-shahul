@@ -1201,6 +1201,7 @@
   let pausedAt = 0;
   let spawnDelay = 0;
   let obstacleX = 0;
+  let obstacleStartX = 0;
   let obstacleWidth = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
@@ -1419,11 +1420,13 @@
         driveObstacle.hidden = false;
         obstacleWidth = driveObstacle.offsetWidth;
         obstacleX = driveMetrics.sceneWidth + 12;
-        driveObstacle.style.left = `${obstacleX}px`;
+        obstacleStartX = obstacleX;
+        driveObstacle.style.left = `${obstacleStartX}px`;
+        driveObstacle.style.transform = "translate3d(0, 0, 0)";
       }
     } else {
       obstacleX -= gameSpeed * delta / 1000;
-      driveObstacle.style.left = `${obstacleX}px`;
+      driveObstacle.style.transform = `translate3d(${obstacleX - obstacleStartX}px, 0, 0)`;
       if (hitsObstacle({
         carLeft: driveMetrics.carLeft,
         carWidth: driveMetrics.carWidth,
