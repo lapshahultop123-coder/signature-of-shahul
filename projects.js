@@ -7,6 +7,48 @@ const SITE = {
   },
   "projects": [
     {
+      "title": "Helios Orbital Forge",
+      "description": "An immense orbital shipyard glows in the sunrise above a blue planet, with a starship docked among the platforms.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.4 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/helios-orbital-forge.webp",
+      "image": "downloads/wallpapers/desktop/helios-orbital-forge.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Amber Leviathan",
+      "description": "A sweeping bronze skyship emerges from golden dust above a vast desert beneath the setting sun.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.1 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/amber-leviathan.webp",
+      "image": "downloads/wallpapers/desktop/amber-leviathan.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
+      "title": "Frontier Colossus",
+      "description": "A colossal starship hangs over a desert colony as rovers cross the red terrain beneath a blue planet.",
+      "category": "Space",
+      "tags": [
+        "Sci-Fi"
+      ],
+      "size": "WEBP, 2.5 MB",
+      "type": "Wallpaper",
+      "link": "",
+      "download": "downloads/wallpapers/desktop/frontier-colossus.webp",
+      "image": "downloads/wallpapers/desktop/frontier-colossus.webp",
+      "addedAt": "2026-12-20"
+    },
+    {
       "title": "Dune Horizon Ark",
       "category": "Space",
       "tags": [
