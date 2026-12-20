@@ -1397,7 +1397,6 @@
     if (spawnDelay > 0) {
       spawnDelay -= delta;
       if (spawnDelay <= 0) {
-        if (obstaclesSpawned > 0 && obstaclesSpawned % 2 === 0) cycleDriveWorld();
         obstacleType = obstaclesSpawned % 2 === 0 ? "spikes" : "wreck";
         obstaclesSpawned += 1;
         driveObstacle.dataset.type = obstacleType;
@@ -1427,6 +1426,7 @@
         } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
+        if (score % 4 === 0) cycleDriveWorld();
         gameSpeed = Math.min(320, 230 + score * 4);
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
@@ -1442,6 +1442,10 @@
     score = 0;
     lives = 4;
     obstaclesSpawned = 0;
+    worldIndex = 0;
+    driveScene.dataset.world = driveWorlds[worldIndex];
+    driveWorldName.textContent = driveWorldLabels[worldIndex];
+    driveScene.classList.remove("is-world-shifting");
     gameSpeed = 230;
     spawnDelay = 700;
     obstacleX = driveScene.clientWidth + 12;
