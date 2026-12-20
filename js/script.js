@@ -282,11 +282,18 @@
     const config = window.SUPABASE_CONFIG;
     if (!config?.url || !config?.publishableKey) return [];
     const base = config.url.replace(/\/+$/, "");
-    const response = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
-      headers: { apikey: config.publishableKey }
-    });
-    if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
-    return response.json();
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
+        headers: { apikey: config.publishableKey },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
   };
 
   const loadPortfolio = async () => {
@@ -912,9 +919,11 @@
   });
 
   const search = $("wallpaperSearch");
+  let searchTimer = 0;
   search.addEventListener("input", () => {
     searchQuery = search.value;
-    renderGallery();
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => renderGallery(), 120);
   });
   $("orientationFilter").addEventListener("change", (event) => {
     orientationMode = event.currentTarget.value;
