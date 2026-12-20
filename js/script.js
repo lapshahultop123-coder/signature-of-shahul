@@ -1211,6 +1211,7 @@
   let lives = 4;
   let gameFrame = 0;
   let lastGameFrame = 0;
+  let lastDriveTickAt = 0;
   let pausedAt = 0;
   let spawnDelay = 0;
   let obstacleX = 0;
@@ -1426,6 +1427,8 @@
   };
   const driveTick = (now) => {
     if (gameState !== "running") return;
+    gameFrame = 0;
+    lastDriveTickAt = now;
     const frameTime = lastGameFrame ? Math.max(0, now - lastGameFrame) : 16;
     const delta = Math.min(40, frameTime);
     if (jumpStartedAt && frameTime > delta) jumpStartedAt += frameTime - delta;
@@ -1521,6 +1524,7 @@
     driveScene.classList.remove("is-game-over");
     gameState = "running";
     lastGameFrame = 0;
+    lastDriveTickAt = performance.now();
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
     activeRunPromise = requestDriveRun();
@@ -1536,6 +1540,16 @@
     driveScene.classList.add("is-paused");
     updateGameState();
   }
+  // Recover the animation loop if a browser drops a pending animation frame.
+  // The watchdog only runs while the game is visible and in its running state.
+  window.setInterval(() => {
+    if (gameState !== "running" || document.hidden) return;
+    if (performance.now() - lastDriveTickAt < 1200) return;
+    if (gameFrame) cancelAnimationFrame(gameFrame);
+    lastGameFrame = 0;
+    lastDriveTickAt = performance.now();
+    gameFrame = requestAnimationFrame(driveTick);
+  }, 700);
   const resumeDrive = () => {
     if (gameState !== "paused" || !canPlayDrive()) return;
     const pauseDuration = performance.now() - pausedAt;
