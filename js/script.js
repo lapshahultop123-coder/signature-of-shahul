@@ -1209,13 +1209,11 @@
   let audioContext = null;
   let activeRunPromise = Promise.resolve(null);
   let lives = 4;
-  let gameFrame = 0;
+  let gameLoopTimer = 0;
   let lastGameFrame = 0;
-  let lastDriveTickAt = 0;
   let pausedAt = 0;
   let spawnDelay = 0;
   let obstacleX = 0;
-  let obstacleStartX = 0;
   let obstacleWidth = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
@@ -1413,8 +1411,8 @@
     playDriveSound(570, .085, "triangle");
   };
   const stopDriveAnimation = () => {
-    if (gameFrame) cancelAnimationFrame(gameFrame);
-    gameFrame = 0;
+    if (gameLoopTimer) window.clearInterval(gameLoopTimer);
+    gameLoopTimer = 0;
     driveScene.classList.remove("is-running");
   };
   const finishDrive = () => {
@@ -1427,8 +1425,6 @@
   };
   const driveTick = (now) => {
     if (gameState !== "running") return;
-    gameFrame = 0;
-    lastDriveTickAt = now;
     const frameTime = lastGameFrame ? Math.max(0, now - lastGameFrame) : 16;
     const delta = Math.min(40, frameTime);
     if (jumpStartedAt && frameTime > delta) jumpStartedAt += frameTime - delta;
@@ -1457,13 +1453,13 @@
         driveObstacle.hidden = false;
         obstacleWidth = driveObstacle.offsetWidth;
         obstacleX = driveMetrics.sceneWidth + 12;
-        obstacleStartX = obstacleX;
-        driveObstacle.style.left = `${obstacleStartX}px`;
-        driveObstacle.style.transform = "translate3d(0, 0, 0)";
+        driveObstacle.style.left = `${obstacleX}px`;
+        driveObstacle.style.transform = "none";
       }
     } else {
       obstacleX -= gameSpeed * delta / 1000;
-      driveObstacle.style.transform = `translate3d(${obstacleX - obstacleStartX}px, 0, 0)`;
+      driveObstacle.style.left = `${obstacleX}px`;
+      driveObstacle.style.transform = "none";
       if (hitsObstacle({
         carLeft: driveMetrics.carLeft,
         carWidth: driveMetrics.carWidth,
@@ -1499,7 +1495,11 @@
         spawnDelay = Math.max(620, 900 - score * 8) + Math.random() * 180;
       }
     }
-    gameFrame = requestAnimationFrame(driveTick);
+  };
+  const startDriveAnimation = () => {
+    if (gameLoopTimer) window.clearInterval(gameLoopTimer);
+    lastGameFrame = 0;
+    gameLoopTimer = window.setInterval(() => driveTick(performance.now()), 16);
   };
   const startDrive = () => {
     if (!canPlayDrive()) return;
@@ -1510,8 +1510,8 @@
     refreshDriveMetrics();
     obstacleWidth = 0;
     setDriveWorld(0);
-    gameSpeed = 250;
-    spawnDelay = 350;
+    gameSpeed = 290;
+    spawnDelay = 250;
     obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
@@ -1524,13 +1524,12 @@
     driveScene.classList.remove("is-game-over");
     gameState = "running";
     lastGameFrame = 0;
-    lastDriveTickAt = performance.now();
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
     activeRunPromise = requestDriveRun();
     updateGameState();
     driveScene.focus({ preventScroll: true });
-    gameFrame = requestAnimationFrame(driveTick);
+    startDriveAnimation();
   };
   function pauseDrive() {
     if (gameState !== "running") return;
@@ -1540,16 +1539,6 @@
     driveScene.classList.add("is-paused");
     updateGameState();
   }
-  // Recover the animation loop if a browser drops a pending animation frame.
-  // The watchdog only runs while the game is visible and in its running state.
-  window.setInterval(() => {
-    if (gameState !== "running" || document.hidden) return;
-    if (performance.now() - lastDriveTickAt < 1200) return;
-    if (gameFrame) cancelAnimationFrame(gameFrame);
-    lastGameFrame = 0;
-    lastDriveTickAt = performance.now();
-    gameFrame = requestAnimationFrame(driveTick);
-  }, 700);
   const resumeDrive = () => {
     if (gameState !== "paused" || !canPlayDrive()) return;
     const pauseDuration = performance.now() - pausedAt;
@@ -1559,7 +1548,7 @@
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
     updateGameState();
-    gameFrame = requestAnimationFrame(driveTick);
+    startDriveAnimation();
   };
   const updateGameState = () => {
     const backFacing = isBackFacing();
