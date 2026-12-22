@@ -1,5 +1,5 @@
 (() => {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const themeToggle = $("themeToggle");
@@ -8,15 +8,156 @@
   const grid = $("grid");
   const pageSize = 18;
   const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  const wallpaperUtils = window.WallpaperUtils;
+  const wallpaperMetadata = window.WALLPAPER_METADATA || {};
+  const favoritesStorageKey = "signature-of-shahul-favorites";
+  const readFavorites = () => {
+    try { return wallpaperUtils.readFavoriteKeys(localStorage.getItem(favoritesStorageKey) || "[]"); }
+    catch { return new Set(); }
+  };
+  let favoriteKeys = readFavorites();
+  const favoriteKeyFor = (project) => wallpaperUtils.projectKey(project);
+  const isFavorite = (project) => favoriteKeys.has(favoriteKeyFor(project));
+  const persistFavorites = () => {
+    try { localStorage.setItem(favoritesStorageKey, JSON.stringify([...favoriteKeys])); }
+    catch { /* Favorites remain available for this visit if browser storage is full or disabled. */ }
+  };
+
+  const followPanel = $("followPanel");
+  const followCanvas = $("followParticles");
+  const followContext = followCanvas?.getContext("2d", { alpha: true });
+  let redrawStaticParticles = () => {};
+  if (followPanel && followCanvas && followContext) {
+    let width = 0;
+    let height = 0;
+    let ratio = 1;
+    let particles = [];
+    let pointer = null;
+    let visible = !document.hidden;
+    let frame = 0;
+    let lastFrame = 0;
+    let elapsed = 0;
+    const resizeParticles = () => {
+      const bounds = followPanel.getBoundingClientRect();
+      width = bounds.width;
+      height = bounds.height;
+      ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      followCanvas.width = Math.round(width * ratio);
+      followCanvas.height = Math.round(height * ratio);
+      followContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.max(16, Math.min(38, Math.round(width / 34)));
+      particles = Array.from({ length: count }, (_, index) => ({
+        x: ((index * 67.7 + 19) % 997) / 997 * width,
+        y: ((index * 137.5 + 31) % 991) / 991 * height,
+        radius: .8 + (index % 4) * .35,
+        phase: index * 1.91,
+        speed: .16 + (index % 5) * .035
+      }));
+      if (motion.matches) drawParticles(0, true);
+      else startParticles();
+    };
+    const drawParticles = (time, staticFrame = false) => {
+      followContext.clearRect(0, 0, width, height);
+      const seconds = staticFrame ? 0 : time / 1000;
+      const lightTheme = root.dataset.theme === "light";
+      const particleColor = lightTheme ? "95, 68, 16" : "245, 223, 164";
+      const connectorColor = lightTheme ? "119, 82, 12" : "226, 188, 88";
+      const points = particles.map((particle) => {
+        let x = particle.x + Math.sin(seconds * particle.speed + particle.phase) * 7;
+        let y = particle.y + Math.cos(seconds * particle.speed * .8 + particle.phase) * 5;
+        if (pointer && !motion.matches) {
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < 105 && distance > 0) {
+            const force = (1 - distance / 105) * (pointer.pressed ? 34 : 20);
+            x += dx / distance * force;
+            y += dy / distance * force;
+          }
+        }
+        return { x, y, radius: particle.radius, phase: particle.phase };
+      });
+      followContext.lineWidth = 1;
+      for (let i = 0; i < points.length; i += 1) {
+        const point = points[i];
+        if (pointer && !motion.matches) {
+          const distance = Math.hypot(point.x - pointer.x, point.y - pointer.y);
+          if (distance < 125) {
+            followContext.strokeStyle = `rgba(${connectorColor}, ${(1 - distance / 125) * (lightTheme ? .34 : .2)})`;
+            followContext.beginPath();
+            followContext.moveTo(point.x, point.y);
+            followContext.lineTo(pointer.x, pointer.y);
+            followContext.stroke();
+          }
+        }
+        const twinkle = staticFrame
+          ? (lightTheme ? .38 : .2)
+          : (lightTheme ? .24 : .13) + (Math.sin(seconds * 1.4 + point.phase) + 1) * (lightTheme ? .13 : .09);
+        followContext.fillStyle = `rgba(${particleColor}, ${twinkle})`;
+        followContext.beginPath();
+        followContext.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
+        followContext.fill();
+      }
+      if (pointer && !motion.matches) {
+        const glow = followContext.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 145);
+        glow.addColorStop(0, pointer.pressed
+          ? `rgba(212, 175, 55, ${lightTheme ? .2 : .14})`
+          : `rgba(212, 175, 55, ${lightTheme ? .14 : .09})`);
+        glow.addColorStop(1, "rgba(212, 175, 55, 0)");
+        followContext.fillStyle = glow;
+        followContext.fillRect(0, 0, width, height);
+      }
+    };
+    redrawStaticParticles = () => { if (motion.matches) drawParticles(0, true); };
+    const animateParticles = (time) => {
+      frame = 0;
+      if (!visible || document.hidden || motion.matches) return;
+      if (time - lastFrame < 30) { frame = requestAnimationFrame(animateParticles); return; }
+      elapsed += Math.min(time - lastFrame, 50);
+      lastFrame = time;
+      drawParticles(elapsed);
+      frame = requestAnimationFrame(animateParticles);
+    };
+    const startParticles = () => {
+      if (visible && !document.hidden && !motion.matches && !frame) frame = requestAnimationFrame(animateParticles);
+    };
+    const updatePointer = (event, pressed = false) => {
+      const bounds = followPanel.getBoundingClientRect();
+      pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top, pressed };
+      if (motion.matches) drawParticles(0, true);
+      else startParticles();
+    };
+    followPanel.addEventListener("pointermove", (event) => updatePointer(event, event.buttons > 0), { passive: true });
+    followPanel.addEventListener("pointerdown", (event) => updatePointer(event, true), { passive: true });
+    followPanel.addEventListener("pointerup", (event) => updatePointer(event, false), { passive: true });
+    followPanel.addEventListener("pointerleave", () => { pointer = null; if (motion.matches) drawParticles(0, true); }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      visible = !document.hidden;
+      if (visible) startParticles();
+      else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) startParticles();
+        else if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      }, { threshold: .05 });
+      observer.observe(followPanel);
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(resizeParticles).observe(followPanel);
+    else window.addEventListener("resize", resizeParticles, { passive: true });
+    resizeParticles();
+  }
 
   const applyTheme = (theme, persist = false) => {
     const isLight = theme === "light";
     root.dataset.theme = isLight ? "light" : "dark";
+    redrawStaticParticles();
     themeToggle?.setAttribute("aria-pressed", String(isLight));
     themeToggle?.setAttribute("aria-label", isLight ? "Switch to dark theme" : "Switch to warm light theme");
     const themeLabel = themeToggle?.querySelector(".theme-toggle-label");
     if (themeLabel) themeLabel.textContent = isLight ? "Dark theme" : "Light theme";
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#F4F0E7" : "#0B0B0F");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLight ? "#A84249" : "#080D18");
     if (persist) {
       try { localStorage.setItem("signature-of-shahul-theme", isLight ? "light" : "dark"); } catch {}
     }
@@ -49,13 +190,13 @@
     return safeWebUrl(value);
   };
   const subjectGroups = {
-    cars: { Heroes: [4, 11, 18], Nature: [19] },
+    cars: { Characters: [4, 11, 18], Nature: [19] },
     desktop: {
-      Nature: [8, 12, 19, 25, 26, 49],
+      Nature: [8, 19, 25, 49],
       Space: [4, 17, 20, 21],
       Tech: [18, 30, 31, 32, 33, 34, 35]
     },
-    ios: {
+    mobile: {
       Nature: [4, 5, 8, 13, 14, 15, 16, 17, 18, 21, 22, 24, 30],
       Travel: [1, 2, 10, 11, 12, 20, 27, 28, 29],
       Space: [19],
@@ -65,8 +206,11 @@
   };
   const collectionFor = (project) => {
     const imagePath = String(project.image || project.download || "").split(/[?#]/)[0].toLowerCase();
-    const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|ios|patterns)\//);
-    return ({ cars: "Cars", desktop: "Desktop", ios: "iOS", patterns: "Patterns" })[match?.[1]] || "";
+    const match = imagePath.match(/(?:^|\/)wallpapers\/(cars|desktop|mobile|patterns)\//);
+    const filename = imagePath.split("/").at(-1) || "";
+    if (match?.[1] === "cars" && /^car-(?:04|11|18)\.webp$/.test(filename)) return "Characters";
+    if (match?.[1] === "cars" && filename === "car-19.webp") return "Nature";
+    return ({ cars: "Cars", desktop: "Desktop", mobile: "Mobile", patterns: "Patterns" })[match?.[1]] || "";
   };
   const categoryFor = (project) => {
     const title = String(project.title || "");
@@ -79,29 +223,29 @@
     const parts = imagePath.split("/");
     const folder = parts.at(-2);
     const filename = parts.at(-1) || "";
-    const match = filename.match(/^(?:car|desktop|ios)-(\d+)\.webp$/);
+    const match = filename.match(/^(?:car|desktop|mobile)-(\d+)\.webp$/);
     if (match && subjectGroups[folder]) {
       const index = Number(match[1]);
       const groups = subjectGroups[folder];
       const subject = Object.entries(groups).find(([, ids]) => ids.includes(index));
       if (subject) return subject[0];
       if (folder === "cars") return "Cars";
-      return folder === "ios" ? "Nature" : "Abstract";
+      return folder === "mobile" ? "Nature" : "Abstract";
     }
     if (folder === "patterns" && /^pattern-\d+\.webp$/.test(filename)) return "Patterns";
-    if (project.category && !["Cars", "Desktop", "iOS"].includes(project.category)) return project.category;
+    if (project.category) return project.category;
     if (collectionFor(project) === "Patterns") return "Patterns";
-    if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Heroes";
+    if (/^(?:hero|batman|iron man|spider-man)\b/i.test(title)) return "Characters";
     if (/^Car wallpaper\s+\d+/i.test(title)) return "Cars";
-    if (/^(?:Desktop|iOS) wallpaper\s+\d+/i.test(title)) return "Abstract";
+    if (/^(?:Desktop|Mobile) wallpaper\s+\d+/i.test(title)) return "Abstract";
     return "Other";
   };
   const categoriesFor = (project) => [...new Set([categoryFor(project), ...(Array.isArray(project.tags) ? project.tags : [])])];
   const displayTitle = (project) => {
     const title = String(project.title || "Wallpaper");
-    const match = title.match(/^(?:Car|Desktop|iOS) wallpaper\s+(\d+)$/i);
+    const match = title.match(/^(?:Car|Desktop|Mobile) wallpaper\s+(\d+)$/i);
     if (!match) return title;
-    const label = ({ Cars: "Car", Heroes: "Hero", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
+    const label = ({ Cars: "Car", Characters: "Character", Nature: "Nature", Travel: "Travel", Space: "Space", Abstract: "Abstract", Tech: "Tech", Patterns: "Pattern" })[categoryFor(project)] || "Wallpaper";
     return `${label} wallpaper ${match[1]}`;
   };
   const imageAltText = (project) => {
@@ -110,11 +254,12 @@
     return [displayTitle(project), String(project.description || "").trim()].filter(Boolean).join(". ");
   };
   const canonicalImage = (project) => String(project.image || project.download || project.title || "")
-    .replace(/\/ios-07\.webp(?=$|[?#])/i, "/ios-06.webp")
-    .replace(/\/ios-15\.webp(?=$|[?#])/i, "/ios-14.webp");
+    .replace(/\/mobile-07\.webp(?=$|[?#])/i, "/mobile-06.webp")
+    .replace(/\/mobile-15\.webp(?=$|[?#])/i, "/mobile-14.webp");
   const uniqueProjects = (items) => {
     const seen = new Set();
     return items.filter((project) => {
+      if (categoryFor(project) === "Characters") return false;
       const key = canonicalImage(project);
       if (seen.has(key)) return false;
       seen.add(key);
@@ -137,11 +282,18 @@
     const config = window.SUPABASE_CONFIG;
     if (!config?.url || !config?.publishableKey) return [];
     const base = config.url.replace(/\/+$/, "");
-    const response = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
-      headers: { apikey: config.publishableKey }
-    });
-    if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
-    return response.json();
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch(`${base}/rest/v1/${table}?${params.toString()}`, {
+        headers: { apikey: config.publishableKey },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`Supabase returned ${response.status}`);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
+    }
   };
 
   const loadPortfolio = async () => {
@@ -153,10 +305,13 @@
     });
     const socialParams = new URLSearchParams({ select: "instagram,youtube,github", id: "eq.main", limit: "1" });
     try {
-      const [rows, socialRows] = await Promise.all([
+      const [projectResult, socialResult] = await Promise.allSettled([
         readTable("portfolio_projects", projectParams),
         readTable("portfolio_settings", socialParams)
       ]);
+      if (projectResult.status === "rejected") throw projectResult.reason;
+      const rows = projectResult.value;
+      const socialRows = socialResult.status === "fulfilled" ? socialResult.value : [];
       const projects = rows.map((row) => ({
         title: row.title,
         type: ({ wallpaper: "Wallpaper", app: "Apps", game: "Games", content: /\bgame\b/i.test(row.title || "") ? "Games" : "More", other: "More" })[String(row.project_type || "").toLowerCase()] || "",
@@ -232,6 +387,8 @@
   let activeCategory = "All";
   let searchQuery = "";
   let sortMode = "featured";
+  let orientationMode = "all";
+  let resolutionMode = "any";
   let visibleProjects = [];
   let renderedCount = 0;
   let previewIndex = 0;
@@ -245,41 +402,122 @@
     return counts;
   }, {});
 
+  const collectionCovers = {
+    Cars: "cars/rainy-neon-hypercar-in-the-city",
+    Desktop: "desktop/lanternlit-sakura-street-and-pagoda",
+    Mobile: "mobile/rainy-sakura-lantern-street-to-the-pagoda"
+  };
+  const filterCollections = Object.keys(collectionCovers);
+  const renderCollections = () => {
+    const counts = categoryCounts();
+    const grid = $("collectionGrid");
+    grid.replaceChildren();
+    Object.entries(collectionCovers).forEach(([name, cover]) => {
+      if (!counts[name]) return;
+      const button = el("button", "collection-cover");
+      button.type = "button";
+      button.dataset.collection = name;
+      const image = el("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.decoding = "async";
+      let usingOriginal = false;
+      image.addEventListener("error", () => {
+        if (!usingOriginal) {
+          usingOriginal = true;
+          image.src = `downloads/wallpapers/${cover}.webp`;
+          return;
+        }
+        image.remove();
+        button.classList.add("collection-cover--missing");
+      });
+      image.src = `downloads/wallpapers/previews/${cover}.webp`;
+      const arrow = el("span", "collection-arrow", "↗");
+      arrow.setAttribute("aria-hidden", "true");
+      button.append(image, arrow, el("strong", "", name), el("span", "", `${counts[name]} wallpapers`));
+      grid.append(button);
+    });
+  };
+  document.querySelector(".collections").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-collection]");
+    if (!button) return;
+    search.value = searchQuery = "";
+    selectCategory(button.dataset.collection);
+    document.querySelector(".library-toolbar").scrollIntoView({ block: "start" });
+  });
+
+  const selectCategory = (category) => {
+    activeCategory = category;
+    const chips = $("chips");
+    for (const button of chips.children) {
+      button.setAttribute("aria-pressed", String(button.dataset.category === category));
+    }
+    const selected = chips.querySelector('[aria-pressed="true"]');
+    selected?.focus({ preventScroll: true });
+    if (selected) chips.scrollLeft = selected.offsetLeft - (chips.clientWidth - selected.offsetWidth) / 2;
+    renderGallery(true);
+  };
   const renderFilters = () => {
     const chips = $("chips");
     const counts = categoryCounts();
-    const categories = ["Cars", "Desktop", "iOS", "Patterns", "Heroes", "Nature", "Travel", "Space", "Abstract", "Tech"]
+    const categories = [...new Set([...filterCollections, "Nature", "Travel", "Space", "Abstract", "Architecture", "Tech"])]
       .filter((category) => counts[category]);
     categories.push("Apps", "Games", "More");
     chips.replaceChildren();
-    ["All", ...categories].forEach((category) => {
-      const label = category === "More" ? "Content" : category;
+    ["All", "Favorites", ...categories].forEach((category) => {
+      const label = category === "More" ? "Content" : category === "Favorites" ? "Saved" : category;
       const button = el("button", "", label);
       button.type = "button";
+      button.dataset.category = category;
       button.setAttribute("aria-pressed", String(category === activeCategory));
-      const count = el("span", "", String(category === "All" ? projects.length : counts[category] || 0));
+      const count = el("span", "", String(category === "All" ? projects.length : category === "Favorites" ? favoriteKeys.size : counts[category] || 0));
       button.append(count);
-      button.addEventListener("click", () => {
-        activeCategory = category;
-        renderFilters();
-        renderGallery(true);
-      });
+      button.addEventListener("click", () => selectCategory(category));
       chips.append(button);
     });
   };
 
   const filteredProjects = () => {
     const query = searchQuery.trim().toLocaleLowerCase();
-    const list = projects.filter((project) => {
+    const categoryResults = projects.filter((project) => {
       const categories = categoriesFor(project);
-      const categoryMatch = activeCategory === "All" || categories.includes(activeCategory) || collectionFor(project) === activeCategory;
+      const categoryMatch = activeCategory === "All" || activeCategory === "Favorites" || categories.includes(activeCategory) || collectionFor(project) === activeCategory;
       const text = `${project.title || ""} ${project.description || ""} ${categories.join(" ")} ${collectionFor(project)}`.toLocaleLowerCase();
-      return categoryMatch && (!query || text.includes(query));
+      return categoryMatch && (activeCategory !== "Favorites" || isFavorite(project)) && (!query || text.includes(query));
+    });
+    const list = wallpaperUtils.filterByDimensions(categoryResults, {
+      metadata: wallpaperMetadata,
+      orientation: orientationMode,
+      resolution: resolutionMode
     });
     if (sortMode === "name-asc") list.sort((a, b) => collator.compare(displayTitle(a), displayTitle(b)));
     if (sortMode === "name-desc") list.sort((a, b) => collator.compare(displayTitle(b), displayTitle(a)));
     if (sortMode === "recent") list.sort((a, b) => addedTime(b) - addedTime(a) || collator.compare(displayTitle(a), displayTitle(b)));
     return list;
+  };
+
+  const paintFavoriteControl = (button, project) => {
+    const saved = isFavorite(project);
+    button.textContent = saved ? "★" : "☆";
+    button.setAttribute("aria-pressed", String(saved));
+    button.setAttribute("aria-label", `${saved ? "Remove from" : "Save to"} favorites: ${displayTitle(project)}`);
+    button.title = saved ? "Remove from saved wallpapers" : "Save wallpaper";
+  };
+  const toggleFavorite = (project) => {
+    const key = favoriteKeyFor(project);
+    if (!key) return;
+    if (favoriteKeys.has(key)) favoriteKeys.delete(key);
+    else favoriteKeys.add(key);
+    persistFavorites();
+    document.querySelectorAll("[data-favorite-key]").forEach((button) => {
+      if (button.dataset.favoriteKey === key) paintFavoriteControl(button, project);
+    });
+    const favoritesChip = document.querySelector('#chips [data-category="Favorites"] span');
+    if (favoritesChip) favoritesChip.textContent = String(favoriteKeys.size);
+    const previewProject = visibleProjects[previewIndex];
+    if (dialog?.open && previewProject && favoriteKeyFor(previewProject) === key) paintFavoriteControl($("previewFavorite"), previewProject);
+    if (activeCategory === "Favorites") renderGallery();
+    else updateResults();
   };
 
   const flashDownload = (link, originalText, duration = 1900) => {
@@ -322,8 +560,10 @@
       if (label) label.textContent = "Checking file…";
       else link.textContent = "Checking file…";
       link.setAttribute("aria-label", "Checking file availability");
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
       try {
-        const response = await fetch(target.href, { method: "HEAD", cache: "no-store", credentials: "same-origin" });
+        const response = await fetch(target.href, { method: "HEAD", credentials: "same-origin", signal: controller.signal });
         if (!response.ok) throw new Error(`File returned ${response.status}`);
         const transfer = document.createElement("a");
         transfer.href = target.href;
@@ -347,6 +587,7 @@
         else link.textContent = "File unavailable";
         link.setAttribute("aria-label", "File unavailable; activate to try again");
       } finally {
+        window.clearTimeout(timeout);
         link.removeAttribute("aria-busy");
         delete link.dataset.checking;
       }
@@ -364,7 +605,7 @@
     const article = el("article", "wallpaper-card");
     article.dataset.category = category;
 
-    const isPortrait = /(?:^|\/)ios\//i.test(imagePath) || /^iOS wallpaper/i.test(project.title || "");
+    const isPortrait = /(?:^|\/)mobile\//i.test(imagePath) || /^Mobile wallpaper/i.test(project.title || "");
     const media = el("div", `media${isPortrait ? " media--portrait" : ""}`);
     let previewButton;
     const showImageFallback = () => {
@@ -392,7 +633,7 @@
       image.height = isPortrait ? 640 : 400;
       image.loading = "lazy";
       image.decoding = "async";
-      image.fetchPriority = "low";
+      image.fetchPriority = index < 3 ? "high" : "low";
       image.addEventListener("load", () => {
         media.classList.remove("media--loading");
         media.setAttribute("aria-busy", "false");
@@ -421,7 +662,12 @@
     previewButton.append(el("span", "preview-cue", "View preview "));
     previewButton.querySelector(".preview-cue").append(el("span", "", "↗"));
     previewButton.addEventListener("click", () => openPreview(index));
-    media.append(previewButton);
+    const favoriteButton = el("button", "card-favorite");
+    favoriteButton.type = "button";
+    favoriteButton.dataset.favoriteKey = favoriteKeyFor(project);
+    paintFavoriteControl(favoriteButton, project);
+    favoriteButton.addEventListener("click", () => toggleFavorite(project));
+    media.append(previewButton, favoriteButton);
 
     const body = el("div", "card-body");
     const meta = el("div", "card-meta");
@@ -450,45 +696,20 @@
     body.append(actions);
     article.append(media, body);
 
-    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      let tiltFrame = 0;
-      let pointerX = 0;
-      let pointerY = 0;
-      article.addEventListener("pointermove", (event) => {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        if (tiltFrame) return;
-        tiltFrame = requestAnimationFrame(() => {
-          tiltFrame = 0;
-          const bounds = article.getBoundingClientRect();
-          const x = (pointerX - bounds.left) / bounds.width - .5;
-          const y = (pointerY - bounds.top) / bounds.height - .5;
-          article.style.setProperty("--card-x", `${(-y * 1.4).toFixed(2)}deg`);
-          article.style.setProperty("--card-y", `${(x * 1.4).toFixed(2)}deg`);
-        });
-      }, { passive: true });
-      article.addEventListener("pointerleave", () => {
-        if (tiltFrame) cancelAnimationFrame(tiltFrame);
-        tiltFrame = 0;
-        article.style.setProperty("--card-x", "0deg");
-        article.style.setProperty("--card-y", "0deg");
-      }, { passive: true });
-    }
     return article;
   };
 
   const updateResults = () => {
     const total = visibleProjects.length;
     const visible = Math.min(renderedCount, total);
-    const resultLabels = { All: "download", Cars: "car", Heroes: "hero", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
+    const resultLabels = { All: "download", Favorites: "saved wallpaper", Cars: "car", Characters: "character", Nature: "nature wallpaper", Travel: "travel wallpaper", Space: "space wallpaper", Abstract: "abstract wallpaper", Architecture: "architecture wallpaper", Tech: "tech wallpaper", Patterns: "pattern", Apps: "app", Games: "game", More: "content item" };
     const singular = resultLabels[activeCategory] || "download";
-    const plural = ({ Cars: "cars", Desktop: "desktop wallpapers", iOS: "iOS wallpapers", Heroes: "heroes", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
+    const plural = ({ Favorites: "saved wallpapers", Cars: "cars", Characters: "characters", Desktop: "desktop wallpapers", Mobile: "mobile wallpapers", Nature: "nature wallpapers", Travel: "travel wallpapers", Space: "space wallpapers", Abstract: "abstract wallpapers", Architecture: "architecture wallpapers", Tech: "tech wallpapers", Patterns: "patterns", Apps: "apps", Games: "games", More: "content items", All: "downloads" })[activeCategory] || `${singular}s`;
     $("resultsCount").textContent = total
       ? `Showing ${visible} of ${total} ${total === 1 ? singular : plural}`
       : `No ${plural} found`;
     $("loadMoreWrap").hidden = visible >= total;
     $("loadMore").textContent = `Show ${Math.min(pageSize, total - visible)} more wallpapers ↓`;
-    $("wallpaperCount").textContent = String(projects.filter((project) => String(project.type || project.project_type || "").toLowerCase() === "wallpaper").length);
   };
 
   const renderGallery = (animate = false) => {
@@ -505,6 +726,7 @@
         More: ["More content is coming soon.", "This space is ready for your next downloads."]
       }[activeCategory];
       if (upcoming) empty.append(el("strong", "", upcoming[0]), el("p", "", upcoming[1]));
+      else if (activeCategory === "Favorites") empty.append(el("strong", "", "No saved wallpapers yet."), el("p", "", "Use the star on a wallpaper card or preview to save one here."));
       else empty.append(el("strong", "", "No wallpapers match that search."), el("p", "", "Try a different name or collection."));
       grid.append(empty);
     } else {
@@ -512,7 +734,7 @@
     }
     updateResults();
     grid.setAttribute("aria-busy", "false");
-    if (animate && !reduceMotion && visibleProjects.length) {
+    if (animate && !motion.matches && visibleProjects.length) {
       filterFrame = requestAnimationFrame(() => {
         filterFrame = 0;
         grid.classList.add("is-refreshing");
@@ -531,9 +753,18 @@
   });
 
   const dialog = $("previewDialog");
+  const previewImageWrap = $("previewImageWrap");
+  const setWallpaperQuery = (project) => {
+    const url = new URL(location.href);
+    const key = favoriteKeyFor(project);
+    if (key) url.searchParams.set("wallpaper", key);
+    else url.searchParams.delete("wallpaper");
+    history.replaceState(history.state, "", url);
+  };
   const updatePreview = () => {
     const project = visibleProjects[previewIndex];
     if (!project) return;
+    setWallpaperQuery(project);
     const image = safeAsset(project.image, "downloads/wallpapers/") || safeAsset(project.image, "assets/images/");
     const download = safeAsset(project.download, "downloads/");
     const externalLink = safeWebUrl(project.link);
@@ -551,6 +782,18 @@
       previewImage.removeAttribute("src");
       previewImage.parentElement.classList.add("is-missing");
     }
+    const dimensions = wallpaperUtils.dimensionsFor(project, wallpaperMetadata);
+    $("previewResolution").textContent = dimensions ? `${dimensions.width} × ${dimensions.height} px` : "Resolution unavailable";
+    $("previewAspectRatio").textContent = dimensions ? `${wallpaperUtils.formatAspectRatio(dimensions.width, dimensions.height)} aspect ratio` : "Aspect ratio unavailable";
+    const imageUrl = project.image || project.download || "";
+    const extension = imageUrl.match(/\.([a-z0-9]+)(?:[?#]|$)/i)?.[1]?.toUpperCase() || "Image";
+    $("previewFileFormat").textContent = extension;
+    const sizeLabel = String(project.size || "").replace(/^(?:WEBP|PNG|JPG|JPEG|AVIF|GIF)\s*,?\s*/i, "").trim();
+    $("previewFileSize").textContent = sizeLabel || "File size unavailable";
+    previewImageWrap.dataset.fit = "contain";
+    $("previewFit").textContent = "Fill preview";
+    $("previewFit").setAttribute("aria-pressed", "false");
+    paintFavoriteControl($("previewFavorite"), project);
     $("previewTitle").textContent = displayTitle(project);
     $("previewCategory").textContent = `${categoryFor(project)} · ${project.size || "Wallpaper"}`;
     $("previewDescription").textContent = project.description || "Wallpaper from this collection.";
@@ -582,7 +825,22 @@
     updatePreview();
     if (!dialog.open) dialog.showModal();
   }
-  $("previewClose").addEventListener("click", () => dialog.close());
+  const closePreview = () => {
+    dialog.close();
+    const url = new URL(location.href);
+    if (url.searchParams.has("wallpaper")) {
+      url.searchParams.delete("wallpaper");
+      history.replaceState(history.state, "", url);
+    }
+  };
+  $("previewClose").addEventListener("click", closePreview);
+  dialog.addEventListener("close", () => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("wallpaper")) {
+      url.searchParams.delete("wallpaper");
+      history.replaceState(history.state, "", url);
+    }
+  });
   $("previewImage").addEventListener("error", () => {
     $("previewImage").hidden = true;
     $("previewFallback").hidden = false;
@@ -599,23 +857,206 @@
   $("previewNext").addEventListener("click", () => {
     if (previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
   });
+  $("previewFavorite").addEventListener("click", () => {
+    const project = visibleProjects[previewIndex];
+    if (project) toggleFavorite(project);
+  });
+  $("previewFit").addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    const fill = previewImageWrap.dataset.fit !== "cover";
+    previewImageWrap.dataset.fit = fill ? "cover" : "contain";
+    button.textContent = fill ? "Show full image" : "Fill preview";
+    button.setAttribute("aria-pressed", String(fill));
+  });
+  $("previewShare").addEventListener("click", async () => {
+    const project = visibleProjects[previewIndex];
+    if (!project) return;
+    const url = new URL(location.href);
+    url.searchParams.set("wallpaper", favoriteKeyFor(project));
+    const shareData = { title: displayTitle(project), text: project.description || "View this wallpaper.", url: url.href };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url.href);
+        $("previewShareStatus").textContent = "Wallpaper link copied.";
+      } else throw new Error("Clipboard sharing is unavailable");
+    } catch (error) {
+      if (error?.name === "AbortError") $("previewShareStatus").textContent = "Share canceled.";
+      else {
+        try {
+          const helper = document.createElement("textarea");
+          helper.value = url.href;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.append(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          $("previewShareStatus").textContent = copied ? "Wallpaper link copied." : "Copy this link from your address bar.";
+        } catch { $("previewShareStatus").textContent = "Copy this link from your address bar."; }
+      }
+    }
+  });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
   bindDownloadCheck($("previewDownload"), "Download");
+  const openSharedWallpaper = () => {
+    const key = new URL(location.href).searchParams.get("wallpaper");
+    if (!key) return;
+    const normalizedKey = wallpaperUtils.normalizeWallpaperPath(key);
+    let index = visibleProjects.findIndex((project) => favoriteKeyFor(project) === normalizedKey);
+    if (index < 0) {
+      activeCategory = "All";
+      searchQuery = "";
+      orientationMode = "all";
+      resolutionMode = "any";
+      search.value = "";
+      $("orientationFilter").value = orientationMode;
+      $("resolutionFilter").value = resolutionMode;
+      syncVisualFilters();
+      renderFilters();
+      renderGallery();
+      index = visibleProjects.findIndex((project) => favoriteKeyFor(project) === normalizedKey);
+    }
+    if (index >= 0) openPreview(index);
+  };
   document.addEventListener("keydown", (event) => {
-    if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    if (!dialog.open && event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
       event.preventDefault();
       $("wallpaperSearch").focus();
     }
-    if (dialog.open && event.key === "ArrowLeft" && previewIndex > 0) { previewIndex -= 1; updatePreview(); }
-    if (dialog.open && event.key === "ArrowRight" && previewIndex < visibleProjects.length - 1) { previewIndex += 1; updatePreview(); }
+    if (dialog.open && event.key === "ArrowLeft" && previewIndex > 0) { event.preventDefault(); previewIndex -= 1; updatePreview(); }
+    if (dialog.open && event.key === "ArrowRight" && previewIndex < visibleProjects.length - 1) { event.preventDefault(); previewIndex += 1; updatePreview(); }
   });
 
   const search = $("wallpaperSearch");
+  let searchTimer = 0;
   search.addEventListener("input", () => {
     searchQuery = search.value;
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => renderGallery(), 120);
+  });
+  $("orientationFilter").addEventListener("change", (event) => {
+    orientationMode = event.currentTarget.value;
     renderGallery();
+  });
+  $("resolutionFilter").addEventListener("change", (event) => {
+    resolutionMode = event.currentTarget.value;
+    renderGallery();
+  });
+  const visualFilterSync = [];
+  const syncVisualFilters = () => visualFilterSync.forEach((sync) => sync());
+  [
+    ["orientationFilter", "orientationLabel"],
+    ["resolutionFilter", "resolutionLabel"]
+  ].forEach(([selectId, labelId]) => {
+    const select = $(selectId);
+    const label = $(labelId);
+    const picker = document.createElement("div");
+    picker.className = "sort-picker filter-picker";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.id = selectId + "Trigger";
+    trigger.className = "sort-trigger filter-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    const current = document.createElement("span");
+    current.id = selectId + "Current";
+    const chevron = document.createElement("span");
+    chevron.className = "sort-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    trigger.append(current, chevron);
+    trigger.setAttribute("aria-labelledby", labelId + " " + current.id);
+    const menu = document.createElement("div");
+    menu.id = selectId + "Menu";
+    menu.className = "sort-menu filter-menu";
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-labelledby", labelId);
+    menu.hidden = true;
+    trigger.setAttribute("aria-controls", menu.id);
+    const options = [...select.options].map((nativeOption) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "sort-option";
+      option.setAttribute("role", "option");
+      option.tabIndex = -1;
+      option.dataset.value = nativeOption.value;
+      const text = document.createElement("span");
+      text.textContent = nativeOption.textContent;
+      const check = document.createElement("span");
+      check.className = "sort-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+      option.append(text, check);
+      menu.append(option);
+      return option;
+    });
+    const sync = () => {
+      current.textContent = select.selectedOptions[0]?.textContent || "";
+      options.forEach((option) => option.setAttribute("aria-selected", String(option.dataset.value === select.value)));
+    };
+    visualFilterSync.push(sync);
+    const close = (restoreFocus = false) => {
+      menu.hidden = true;
+      picker.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      if (restoreFocus) trigger.focus();
+    };
+    const open = () => {
+      menu.hidden = false;
+      picker.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      (options.find((option) => option.dataset.value === select.value) || options[0]).focus();
+    };
+    trigger.addEventListener("click", () => menu.hidden ? open() : close());
+    trigger.addEventListener("keydown", (event) => {
+      if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        open();
+      }
+    });
+    menu.addEventListener("click", (event) => {
+      const option = event.target.closest('[role="option"]');
+      if (!option) return;
+      if (select.value !== option.dataset.value) {
+        select.value = option.dataset.value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      sync();
+      close(true);
+    });
+    menu.addEventListener("keydown", (event) => {
+      const index = options.indexOf(document.activeElement);
+      let next;
+      if (event.key === "ArrowDown") next = (index + 1) % options.length;
+      else if (event.key === "ArrowUp") next = (index - 1 + options.length) % options.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = options.length - 1;
+      else if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+        return;
+      } else if (event.key === "Tab") {
+        close(true);
+        return;
+      } else return;
+      event.preventDefault();
+      options[next].focus();
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!picker.contains(event.target)) close();
+    });
+    picker.addEventListener("focusout", (event) => {
+      if (!picker.contains(event.relatedTarget)) close();
+    });
+    select.addEventListener("change", sync);
+    picker.append(trigger, menu);
+    select.after(picker);
+    label.htmlFor = trigger.id;
+    select.hidden = true;
+    sync();
   });
   const sortPicker = $("sortPicker");
   const sortTrigger = $("sortTrigger");
@@ -724,6 +1165,7 @@
   const plaqueGame = $("plaqueGame");
   const plaqueGameFace = plaqueGame.closest(".object-face--back");
   const driveScene = $("driveScene");
+  const driveOpen = $("driveOpen");
   const driveCar = $("driveCar");
   const driveObstacle = $("driveObstacle");
   const driveScore = $("driveScore");
@@ -733,6 +1175,7 @@
   const driveStart = $("driveStart");
   const drivePause = $("drivePause");
   const driveReplay = $("driveReplay");
+  const driveSound = $("driveSound");
   const driveHome = $("driveHome");
   const driveJump = $("driveJump");
   const driveCarName = $("driveCarName");
@@ -748,21 +1191,50 @@
   const driveWorlds = ["city", "summer", "rainy", "spring", "desert", "forest", "winter", "ice", "bridge"];
   const driveWorldLabels = ["City", "Summer", "Rainy", "Spring", "Desert", "Forest", "Winter", "Ice", "Long Bridge"];
   const driveWorldName = $("driveWorldName");
+  const driveWorldLayers = new Map(driveWorlds.map((world) => [world, driveScene.querySelector(`.drive-world--${world}`)]));
+  let worldTransitionTimer = 0;
   let selectedCar = 0;
   let worldIndex = 0;
   let gameState = "ready";
   let score = 0;
   let globalHighScore = null;
+  const localBestStorageKey = "signature-of-shahul-mini-drive-best";
+  const driveSoundStorageKey = "signature-of-shahul-mini-drive-sound";
+  let localHighScore = 0;
+  let driveSoundEnabled = false;
+  try {
+    localHighScore = Math.max(0, Number.parseInt(localStorage.getItem(localBestStorageKey) || "0", 10) || 0);
+    driveSoundEnabled = localStorage.getItem(driveSoundStorageKey) === "true";
+  } catch { /* The game stays playable when browser storage is unavailable. */ }
+  let audioContext = null;
+  let activeRunPromise = Promise.resolve(null);
   let lives = 4;
-  let gameFrame = 0;
+  let gameLoopTimer = 0;
   let lastGameFrame = 0;
   let pausedAt = 0;
   let spawnDelay = 0;
   let obstacleX = 0;
+  let obstacleWidth = 0;
   let obstacleType = "spikes";
   let obstaclesSpawned = 0;
-  let gameSpeed = 145;
+  const driveMetrics = { sceneWidth: 0, carLeft: 0, carWidth: 0 };
+  const refreshDriveMetrics = () => {
+    driveMetrics.sceneWidth = driveScene.clientWidth;
+    driveMetrics.carLeft = driveCar.offsetLeft;
+    driveMetrics.carWidth = driveCar.offsetWidth;
+  };
+  if ("ResizeObserver" in window) {
+    const driveResizeObserver = new ResizeObserver(refreshDriveMetrics);
+    driveResizeObserver.observe(driveScene);
+    driveResizeObserver.observe(driveCar);
+  } else {
+    window.addEventListener("resize", refreshDriveMetrics, { passive: true });
+  }
+  refreshDriveMetrics();
+  const { jumpDuration, jumpHeightAt, hitsObstacle, speedAtScore, spawnDelayAtScore } = DrivePhysics;
+  let gameSpeed = 230;
   let jumpStartedAt = 0;
+  let jumpQueued = false;
   let jumpHeight = 0;
   let pointerId = null;
   let lastX = 0;
@@ -771,43 +1243,112 @@
   let suppressClick = false;
   let suppressTimer = 0;
   let rotateFrame = 0;
+  let hitAnimation = null;
+  const paintSoundToggle = () => {
+    driveSound.textContent = driveSoundEnabled ? "🔊" : "🔇";
+    driveSound.setAttribute("aria-pressed", String(driveSoundEnabled));
+    driveSound.setAttribute("aria-label", `${driveSoundEnabled ? "Disable" : "Enable"} game sounds`);
+    driveSound.title = driveSoundEnabled ? "Turn game sounds off" : "Turn game sounds on";
+  };
+  const playDriveSound = (frequency, duration = .075, type = "sine") => {
+    if (!driveSoundEnabled || document.hidden) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") void audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      gain.gain.setValueAtTime(.0001, now);
+      gain.gain.exponentialRampToValueAtTime(.055, now + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + duration + .01);
+    } catch { /* Audio is optional; gameplay does not depend on it. */ }
+  };
+  paintSoundToggle();
+  driveSound.addEventListener("click", () => {
+    driveSoundEnabled = !driveSoundEnabled;
+    try { localStorage.setItem(driveSoundStorageKey, String(driveSoundEnabled)); } catch { /* Ignore storage restrictions. */ }
+    paintSoundToggle();
+    if (driveSoundEnabled) playDriveSound(660, .09);
+  });
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
-  const canPlayDrive = () => isLocked && isBackFacing();
+  const canPlayDrive = () => isBackFacing() && isLocked;
+  const updateBestLabel = () => {
+    if (globalHighScore !== null) {
+      driveGlobalBest.textContent = `Best ${globalHighScore}`;
+      driveGlobalBest.title = "Shared high score across all players";
+    } else if (localHighScore > 0) {
+      driveGlobalBest.textContent = `Best local ${localHighScore}`;
+      driveGlobalBest.title = "Your saved best score. Shared high score is offline.";
+    } else {
+      driveGlobalBest.textContent = "Best —";
+      driveGlobalBest.title = "Shared high score";
+    }
+  };
+  const saveLocalBest = (value) => {
+    if (!Number.isSafeInteger(value) || value <= localHighScore) return;
+    localHighScore = value;
+    try { localStorage.setItem(localBestStorageKey, String(value)); } catch { /* Keep the score for this visit. */ }
+    updateBestLabel();
+  };
   const syncGlobalHighScore = async (scoreToSubmit) => {
+    const submitting = Number.isInteger(scoreToSubmit);
+    if (submitting && scoreToSubmit > 0) saveLocalBest(scoreToSubmit);
     const config = window.SUPABASE_CONFIG;
     if (!config?.url || !config?.publishableKey || location.protocol === "file:") {
-      if (globalHighScore === null) {
-        driveGlobalBest.textContent = "Best offline";
-        driveGlobalBest.title = "Shared high score is unavailable offline";
-      }
       return false;
     }
-    const submitting = Number.isInteger(scoreToSubmit);
-    const endpoint = submitting ? "record_mini_drive_score" : "get_mini_drive_high_score";
+    if (submitting && scoreToSubmit <= 0) return false;
+    const runId = submitting ? await activeRunPromise : null;
+    if (submitting && !runId) return false;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 5000);
     try {
-      const response = await fetch(`${config.url.replace(/\/+$/, "")}/rest/v1/rpc/${endpoint}`, {
+      const response = await fetch(`${config.url.replace(/\/+$/, "")}/functions/v1/mini-drive-scores`, {
         method: "POST",
         headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
-        body: JSON.stringify(submitting ? { p_score: scoreToSubmit } : {}),
+        body: JSON.stringify(submitting ? { action: "submit", run_id: runId, score: scoreToSubmit } : { action: "get" }),
         cache: "no-store",
         signal: controller.signal
       });
       if (!response.ok) throw new Error(`High score returned ${response.status}`);
       const value = await response.json();
-      if (!Number.isSafeInteger(value) || value < 0) throw new Error("Invalid high score response");
-      globalHighScore = Math.max(globalHighScore ?? 0, value);
-      driveGlobalBest.textContent = `Best ${globalHighScore}`;
-      driveGlobalBest.title = "Shared high score across all players";
+      if (!Number.isSafeInteger(value?.high_score) || value.high_score < 0) throw new Error("Invalid high score response");
+      globalHighScore = Math.max(globalHighScore ?? 0, value.high_score);
+      updateBestLabel();
       return true;
     } catch (error) {
       console.info("Shared high score is temporarily unavailable.", error);
-      if (globalHighScore === null) {
-        driveGlobalBest.textContent = "Best offline";
-        driveGlobalBest.title = "Shared high score could not be reached";
-      }
       return false;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  };
+  const requestDriveRun = async () => {
+    const config = window.SUPABASE_CONFIG;
+    if (!config?.url || !config?.publishableKey || location.protocol === "file:") return null;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5000);
+    try {
+      const response = await fetch(`${config.url.replace(/\/+$/, "")}/functions/v1/mini-drive-scores`, {
+        method: "POST",
+        headers: { apikey: config.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "start" }),
+        cache: "no-store",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error(`Could not start score run (${response.status})`);
+      const value = await response.json();
+      return typeof value?.run_id === "string" ? value.run_id : null;
+    } catch (error) {
+      console.info("Shared score ticket is temporarily unavailable.", error);
+      return null;
     } finally {
       window.clearTimeout(timeout);
     }
@@ -815,15 +1356,32 @@
   const setDriveMessage = (message) => {
     if (driveMessage.textContent !== message) driveMessage.textContent = message;
   };
-  const cycleDriveWorld = () => {
-    worldIndex = (worldIndex + 1) % driveWorlds.length;
-    driveScene.dataset.world = driveWorlds[worldIndex];
-    driveWorldName.textContent = driveWorldLabels[worldIndex];
-    driveScene.classList.remove("is-world-shifting");
-    void driveScene.offsetWidth;
-    driveScene.classList.add("is-world-shifting");
-    window.setTimeout(() => driveScene.classList.remove("is-world-shifting"), 520);
+  const setDriveWorld = (index, animate = false) => {
+    const currentLayer = driveScene.querySelector(".drive-world.is-current");
+    const nextIndex = (index + driveWorlds.length) % driveWorlds.length;
+    const nextWorld = driveWorlds[nextIndex];
+    const nextLayer = driveWorldLayers.get(nextWorld);
+    if (worldTransitionTimer) window.clearTimeout(worldTransitionTimer);
+    driveWorldLayers.forEach((layer) => layer?.classList.remove("is-current", "is-exiting"));
+    if (animate && currentLayer && currentLayer !== nextLayer) currentLayer.classList.add("is-exiting");
+    nextLayer?.classList.add("is-current");
+    worldIndex = nextIndex;
+    driveScene.dataset.world = nextWorld;
+    driveWorldName.textContent = driveWorldLabels[nextIndex];
+    const shouldFade = Boolean(animate && currentLayer && currentLayer !== nextLayer);
+    driveScene.classList.toggle("is-world-shifting", shouldFade);
+    if (shouldFade) {
+      worldTransitionTimer = window.setTimeout(() => {
+        currentLayer.classList.remove("is-exiting");
+        driveScene.classList.remove("is-world-shifting");
+        worldTransitionTimer = 0;
+      }, 760);
+    }
   };
+  const cycleDriveWorld = () => {
+    setDriveWorld(worldIndex + 1, true);
+  };
+  setDriveWorld(0);
   const updateDriveLives = () => {
     lifeWheels.forEach((wheel, index) => wheel.classList.toggle("is-lost", index >= lives));
     driveLives.setAttribute("aria-label", `${lives} of 4 wheel lives remaining`);
@@ -841,12 +1399,18 @@
     driveCar.style.transform = `translateY(${-Math.round(height)}px)`;
   };
   const jumpDriveCar = () => {
-    if (gameState !== "running" || !canPlayDrive() || jumpStartedAt) return;
-    jumpStartedAt = performance.now();
+    if (gameState !== "running" || !canPlayDrive()) return;
+    const now = performance.now();
+    if (jumpStartedAt) {
+      if (now - jumpStartedAt >= jumpDuration - 100) jumpQueued = true;
+      return;
+    }
+    jumpStartedAt = now;
+    playDriveSound(570, .085, "triangle");
   };
   const stopDriveAnimation = () => {
-    if (gameFrame) cancelAnimationFrame(gameFrame);
-    gameFrame = 0;
+    if (gameLoopTimer) window.clearInterval(gameLoopTimer);
+    gameLoopTimer = 0;
     driveScene.classList.remove("is-running");
   };
   const finishDrive = () => {
@@ -859,84 +1423,111 @@
   };
   const driveTick = (now) => {
     if (gameState !== "running") return;
-    const delta = Math.min(40, lastGameFrame ? now - lastGameFrame : 16);
+    const frameTime = lastGameFrame ? Math.max(0, now - lastGameFrame) : 16;
+    const delta = Math.min(40, frameTime);
+    if (jumpStartedAt && frameTime > delta) jumpStartedAt += frameTime - delta;
     lastGameFrame = now;
     if (jumpStartedAt) {
-      const progress = (now - jumpStartedAt) / 640;
+      const progress = (now - jumpStartedAt) / jumpDuration;
       if (progress >= 1) {
-        jumpStartedAt = 0;
-        paintJump(0);
+        if (jumpQueued) {
+          jumpStartedAt = now;
+          jumpQueued = false;
+          paintJump(0);
+        } else {
+          jumpStartedAt = 0;
+          paintJump(0);
+        }
       } else {
-        const arc = progress < .38
-          ? Math.pow(progress / .38, .72)
-          : Math.pow(Math.max(0, 1 - (progress - .38) / .62), .72);
-        paintJump(arc * 56);
+        paintJump(jumpHeightAt(now - jumpStartedAt));
       }
     }
     if (spawnDelay > 0) {
       spawnDelay -= delta;
       if (spawnDelay <= 0) {
-        if (obstaclesSpawned > 0 && obstaclesSpawned % 2 === 0) cycleDriveWorld();
-        obstacleType = obstaclesSpawned % 2 === 0 ? "spikes" : "wreck";
+        obstacleType = ["spikes", "cone", "wreck", "barrier"][obstaclesSpawned % 4];
         obstaclesSpawned += 1;
         driveObstacle.dataset.type = obstacleType;
         driveObstacle.hidden = false;
-        obstacleX = driveScene.clientWidth + 12;
+        obstacleWidth = driveObstacle.offsetWidth;
+        obstacleX = driveMetrics.sceneWidth + 12;
         driveObstacle.style.left = `${obstacleX}px`;
+        driveObstacle.style.transform = "none";
       }
     } else {
       obstacleX -= gameSpeed * delta / 1000;
       driveObstacle.style.left = `${obstacleX}px`;
-      const obstacleWidth = driveObstacle.getBoundingClientRect().width;
-      const carLeft = driveCar.offsetLeft;
-      const carRight = carLeft + driveCar.getBoundingClientRect().width;
-      const overlaps = obstacleX < carRight - 7 && obstacleX + obstacleWidth > carLeft + 7;
-      const jumpClearsHazard = jumpHeight >= (obstacleType === "wreck" ? 29 : 19);
-      if (overlaps && !jumpClearsHazard) {
+      driveObstacle.style.transform = "none";
+      if (hitsObstacle({
+        carLeft: driveMetrics.carLeft,
+        carWidth: driveMetrics.carWidth,
+        obstacleLeft: obstacleX,
+        obstacleWidth,
+        height: jumpHeight,
+        type: obstacleType
+      })) {
         lives = Math.max(0, lives - 1);
         updateDriveLives();
-        driveCar.classList.remove("is-hit");
-        void driveCar.offsetWidth;
-        driveCar.classList.add("is-hit");
-        window.setTimeout(() => driveCar.classList.remove("is-hit"), 550);
+        hitAnimation?.cancel();
+        hitAnimation = driveCar.animate([
+          { filter: "none", offset: 0 },
+          { filter: "brightness(1.45) drop-shadow(0 0 4px rgb(255 226 112 / .8))", offset: .3 },
+          { filter: "none", offset: 1 }
+        ], { duration: 450, easing: "ease-out" });
         driveObstacle.hidden = true;
-        spawnDelay = 850;
+        obstacleWidth = 0;
+        spawnDelay = 750;
         if (lives === 0) {
+          playDriveSound(145, .22, "sawtooth");
           finishDrive();
           return;
-        }
+        } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
-        gameSpeed = Math.min(245, 145 + score * 5);
+        if (score % 10 === 0) cycleDriveWorld();
+        gameSpeed = speedAtScore(score);
         driveScore.textContent = `Score ${score}`;
+        playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
-        spawnDelay = Math.max(650, 1050 - score * 14) + Math.random() * 280;
+        obstacleWidth = 0;
+        spawnDelay = spawnDelayAtScore(score) + Math.random() * 150;
       }
     }
-    gameFrame = requestAnimationFrame(driveTick);
+  };
+  const startDriveAnimation = () => {
+    if (gameLoopTimer) window.clearInterval(gameLoopTimer);
+    lastGameFrame = 0;
+    gameLoopTimer = window.setInterval(() => driveTick(performance.now()), 16);
   };
   const startDrive = () => {
     if (!canPlayDrive()) return;
+    stopDriveAnimation();
     score = 0;
     lives = 4;
     obstaclesSpawned = 0;
-    gameSpeed = 145;
-    spawnDelay = 700;
-    obstacleX = driveScene.clientWidth + 12;
+    refreshDriveMetrics();
+    obstacleWidth = 0;
+    setDriveWorld(0);
+    gameSpeed = speedAtScore(0);
+    spawnDelay = 1100;
+    obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
+    jumpQueued = false;
     paintJump(0);
     driveObstacle.hidden = true;
-    driveCar.classList.remove("is-hit");
+    hitAnimation?.cancel();
+    hitAnimation = null;
     driveGameOver.hidden = true;
     driveScene.classList.remove("is-game-over");
     gameState = "running";
     lastGameFrame = 0;
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
+    activeRunPromise = requestDriveRun();
     updateGameState();
     driveScene.focus({ preventScroll: true });
-    gameFrame = requestAnimationFrame(driveTick);
+    startDriveAnimation();
   };
   function pauseDrive() {
     if (gameState !== "running") return;
@@ -948,18 +1539,19 @@
   }
   const resumeDrive = () => {
     if (gameState !== "paused" || !canPlayDrive()) return;
-    if (jumpStartedAt) jumpStartedAt += performance.now() - pausedAt;
+    const pauseDuration = performance.now() - pausedAt;
+    if (jumpStartedAt) jumpStartedAt += pauseDuration;
     gameState = "running";
     lastGameFrame = 0;
     driveScene.classList.remove("is-paused");
     driveScene.classList.add("is-running");
     updateGameState();
-    gameFrame = requestAnimationFrame(driveTick);
+    startDriveAnimation();
   };
   const updateGameState = () => {
     const backFacing = isBackFacing();
-    const canPlay = isLocked && backFacing;
-    if ((!backFacing || !isLocked) && gameState === "running") pauseDrive();
+    const canPlay = backFacing && isLocked;
+    if (!canPlay && gameState === "running") pauseDrive();
     plaqueGameFace.inert = !backFacing;
     plaqueGameFace.setAttribute("aria-hidden", String(!backFacing));
     driveStart.disabled = !canPlay || gameState !== "ready";
@@ -976,13 +1568,20 @@
     updateCarChoice();
     updateDriveLives();
     driveScore.textContent = `Score ${score}`;
-    if (gameState === "running") setDriveMessage("Jump over spikes and wrecks. Desktop: Space / ↑ · Mobile: tap Jump.");
+    if (gameState === "running") setDriveMessage("Tap Jump as each hazard nears the car. Desktop: Space / ↑.");
     else if (gameState === "paused") setDriveMessage("Paused. ▶ resumes · ↻ restarts · Home selects car.");
     else if (gameState === "over") setDriveMessage(`GAME OVER · Score ${score}. ↻ restarts · Home selects car.`);
     else if (!backFacing) setDriveMessage("Turn the plaque around to open Mini Drive.");
-    else if (!isLocked) setDriveMessage("Lock the plaque to choose a car and play.");
-    else setDriveMessage("Choose a car, Start, and jump. Scenery changes as you drive.");
+    else if (!isLocked) setDriveMessage("Lock the plaque to enable car selection and gameplay.");
+    else setDriveMessage("Choose a car, Start, then tap Jump when a hazard gets close.");
+    driveOpen.textContent = backFacing ? "Show signature" : "Play Mini Drive";
+    driveOpen.setAttribute("aria-label", backFacing ? "Show signature" : "Play Mini Drive");
   };
+  driveOpen.addEventListener("click", () => {
+    rotateY = ((rotateY + 180) % 360 + 360) % 360;
+    rotateX = -8;
+    paintRotation();
+  });
   objectLock.addEventListener("click", () => {
     if (isLocked && gameState === "running") pauseDrive();
     isLocked = !isLocked;
@@ -1011,16 +1610,21 @@
     lives = 4;
     obstaclesSpawned = 0;
     spawnDelay = 0;
+    obstacleWidth = 0;
     jumpStartedAt = 0;
+    jumpQueued = false;
     paintJump(0);
     driveObstacle.hidden = true;
     driveGameOver.hidden = true;
-    driveCar.classList.remove("is-hit");
+    hitAnimation?.cancel();
+    hitAnimation = null;
     driveScene.classList.remove("is-paused", "is-game-over");
     updateGameState();
   });
   driveJump.addEventListener("pointerdown", jumpDriveCar);
-  driveJump.addEventListener("click", jumpDriveCar);
+  driveJump.addEventListener("click", (event) => {
+    if (event.detail === 0) jumpDriveCar();
+  });
   const selectCar = (direction) => {
     if (!canPlayDrive() || gameState === "running") return;
     selectedCar = (selectedCar + direction + cars.length) % cars.length;
@@ -1034,21 +1638,28 @@
   });
   document.addEventListener("keydown", (event) => {
     if (gameState !== "running" || !canPlayDrive()) return;
-    if (event.code === "Space" || event.key === "ArrowUp") {
+    if (!event.repeat && (event.code === "Space" || event.key === "ArrowUp")) {
       if (event.target instanceof HTMLElement && event.target.closest("button, input, select, textarea, a, [contenteditable='true']")) return;
       event.preventDefault();
       jumpDriveCar();
     }
   });
   plaqueGame.addEventListener("contextmenu", (event) => event.preventDefault());
+  let paintedBackFacing = isBackFacing();
   const paintRotation = () => {
     signatureRotator.style.setProperty("--object-rotate-x", `${rotateX.toFixed(1)}deg`);
     signatureRotator.style.setProperty("--object-rotate-y", `${rotateY.toFixed(1)}deg`);
-    updateGameState();
+    const backFacing = isBackFacing();
+    if (backFacing !== paintedBackFacing) {
+      paintedBackFacing = backFacing;
+      updateGameState();
+    }
   };
   updateGameState();
+  updateBestLabel();
   void syncGlobalHighScore();
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseDrive();
     if (!document.hidden) void syncGlobalHighScore();
   });
   window.setInterval(() => {
@@ -1074,11 +1685,12 @@
     if (isLocked || event.pointerId !== pointerId) return;
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
+    if (event.pointerType === "touch" && !moved && (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(dy))) return;
     lastX = event.clientX;
     lastY = event.clientY;
     if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
     rotateY += dx * .52;
-    rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
+    if (event.pointerType !== "touch") rotateX = Math.max(-60, Math.min(60, rotateX - dy * .4));
     scheduleRotationPaint();
   });
   const finishPointer = (event) => {
@@ -1130,170 +1742,22 @@
 
   const render = (social) => {
     renderSocial(social);
+    renderCollections();
     renderFilters();
     renderGallery();
   };
   render(SITE.social);
   const portfolioReady = loadPortfolio();
   portfolioReady.then((remote) => {
-    if (!remote) return;
-    if (remote.projects.length) projects = uniqueProjects([...remote.projects, ...SITE.projects]);
-    render(remote.social || SITE.social);
-  });
-
-  const initParticleWave = () => {
-    const canvas = $("particleWave");
-    const panel = canvas?.closest(".follow-panel");
-    const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
-    if (!canvas || !panel || !context) return;
-
-    let width = 0;
-    let height = 0;
-    let pixelRatio = 1;
-    let inView = false;
-    let frame = 0;
-    let pointerX = -1000;
-    let pointerY = -1000;
-    let scrollPhase = 0;
-    let scrollFrame = 0;
-    let gold = [212, 175, 55];
-    const rows = 12;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const readGold = () => {
-      const values = getComputedStyle(panel).getPropertyValue("--gold-rgb").trim().split(/\s+/).map(Number);
-      if (values.length === 3 && values.every(Number.isFinite)) gold = values;
-    };
-    const resize = () => {
-      const rect = panel.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      width = rect.width;
-      height = rect.height;
-      pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      readGold();
-      updateScrollPhase();
-      if (motion.matches) draw(0);
-    };
-    const draw = (time) => {
-      if (!width || !height) return;
-      context.clearRect(0, 0, width, height);
-      const columns = Math.min(56, Math.max(20, Math.round(width / 21)));
-      const stepX = width / columns;
-      const stepY = Math.min(16, height / (rows + 2));
-      const phase = motion.matches ? 0 : time * .0004 + scrollPhase * 3.1;
-      const pointerRadius = Math.min(165, width * .24);
-
-      for (let row = 0; row < rows; row += 1) {
-        for (let column = 0; column <= columns; column += 1) {
-          const progress = column / columns;
-          const edge = Math.pow(Math.abs(progress - .5) * 2, 1.65);
-          const seed = column * 13.17 + row * 27.41;
-          const wave = Math.sin(progress * 9.5 + phase * 2.1 + row * .32 + Math.sin(phase + row) * .28);
-          const secondaryWave = Math.sin(progress * 15 - phase * 1.45 + row * .57 + Math.sin(progress * 7 + phase) * .45);
-          const scatterX = Math.sin(seed * .173) * stepX * .18 + Math.cos(seed * .071) * stepX * .08;
-          const scatterY = Math.cos(seed * .119) * stepY * .24;
-          let x = column * stepX + scatterX + Math.sin(phase * .8 + row * .54 + column * .17) * 2.4;
-          let y = height * .99 - row * stepY - edge * height * .46 + wave * (6 + edge * 13) + secondaryWave * (2 + edge * 4) + scatterY;
-          const dx = x - pointerX;
-          const dy = y - pointerY;
-          const distance = Math.hypot(dx, dy);
-          let pointerLift = 0;
-          if (distance < pointerRadius) {
-            const influence = 1 - distance / pointerRadius;
-            pointerLift = influence * influence * 16;
-            y -= pointerLift;
-            x += dx / (distance || 1) * influence * 7;
-          }
-
-          y = Math.max(height * .045, y);
-          const shimmer = Math.max(0, Math.sin(phase * 2.6 + seed)) * .62;
-          const alpha = Math.min(.92, .2 + shimmer * .68 + pointerLift * .015);
-          const size = .8 + ((Math.sin(seed * 1.37) + 1) * .78);
-          const r = Math.round(gold[0] + (245 - gold[0]) * shimmer);
-          const g = Math.round(gold[1] + (230 - gold[1]) * shimmer);
-          const b = Math.round(gold[2] + (184 - gold[2]) * shimmer);
-          context.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
-          context.strokeStyle = context.fillStyle;
-          const sparkle = Math.sin(seed * 1.79) > .965;
-          if (sparkle) {
-            context.lineWidth = .65;
-            context.beginPath();
-            context.moveTo(x - size * 1.2, y);
-            context.lineTo(x + size * 1.2, y);
-            context.moveTo(x, y - size * 1.2);
-            context.lineTo(x, y + size * 1.2);
-            context.stroke();
-          } else {
-            context.beginPath();
-            context.arc(x, y, size * .68, 0, Math.PI * 2);
-            context.fill();
-          }
-        }
-      }
-    };
-    const tick = (time) => {
-      frame = 0;
-      if (!inView || document.hidden || motion.matches) return;
-      draw(time);
-      frame = requestAnimationFrame(tick);
-    };
-    const start = () => {
-      inView = true;
-      if (motion.matches) {
-        draw(0);
-        return;
-      }
-      if (!document.hidden && !frame) frame = requestAnimationFrame(tick);
-    };
-    const stop = () => {
-      inView = false;
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    const updateScrollPhase = () => {
-      if (motion.matches || scrollFrame) return;
-      scrollFrame = requestAnimationFrame(() => {
-        scrollFrame = 0;
-        const rect = panel.getBoundingClientRect();
-        scrollPhase = Math.max(0, Math.min(1, (innerHeight - rect.top) / (innerHeight + rect.height)));
-      });
-    };
-
-    resize();
-    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(panel);
-    else window.addEventListener("resize", resize, { passive: true });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => {
-        updateScrollPhase();
-        if (entry.isIntersecting) start();
-        else stop();
-      }, { rootMargin: "120px 0px" }).observe(panel);
-    } else start();
-    window.addEventListener("scroll", updateScrollPhase, { passive: true });
-    panel.addEventListener("pointermove", (event) => {
-      const rect = panel.getBoundingClientRect();
-      pointerX = event.clientX - rect.left;
-      pointerY = event.clientY - rect.top;
-    }, { passive: true });
-    panel.addEventListener("pointerleave", () => {
-      pointerX = -1000;
-      pointerY = -1000;
-    }, { passive: true });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (frame) cancelAnimationFrame(frame);
-        frame = 0;
-      }
-      else if (inView) start();
-    });
-    if ("MutationObserver" in window) {
-      new MutationObserver(readGold).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    if (remote) {
+      // Publish only the owner's curated local wallpapers. Remote non-wallpaper
+      // content can still appear when it is added later.
+      const otherContent = remote.projects.filter((project) => project.type !== "Wallpaper");
+      projects = uniqueProjects([...SITE.projects, ...otherContent]);
+      render(remote.social || SITE.social);
     }
-    if (motion.addEventListener) motion.addEventListener("change", () => motion.matches ? (stop(), draw(0)) : start());
-  };
-  initParticleWave();
+    openSharedWallpaper();
+  });
 
   const revealPage = async () => {
     if (siteContent) {
@@ -1303,13 +1767,13 @@
     const signature = $("loaderSignature");
     const firstPaint = new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     try {
-      if (!reduceMotion) {
+      if (!motion.matches) {
         const signatureReady = signature?.decode
-          ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 420))])
+          ? Promise.race([signature.decode().catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 120))])
           : Promise.resolve();
         const introAnimation = signature?.getAnimations?.().find((animation) => animation.animationName === "signature-write");
         const introReady = introAnimation
-          ? Promise.race([introAnimation.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 900))])
+          ? Promise.race([introAnimation.finished.catch(() => {}), new Promise((resolve) => window.setTimeout(resolve, 180))])
           : Promise.resolve();
         await Promise.all([firstPaint, signatureReady, introReady]);
       } else {
@@ -1321,7 +1785,7 @@
         siteContent.removeAttribute("aria-hidden");
       }
       document.body.classList.add("is-ready");
-      if (loader) window.setTimeout(() => loader.remove(), reduceMotion ? 0 : 320);
+      if (loader) window.setTimeout(() => loader.remove(), motion.matches ? 0 : 160);
     }
   };
   void revealPage();
@@ -1340,14 +1804,9 @@
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
+  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: motion.matches ? "auto" : "smooth" }));
   $("year").textContent = new Date().getFullYear();
 
   const bulkDownload = document.querySelector(".bulk-download");
   bindDownloadCheck(bulkDownload, "Download all");
-  document.querySelectorAll(".collection-downloads-list a[download]").forEach((link) => {
-    const collection = link.querySelector(".download-label")?.textContent || "collection";
-    link.setAttribute("aria-label", `Download ${collection} wallpaper collection ZIP`);
-    bindDownloadCheck(link, collection);
-  });
 })();
