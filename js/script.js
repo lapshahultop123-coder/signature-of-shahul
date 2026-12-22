@@ -1231,7 +1231,7 @@
     window.addEventListener("resize", refreshDriveMetrics, { passive: true });
   }
   refreshDriveMetrics();
-  const { jumpDuration, jumpHeightAt, hitsObstacle } = DrivePhysics;
+  const { jumpDuration, jumpHeightAt, hitsObstacle, speedAtScore, spawnDelayAtScore } = DrivePhysics;
   let gameSpeed = 230;
   let jumpStartedAt = 0;
   let jumpQueued = false;
@@ -1278,9 +1278,7 @@
     if (driveSoundEnabled) playDriveSound(660, .09);
   });
   const isBackFacing = () => Math.cos(rotateY * Math.PI / 180) < 0;
-  // Locking the plaque is optional. The game controls are ready as soon as its
-  // back is visible; the lock remains available to prevent accidental turns.
-  const canPlayDrive = () => isBackFacing();
+  const canPlayDrive = () => isBackFacing() && isLocked;
   const updateBestLabel = () => {
     if (globalHighScore !== null) {
       driveGlobalBest.textContent = `Best ${globalHighScore}`;
@@ -1486,13 +1484,13 @@
         } else playDriveSound(190, .09, "square");
       } else if (obstacleX + obstacleWidth < carLeft) {
         score += 1;
-        if (score % 7 === 0) cycleDriveWorld();
-        gameSpeed = Math.min(360, 250 + score * 4);
+        if (score % 10 === 0) cycleDriveWorld();
+        gameSpeed = speedAtScore(score);
         driveScore.textContent = `Score ${score}`;
         playDriveSound(740, .045, "sine");
         driveObstacle.hidden = true;
         obstacleWidth = 0;
-        spawnDelay = Math.max(620, 900 - score * 8) + Math.random() * 180;
+        spawnDelay = spawnDelayAtScore(score) + Math.random() * 150;
       }
     }
   };
@@ -1510,8 +1508,8 @@
     refreshDriveMetrics();
     obstacleWidth = 0;
     setDriveWorld(0);
-    gameSpeed = 290;
-    spawnDelay = 250;
+    gameSpeed = speedAtScore(0);
+    spawnDelay = 1100;
     obstacleX = driveMetrics.sceneWidth + 12;
     obstacleType = "spikes";
     jumpStartedAt = 0;
@@ -1552,8 +1550,8 @@
   };
   const updateGameState = () => {
     const backFacing = isBackFacing();
-    const canPlay = backFacing;
-    if (!backFacing && gameState === "running") pauseDrive();
+    const canPlay = backFacing && isLocked;
+    if (!canPlay && gameState === "running") pauseDrive();
     plaqueGameFace.inert = !backFacing;
     plaqueGameFace.setAttribute("aria-hidden", String(!backFacing));
     driveStart.disabled = !canPlay || gameState !== "ready";
@@ -1570,11 +1568,12 @@
     updateCarChoice();
     updateDriveLives();
     driveScore.textContent = `Score ${score}`;
-    if (gameState === "running") setDriveMessage("Jump over spikes and wrecks. Desktop: Space / ↑ · Mobile: tap Jump.");
+    if (gameState === "running") setDriveMessage("Tap Jump as each hazard nears the car. Desktop: Space / ↑.");
     else if (gameState === "paused") setDriveMessage("Paused. ▶ resumes · ↻ restarts · Home selects car.");
     else if (gameState === "over") setDriveMessage(`GAME OVER · Score ${score}. ↻ restarts · Home selects car.`);
     else if (!backFacing) setDriveMessage("Turn the plaque around to open Mini Drive.");
-    else setDriveMessage("Choose a car, Start, and jump. Worlds change every 7 clean passes.");
+    else if (!isLocked) setDriveMessage("Lock the plaque to enable car selection and gameplay.");
+    else setDriveMessage("Choose a car, Start, then tap Jump when a hazard gets close.");
     driveOpen.textContent = backFacing ? "Show signature" : "Play Mini Drive";
     driveOpen.setAttribute("aria-label", backFacing ? "Show signature" : "Play Mini Drive");
   };
